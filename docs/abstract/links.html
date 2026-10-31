@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Namma Space - Additional Links and Prototypes</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 12mm 16mm; }
+  body { font-family: 'Liberation Sans', Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.35; color: #111; margin: 0; }
+  .ph { background: #fff3a8; }
+  table.head { width: 100%; border-collapse: collapse; font-size: 9.8pt; margin-bottom: 10px; }
+  table.head td { border: 1px solid #999; padding: 4px 7px; }
+  table.head td.k { background: #eee; font-weight: bold; width: 15%; white-space: nowrap; }
+  h1 { font-size: 14pt; margin: 2px 0 4px 0; }
+  h2 { font-size: 11pt; margin: 12px 0 4px 0; border-bottom: 1px solid #bbb; padding-bottom: 1px; }
+  p { margin: 0 0 6px 0; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 9.6pt; margin: 4px 0 8px 0; }
+  table.t th { text-align: left; background: #eee; border: 1px solid #bbb; padding: 3px 6px; }
+  table.t td { border: 1px solid #ccc; padding: 3px 6px; vertical-align: top; }
+  a { color: #1a4fa0; text-decoration: none; }
+  code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.8pt; background: #f2f2f2; padding: 0 2px; }
+  ol, ul { margin: 2px 0 6px 0; padding-left: 18px; }
+  li { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<table class="head">
+  <tr><td class="k">Team Name</td><td>teamCookie()</td><td class="k">Team ID</td><td>TM-30FE4AE51AA</td></tr>
+  <tr><td class="k">Team Leader</td><td>Rakesh Kumar Rabha</td><td class="k">Members</td><td>Gagan Deep, Shaunak Choudhury</td></tr>
+  <tr><td class="k">Problem</td><td colspan="3">Namma Space, Techfest 2026-27. Round 1: 3D Reconstruction and Roaming</td></tr>
+</table>
+
+<h1>Additional Links and Prototypes</h1>
+<p>All links for our Round 1 submission in one place. Everything opens in a normal desktop or phone browser with no
+install or login.</p>
+
+<h2>1. Submission contents</h2>
+<table class="t">
+  <tr><th style="width:30%">Item</th><th>Where</th></tr>
+  <tr><td>Technical abstract</td><td><code>NammaSpace_Technical_Abstract.pdf</code> in this Drive folder (4 pages)</td></tr>
+  <tr><td>Proof of concept and web viewer</td><td><a href="https://nama-space.vercel.app">https://nama-space.vercel.app</a> (this document, section 2)</td></tr>
+  <tr><td>Demonstration video</td><td><span class="ph">[video file name]</span> in this Drive folder</td></tr>
+  <tr><td>Code repository</td><td><span class="ph">[GitHub repository link]</span>. Setup instructions are in its README; raw sample captures are in <code>test/sample-data</code>.</td></tr>
+</table>
+
+<h2>2. Live web viewer (free roaming)</h2>
+<p><b>Home page:</b> <a href="https://nama-space.vercel.app">https://nama-space.vercel.app</a>. Each space below was captured
+by us with a LiDAR phone and reconstructed by our pipeline. On opening a space, a short guided tour walks you through it;
+press any key or drag the view to take over and roam freely.</p>
+<table class="t">
+  <tr><th style="width:26%">Space</th><th style="width:40%">Direct link</th><th>Notes</th></tr>
+  <tr><td>Classroom and Corridor</td><td><a href="https://nama-space.vercel.app/spaces/classroom-corridor">nama-space.vercel.app/spaces/classroom-corridor</a></td><td>Best place to start. Tour from the corridor into the classroom; 5 named places.</td></tr>
+  <tr><td>Long Hall</td><td><a href="https://nama-space.vercel.app/spaces/long-hall">nama-space.vercel.app/spaces/long-hall</a></td><td>Largest space (273 m²). The east half drifted during capture and is kept as captured.</td></tr>
+  <tr><td>Open Hall</td><td><a href="https://nama-space.vercel.app/spaces/open-hall">nama-space.vercel.app/spaces/open-hall</a></td><td>Hall and the corridor outside it; some edges only partly captured.</td></tr>
+  <tr><td>Corridor</td><td><a href="https://nama-space.vercel.app/spaces/corridor">nama-space.vercel.app/spaces/corridor</a></td><td>No setup at all: waypoints and the tour were placed automatically by the pipeline.</td></tr>
+  <tr><td>Hostel Room</td><td><a href="https://nama-space.vercel.app/spaces/room-01">nama-space.vercel.app/spaces/room-01</a></td><td>Small, cluttered room; our first test capture.</td></tr>
+  <tr><td>Capture SOP</td><td><a href="https://nama-space.vercel.app/sop">nama-space.vercel.app/sop</a></td><td>Our data collection procedure, also in the repository.</td></tr>
+</table>
+
+<h2>3. How to use the viewer</h2>
+<table class="t">
+  <tr><th style="width:30%">Input</th><th>Action</th></tr>
+  <tr><td>W A S D or arrow keys</td><td>Walk (Shift to run)</td></tr>
+  <tr><td>Mouse</td><td>Look around. Click once to capture the mouse, Esc to release it</td></tr>
+  <tr><td>Tab</td><td>Switch between walking and the overview with the ceiling cut away</td></tr>
+  <tr><td>/ or the "Where to?" box</td><td>Search a place, then Show route, Walk me there, or Jump there</td></tr>
+  <tr><td>Minimap</td><td>Click anywhere on it to move there</td></tr>
+  <tr><td>F, R, H</td><td>Fly mode, back to the start, help</td></tr>
+  <tr><td>Phone</td><td>Drag the left side of the screen to walk, the right side to look</td></tr>
+</table>
+
+<h2>4. Reproducing our results</h2>
+<p>With Node.js 20 or newer, from the repository root:</p>
+<ol>
+  <li><code>npm install</code></li>
+  <li><code>npm run samples</code> rebuilds all five spaces from the raw scans in <code>test/sample-data</code> (a few seconds each)</li>
+  <li><code>npm run dev</code>, then open <code>http://localhost:3000</code></li>
+</ol>
+<p>To process a new scan: put the Polycam glTF export in its own folder and run
+<code>npm run pipeline -- process &lt;folder&gt;</code>. <code>npm test</code> runs the 25 automated tests.</p>
+
+</body>
+</html>
