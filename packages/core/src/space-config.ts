@@ -1,0 +1,80 @@
+import { z } from 'zod';
+
+const Vec3 = z.tuple([z.number(), z.number(), z.number()]);
+
+/**
+ * One captured scan. Multi room spaces are stitched by listing several parts,
+ * each placed with a position (metres) and a rotation about the vertical axis (degrees).
+ */
+export const ScanPartSchema = z.object({
+  file: z.string(),
+  position: Vec3.default([0, 0, 0]),
+  rotationY: z.number().default(0),
+});
+
+export const PipelineOptionsSchema = z.object({
+  /** Longest texture edge in the output. Large atlases are the main cost on mobile GPUs. */
+  maxTextureSize: z.number().int().min(256).max(8192).default(4096),
+  textureQuality: z.number().int().min(1).max(100).default(85),
+  /** Fraction of triangles to keep, 1 keeps everything. */
+  simplifyRatio: z.number().min(0.05).max(1).default(1),
+  /** Rotate the scan so its dominant walls line up with the X and Z axes. */
+  autoAlign: z.boolean().default(true),
+  /** Navigation grid resolution in metres. */
+  cellSize: z.number().min(0.02).max(0.5).default(0.1),
+  eyeHeight: z.number().default(1.6),
+  agentRadius: z.number().default(0.2),
+  /** Anything below this height above the floor can be walked over. */
+  stepHeight: z.number().default(0.25),
+  /** When no POIs are configured, place waypoints automatically (corridor ends, far corners, middle). */
+  autoWaypoints: z.boolean().default(true),
+  /** Anything above this height does not block walking (lamps, ceiling fans). */
+  headroom: z.number().default(1.9),
+});
+
+export const SpaceConfigSchema = z.object({
+  id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'id must be lowercase letters, digits and hyphens'),
+  name: z.string().min(1),
+  description: z.string().default(''),
+  location: z.string().default(''),
+  capture: z
+    .object({
+      device: z.string().default(''),
+      app: z.string().default(''),
+      mode: z.string().default(''),
+      capturedAt: z.string().default(''),
+    })
+    .default({ device: '', app: '', mode: '', capturedAt: '' }),
+  parts: z.array(ScanPartSchema).min(1),
+  /**
+   * Where visitors start, in processed space coordinates (metres). Use the spot the capture began,
+   * an entrance or a corner. Without a yaw (degrees, 0 looks along -Z) the start faces the first tour
+   * leg. Without a start the most open spot is used.
+   */
+  start: z
+    .object({
+      position: z.tuple([z.number(), z.number()]),
+      yaw: z.number().optional(),
+    })
+    .optional(),
+  /**
+   * Named places. Positions are in the processed space's coordinates (metres, floor plane x and z),
+   * which the viewer shows in its info panel and at the bottom of the screen in debug mode.
+   */
+  pois: z
+    .array(
+      z.object({
+        name: z.string().min(1),
+        category: z.string().default('Place'),
+        description: z.string().default(''),
+        position: z.tuple([z.number(), z.number()]),
+      }),
+    )
+    .default([]),
+  options: PipelineOptionsSchema.default(PipelineOptionsSchema.parse({})),
+});
+
+export type ScanPart = z.infer<typeof ScanPartSchema>;
+export type PipelineOptions = z.infer<typeof PipelineOptionsSchema>;
+export type SpaceConfig = z.infer<typeof SpaceConfigSchema>;
+export type SpaceConfigInput = z.input<typeof SpaceConfigSchema>;
