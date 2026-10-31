@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "id": "corridor",
+  "name": "Corridor",
+  "description": "A 17 m corridor captured in one LiDAR pass. It has no named places, so the pipeline places waypoints automatically.",
+  "location": "College campus",
+  "capture": {
+    "device": "iPhone 17 Pro (LiDAR)",
+    "app": "Polycam",
+    "mode": "Space",
+    "capturedAt": "2026-10-31"
+  },
+  "processedAt": "2026-10-31T17:21:07.996Z",
+  "pipelineVersion": "0.1.0",
+  "assets": {
+    "scene": "scene.e06f4737b7.glb",
+    "plan": "plan.95e0eb50c6.webp",
+    "floorplan": "floorplan.87b584c8a3.png",
+    "navGrid": "nav.8d5bca7273.json"
+  },
+  "planBounds": {
+    "minX": -1.854,
+    "maxX": 1.817,
+    "minZ": -8.762,
+    "maxZ": 8.814
+  },
+  "bounds": {
+    "min": [
+      -1.704,
+      -0.205,
+      -8.612
+    ],
+    "max": [
+      1.667,
+      3.324,
+      8.664
+    ]
+  },
+  "floor": {
+    "ceilingHeight": 3.22,
+    "walkableArea": 22.92,
+    "footprintArea": 35.61
+  },
+  "spawn": {
+    "position": [
+      -0.854,
+      0,
+      -8.262
+    ],
+    "yaw": -3.1257
+  },
+  "pois": [
+    {
+      "id": "north-end",
+      "name": "North end",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        -0.854,
+        -8.262
+      ]
+    },
+    {
+      "id": "south-end",
+      "name": "South end",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        -0.654,
+        4.438
+      ]
+    },
+    {
+      "id": "middle",
+      "name": "Middle",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        -0.754,
+        -1.962
+      ]
+    }
+  ],
+  "tour": [
+    "middle",
+    "south-end",
+    "north-end"
+  ],
+  "alignment": {
+    "rotationDeg": 1.25,
+    "translation": [
+      0.178,
+      1.4471,
+      -1.7688
+    ]
+  },
+  "agent": {
+    "eyeHeight": 1.6,
+    "radius": 0.2,
+    "stepHeight": 0.25
+  },
+  "stats": {
+    "parts": 1,
+    "triangles": 131846,
+    "vertices": 79357,
+    "textures": 2,
+    "inputBytes": 4664612,
+    "outputBytes": 1538096
+  },
+  "timings": [
+    {
+      "stage": "Load and stitch scans",
+      "ms": 10.9
+    },
+    {
+      "stage": "Extract geometry",
+      "ms": 62.5
+    },
+    {
+      "stage": "Detect floor and ceiling",
+      "ms": 22.1
+    },
+    {
+      "stage": "Align walls to axes",
+      "ms": 15
+    },
+    {
+      "stage": "Build walkability grid",
+      "ms": 70.9
+    },
+    {
+      "stage": "Place waypoints automatically",
+      "ms": 5.5
+    },
+    {
+      "stage": "Place points of interest",
+      "ms": 8.9
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 349.6
+    },
+    {
+      "stage": "Normalise scene",
+      "ms": 0.9
+    },
+    {
+      "stage": "Optimise for web",
+      "ms": 1952.1
+    },
+    {
+      "stage": "Encode GLB",
+      "ms": 32
+    },
+    {
+      "stage": "Render floor plan",
+      "ms": 17.6
+    }
+  ]
+}

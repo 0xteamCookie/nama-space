@@ -1,0 +1,49 @@
+{
+  "spaces": [
+    {
+      "id": "classroom-corridor",
+      "name": "Classroom and Corridor",
+      "description": "A classroom and the corridor outside it, captured in one continuous walk through the doorway.",
+      "location": "College campus",
+      "processedAt": "2026-10-31T15:53:16.179Z",
+      "walkableArea": 138.87,
+      "triangles": 373394
+    },
+    {
+      "id": "corridor",
+      "name": "Corridor",
+      "description": "A 17 m corridor captured in one LiDAR pass. It has no named places, so the pipeline places waypoints automatically.",
+      "location": "College campus",
+      "processedAt": "2026-10-31T17:21:07.996Z",
+      "walkableArea": 22.92,
+      "triangles": 131846
+    },
+    {
+      "id": "long-hall",
+      "name": "Long Hall",
+      "description": "A long hall with an entrance annex. The east half drifted during capture, so walls there bend slightly; it is kept as captured.",
+      "location": "College campus",
+      "processedAt": "2026-10-31T14:48:16.147Z",
+      "walkableArea": 232.01,
+      "triangles": 300556
+    },
+    {
+      "id": "open-hall",
+      "name": "Open Hall",
+      "description": "Large open hall (door marked 920) and the corridor outside it, captured in one LiDAR pass. Some edges and the far end of the corridor were only partly captured and are kept as they came out of the scan.",
+      "location": "College campus",
+      "processedAt": "2026-10-31T14:48:20.754Z",
+      "walkableArea": 135.51,
+      "triangles": 557990
+    },
+    {
+      "id": "room-01",
+      "name": "Room 01",
+      "description": "Single room captured with iPhone LiDAR in one continuous pass, following the Namma Space capture SOP.",
+      "location": "College campus",
+      "processedAt": "2026-10-31T14:43:58.923Z",
+      "walkableArea": 1,
+      "triangles": 126604
+    }
+  ]
+}

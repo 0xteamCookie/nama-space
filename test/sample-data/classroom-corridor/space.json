@@ -1,0 +1,65 @@
+{
+  "id": "classroom-corridor",
+  "name": "Classroom and Corridor",
+  "description": "A classroom and the corridor outside it, captured in one continuous walk through the doorway.",
+  "location": "College campus",
+  "capture": {
+    "device": "iPhone 17 Pro (LiDAR)",
+    "app": "Polycam",
+    "mode": "Space",
+    "capturedAt": "2026-10-31"
+  },
+  "parts": [
+    {
+      "file": "scan.glb"
+    }
+  ],
+  "start": {
+    "position": [
+      2.4,
+      -4.8
+    ]
+  },
+  "pois": [
+    {
+      "name": "Corridor, west end",
+      "category": "Corridor",
+      "position": [
+        -3.3,
+        -4.8
+      ]
+    },
+    {
+      "name": "Corridor, east end",
+      "category": "Corridor",
+      "position": [
+        3.5,
+        -4.8
+      ]
+    },
+    {
+      "name": "Classroom entrance",
+      "category": "Doorway",
+      "position": [
+        1,
+        -2
+      ]
+    },
+    {
+      "name": "Classroom centre",
+      "category": "Room",
+      "position": [
+        0,
+        3
+      ]
+    },
+    {
+      "name": "Front of classroom",
+      "category": "Room",
+      "position": [
+        0,
+        8
+      ]
+    }
+  ]
+}

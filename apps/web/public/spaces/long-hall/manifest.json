@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "id": "long-hall",
+  "name": "Long Hall",
+  "description": "A long hall with an entrance annex. The east half drifted during capture, so walls there bend slightly; it is kept as captured.",
+  "location": "College campus",
+  "capture": {
+    "device": "iPhone 17 Pro (LiDAR)",
+    "app": "Polycam",
+    "mode": "Space",
+    "capturedAt": "2026-10-31"
+  },
+  "processedAt": "2026-10-31T14:48:16.147Z",
+  "pipelineVersion": "0.1.0",
+  "assets": {
+    "scene": "scene.60fe228ef3.glb",
+    "plan": "plan.c3cb5bddd0.webp",
+    "floorplan": "floorplan.3facdab069.png",
+    "navGrid": "nav.4b9a39e568.json"
+  },
+  "planBounds": {
+    "minX": -13.321,
+    "maxX": 13.182,
+    "minZ": -9.887,
+    "maxZ": 10.099
+  },
+  "bounds": {
+    "min": [
+      -13.171,
+      -0.173,
+      -9.737
+    ],
+    "max": [
+      13.032,
+      4.05,
+      9.949
+    ]
+  },
+  "floor": {
+    "ceilingHeight": 3.872,
+    "walkableArea": 232.01,
+    "footprintArea": 272.72
+  },
+  "spawn": {
+    "position": [
+      -9.021,
+      0,
+      -4.287
+    ],
+    "yaw": -0.2311
+  },
+  "pois": [
+    {
+      "id": "entrance-annex",
+      "name": "Entrance annex",
+      "category": "Entrance",
+      "description": "",
+      "position": [
+        -9.521,
+        -7.487
+      ]
+    },
+    {
+      "id": "west-end",
+      "name": "West end",
+      "category": "Area",
+      "description": "",
+      "position": [
+        -8.521,
+        0.013
+      ]
+    },
+    {
+      "id": "centre",
+      "name": "Centre",
+      "category": "Area",
+      "description": "",
+      "position": [
+        -1.021,
+        0.013
+      ]
+    },
+    {
+      "id": "north-recess",
+      "name": "North recess",
+      "category": "Area",
+      "description": "",
+      "position": [
+        3.679,
+        -3.287
+      ]
+    },
+    {
+      "id": "east-end",
+      "name": "East end",
+      "category": "Area",
+      "description": "",
+      "position": [
+        8.479,
+        2.013
+      ]
+    },
+    {
+      "id": "far-corner",
+      "name": "Far corner",
+      "category": "Area",
+      "description": "",
+      "position": [
+        6.979,
+        7.013
+      ]
+    }
+  ],
+  "tour": [
+    "entrance-annex",
+    "west-end",
+    "centre",
+    "north-recess",
+    "east-end",
+    "far-corner"
+  ],
+  "alignment": {
+    "rotationDeg": -29.25,
+    "translation": [
+      -2.0431,
+      1.309,
+      0.5721
+    ]
+  },
+  "agent": {
+    "eyeHeight": 1.6,
+    "radius": 0.2,
+    "stepHeight": 0.25
+  },
+  "stats": {
+    "parts": 1,
+    "triangles": 300556,
+    "vertices": 181570,
+    "textures": 6,
+    "inputBytes": 13725692,
+    "outputBytes": 4856960
+  },
+  "timings": [
+    {
+      "stage": "Load and stitch scans",
+      "ms": 30.7
+    },
+    {
+      "stage": "Extract geometry",
+      "ms": 83
+    },
+    {
+      "stage": "Detect floor and ceiling",
+      "ms": 32.3
+    },
+    {
+      "stage": "Align walls to axes",
+      "ms": 22.1
+    },
+    {
+      "stage": "Build walkability grid",
+      "ms": 83.7
+    },
+    {
+      "stage": "Place points of interest",
+      "ms": 16.9
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 666.9
+    },
+    {
+      "stage": "Normalise scene",
+      "ms": 0.6
+    },
+    {
+      "stage": "Optimise for web",
+      "ms": 2770.2
+    },
+    {
+      "stage": "Encode GLB",
+      "ms": 42.7
+    },
+    {
+      "stage": "Render floor plan",
+      "ms": 20.5
+    }
+  ]
+}

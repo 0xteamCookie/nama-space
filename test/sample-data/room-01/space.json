@@ -1,0 +1,14 @@
+{
+  "id": "room-01",
+  "name": "Room 01",
+  "description": "Single room captured with iPhone LiDAR in one continuous pass, following the Namma Space capture SOP.",
+  "location": "College campus",
+  "capture": {
+    "device": "iPhone 17 Pro (LiDAR)",
+    "app": "Polycam",
+    "mode": "Space",
+    "capturedAt": "2026-10-30"
+  },
+  "parts": [{ "file": "scan.glb", "position": [0, 0, 0], "rotationY": 0 }],
+  "options": {}
+}

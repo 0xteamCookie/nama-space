@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "id": "open-hall",
+  "name": "Open Hall",
+  "description": "Large open hall (door marked 920) and the corridor outside it, captured in one LiDAR pass. Some edges and the far end of the corridor were only partly captured and are kept as they came out of the scan.",
+  "location": "College campus",
+  "capture": {
+    "device": "iPhone 17 Pro (LiDAR)",
+    "app": "Polycam",
+    "mode": "Space",
+    "capturedAt": "2026-10-31"
+  },
+  "processedAt": "2026-10-31T14:48:20.754Z",
+  "pipelineVersion": "0.1.0",
+  "assets": {
+    "scene": "scene.84baf02c6e.glb",
+    "plan": "plan.b28b180850.webp",
+    "floorplan": "floorplan.e5d3e05984.png",
+    "navGrid": "nav.124203beb1.json"
+  },
+  "planBounds": {
+    "minX": -10.24,
+    "maxX": 10.347,
+    "minZ": -10.149,
+    "maxZ": 9.769
+  },
+  "bounds": {
+    "min": [
+      -10.09,
+      -0.716,
+      -9.999
+    ],
+    "max": [
+      10.197,
+      4.02,
+      9.619
+    ]
+  },
+  "floor": {
+    "ceilingHeight": 3.86,
+    "walkableArea": 135.51,
+    "footprintArea": 175.51
+  },
+  "spawn": {
+    "position": [
+      -5.04,
+      0,
+      4.951
+    ],
+    "yaw": -0.7141
+  },
+  "pois": [
+    {
+      "id": "window-wall",
+      "name": "Window wall",
+      "category": "Area",
+      "description": "",
+      "position": [
+        -1.04,
+        -7.849
+      ]
+    },
+    {
+      "id": "hall-centre",
+      "name": "Hall centre",
+      "category": "Area",
+      "description": "",
+      "position": [
+        -1.04,
+        -3.049
+      ]
+    },
+    {
+      "id": "pillar-side",
+      "name": "Pillar side",
+      "category": "Area",
+      "description": "",
+      "position": [
+        4.16,
+        -3.049
+      ]
+    },
+    {
+      "id": "back-alcove",
+      "name": "Back alcove",
+      "category": "Area",
+      "description": "",
+      "position": [
+        2.96,
+        1.251
+      ]
+    },
+    {
+      "id": "front-left-corner",
+      "name": "Front left corner",
+      "category": "Area",
+      "description": "",
+      "position": [
+        -5.34,
+        1.451
+      ]
+    },
+    {
+      "id": "corridor-outside-920",
+      "name": "Corridor outside 920",
+      "category": "Corridor",
+      "description": "",
+      "position": [
+        -5.04,
+        4.951
+      ]
+    }
+  ],
+  "tour": [
+    "front-left-corner",
+    "hall-centre",
+    "window-wall",
+    "pillar-side",
+    "back-alcove",
+    "corridor-outside-920"
+  ],
+  "alignment": {
+    "rotationDeg": -2.25,
+    "translation": [
+      1.3632,
+      2.1395,
+      -2.0957
+    ]
+  },
+  "agent": {
+    "eyeHeight": 1.6,
+    "radius": 0.2,
+    "stepHeight": 0.25
+  },
+  "stats": {
+    "parts": 1,
+    "triangles": 557990,
+    "vertices": 350786,
+    "textures": 5,
+    "inputBytes": 20089748,
+    "outputBytes": 6368584
+  },
+  "timings": [
+    {
+      "stage": "Load and stitch scans",
+      "ms": 26.6
+    },
+    {
+      "stage": "Extract geometry",
+      "ms": 231.2
+    },
+    {
+      "stage": "Detect floor and ceiling",
+      "ms": 54.8
+    },
+    {
+      "stage": "Align walls to axes",
+      "ms": 41.5
+    },
+    {
+      "stage": "Build walkability grid",
+      "ms": 86.3
+    },
+    {
+      "stage": "Place points of interest",
+      "ms": 11.7
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 906.2
+    },
+    {
+      "stage": "Normalise scene",
+      "ms": 0.5
+    },
+    {
+      "stage": "Optimise for web",
+      "ms": 2365.2
+    },
+    {
+      "stage": "Encode GLB",
+      "ms": 43.7
+    },
+    {
+      "stage": "Render floor plan",
+      "ms": 33.8
+    }
+  ]
+}

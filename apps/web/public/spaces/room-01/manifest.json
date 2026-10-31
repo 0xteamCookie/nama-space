@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "id": "room-01",
+  "name": "Room 01",
+  "description": "Single room captured with iPhone LiDAR in one continuous pass, following the Namma Space capture SOP.",
+  "location": "College campus",
+  "capture": {
+    "device": "iPhone 17 Pro (LiDAR)",
+    "app": "Polycam",
+    "mode": "Space",
+    "capturedAt": "2026-10-30"
+  },
+  "processedAt": "2026-10-31T14:43:58.923Z",
+  "pipelineVersion": "0.1.0",
+  "assets": {
+    "scene": "scene.5d7b07fe72.glb",
+    "plan": "plan.0e4f18b9d1.webp",
+    "floorplan": "floorplan.49aa88c41f.png",
+    "navGrid": "nav.4581ed4b64.json"
+  },
+  "planBounds": {
+    "minX": -1.39,
+    "maxX": 1.347,
+    "minZ": -2.48,
+    "maxZ": 2.454
+  },
+  "bounds": {
+    "min": [
+      -1.24,
+      -0.036,
+      -2.33
+    ],
+    "max": [
+      1.197,
+      3.244,
+      2.304
+    ]
+  },
+  "floor": {
+    "ceilingHeight": 3.219,
+    "walkableArea": 1,
+    "footprintArea": 11.1
+  },
+  "spawn": {
+    "position": [
+      -0.09,
+      0,
+      -0.18
+    ],
+    "yaw": -3.0434
+  },
+  "pois": [],
+  "tour": [],
+  "alignment": {
+    "rotationDeg": 0.25,
+    "translation": [
+      0.0294,
+      1.1374,
+      -0.063
+    ]
+  },
+  "agent": {
+    "eyeHeight": 1.6,
+    "radius": 0.2,
+    "stepHeight": 0.25
+  },
+  "stats": {
+    "parts": 1,
+    "triangles": 126604,
+    "vertices": 75588,
+    "textures": 3,
+    "inputBytes": 6254636,
+    "outputBytes": 2293448
+  },
+  "timings": [
+    {
+      "stage": "Load and stitch scans",
+      "ms": 12
+    },
+    {
+      "stage": "Extract geometry",
+      "ms": 36.1
+    },
+    {
+      "stage": "Detect floor and ceiling",
+      "ms": 17.7
+    },
+    {
+      "stage": "Align walls to axes",
+      "ms": 12.5
+    },
+    {
+      "stage": "Build walkability grid",
+      "ms": 31.8
+    },
+    {
+      "stage": "Place points of interest",
+      "ms": 0.1
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 418.7
+    },
+    {
+      "stage": "Normalise scene",
+      "ms": 0.5
+    },
+    {
+      "stage": "Optimise for web",
+      "ms": 1444.5
+    },
+    {
+      "stage": "Encode GLB",
+      "ms": 24.1
+    },
+    {
+      "stage": "Render floor plan",
+      "ms": 29.6
+    }
+  ]
+}

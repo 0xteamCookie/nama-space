@@ -1,0 +1,73 @@
+{
+  "id": "long-hall",
+  "name": "Long Hall",
+  "description": "A long hall with an entrance annex. The east half drifted during capture, so walls there bend slightly; it is kept as captured.",
+  "location": "College campus",
+  "capture": {
+    "device": "iPhone 17 Pro (LiDAR)",
+    "app": "Polycam",
+    "mode": "Space",
+    "capturedAt": "2026-10-31"
+  },
+  "parts": [
+    {
+      "file": "scan.glb"
+    }
+  ],
+  "start": {
+    "position": [
+      -9,
+      -4.3
+    ]
+  },
+  "pois": [
+    {
+      "name": "Entrance annex",
+      "category": "Entrance",
+      "position": [
+        -9.5,
+        -7.5
+      ]
+    },
+    {
+      "name": "West end",
+      "category": "Area",
+      "position": [
+        -8.5,
+        0
+      ]
+    },
+    {
+      "name": "Centre",
+      "category": "Area",
+      "position": [
+        -1,
+        0
+      ]
+    },
+    {
+      "name": "North recess",
+      "category": "Area",
+      "position": [
+        4,
+        -3
+      ]
+    },
+    {
+      "name": "East end",
+      "category": "Area",
+      "position": [
+        8.5,
+        2
+      ]
+    },
+    {
+      "name": "Far corner",
+      "category": "Area",
+      "position": [
+        7,
+        7
+      ]
+    }
+  ]
+}

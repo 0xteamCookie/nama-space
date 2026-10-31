@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "id": "classroom-corridor",
+  "name": "Classroom and Corridor",
+  "description": "A classroom and the corridor outside it, captured in one continuous walk through the doorway.",
+  "location": "College campus",
+  "capture": {
+    "device": "iPhone 17 Pro (LiDAR)",
+    "app": "Polycam",
+    "mode": "Space",
+    "capturedAt": "2026-10-31"
+  },
+  "processedAt": "2026-10-31T15:53:16.179Z",
+  "pipelineVersion": "0.1.0",
+  "assets": {
+    "scene": "scene.269a766e83.glb",
+    "plan": "plan.5f99ce818b.webp",
+    "floorplan": "floorplan.6d34ae5ebd.png",
+    "navGrid": "nav.ff2f66d7f9.json"
+  },
+  "planBounds": {
+    "minX": -6.08,
+    "maxX": 6.101,
+    "minZ": -9.54,
+    "maxZ": 9.364
+  },
+  "bounds": {
+    "min": [
+      -5.93,
+      -0.44,
+      -9.39
+    ],
+    "max": [
+      5.951,
+      3.855,
+      9.214
+    ]
+  },
+  "floor": {
+    "ceilingHeight": 3.371,
+    "walkableArea": 138.87,
+    "footprintArea": 162.82
+  },
+  "spawn": {
+    "position": [
+      2.42,
+      0,
+      -4.84
+    ],
+    "yaw": 2.1251
+  },
+  "pois": [
+    {
+      "id": "corridor-west-end",
+      "name": "Corridor, west end",
+      "category": "Corridor",
+      "description": "",
+      "position": [
+        -3.28,
+        -4.84
+      ]
+    },
+    {
+      "id": "corridor-east-end",
+      "name": "Corridor, east end",
+      "category": "Corridor",
+      "description": "",
+      "position": [
+        3.52,
+        -4.84
+      ]
+    },
+    {
+      "id": "classroom-entrance",
+      "name": "Classroom entrance",
+      "category": "Doorway",
+      "description": "",
+      "position": [
+        1.02,
+        -2.04
+      ]
+    },
+    {
+      "id": "classroom-centre",
+      "name": "Classroom centre",
+      "category": "Room",
+      "description": "",
+      "position": [
+        0.02,
+        2.96
+      ]
+    },
+    {
+      "id": "front-of-classroom",
+      "name": "Front of classroom",
+      "category": "Room",
+      "description": "",
+      "position": [
+        0.02,
+        7.96
+      ]
+    }
+  ],
+  "tour": [
+    "classroom-entrance",
+    "classroom-centre",
+    "front-of-classroom",
+    "corridor-west-end",
+    "corridor-east-end"
+  ],
+  "alignment": {
+    "rotationDeg": 3.25,
+    "translation": [
+      -0.4263,
+      1.2003,
+      1.1671
+    ]
+  },
+  "agent": {
+    "eyeHeight": 1.6,
+    "radius": 0.2,
+    "stepHeight": 0.25
+  },
+  "stats": {
+    "parts": 1,
+    "triangles": 373394,
+    "vertices": 219023,
+    "textures": 5,
+    "inputBytes": 13108360,
+    "outputBytes": 3904220
+  },
+  "timings": [
+    {
+      "stage": "Load and stitch scans",
+      "ms": 25.5
+    },
+    {
+      "stage": "Extract geometry",
+      "ms": 118.5
+    },
+    {
+      "stage": "Detect floor and ceiling",
+      "ms": 43.1
+    },
+    {
+      "stage": "Align walls to axes",
+      "ms": 31.3
+    },
+    {
+      "stage": "Build walkability grid",
+      "ms": 87.2
+    },
+    {
+      "stage": "Place points of interest",
+      "ms": 10.5
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 835.6
+    },
+    {
+      "stage": "Normalise scene",
+      "ms": 0.7
+    },
+    {
+      "stage": "Optimise for web",
+      "ms": 1991.5
+    },
+    {
+      "stage": "Encode GLB",
+      "ms": 53.7
+    },
+    {
+      "stage": "Render floor plan",
+      "ms": 28.3
+    }
+  ]
+}

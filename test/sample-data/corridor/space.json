@@ -1,0 +1,8 @@
+{
+  "id": "corridor",
+  "name": "Corridor",
+  "description": "A 17 m corridor captured in one LiDAR pass. It has no named places, so the pipeline places waypoints automatically.",
+  "location": "College campus",
+  "capture": { "device": "iPhone 17 Pro (LiDAR)", "app": "Polycam", "mode": "Space", "capturedAt": "2026-10-31" },
+  "parts": [{ "file": "scan.glb" }]
+}
