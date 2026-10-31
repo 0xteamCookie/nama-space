@@ -1,0 +1,386 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Namma Space - Technical Abstract</title>
+<style>
+  @page { size: A4; margin: 12mm 15mm 11mm 15mm; }
+  body { font-family: 'Liberation Sans', Arial, Helvetica, sans-serif; font-size: 9.6pt; line-height: 1.28;
+         color: #111; margin: 0; }
+  .ph { background: #fff3a8; }
+
+  table.head { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 9px; }
+  table.head td { border: 1px solid #999; padding: 3px 7px; }
+  table.head td.k { background: #eee; font-weight: bold; width: 14%; white-space: nowrap; }
+
+  h1 { font-size: 14pt; margin: 2px 0 3px 0; line-height: 1.2; }
+  .sub { font-size: 9.6pt; color: #333; margin: 0 0 4px 0; }
+  h2 { font-size: 11pt; margin: 10px 0 3px 0; border-bottom: 1px solid #bbb; padding-bottom: 1px; break-after: avoid; }
+  h3 { font-size: 10pt; margin: 7px 0 2px 0; break-after: avoid; }
+  p { margin: 0 0 5px 0; text-align: justify; }
+  ul, ol { margin: 2px 0 5px 0; padding-left: 18px; }
+  li { margin-bottom: 2px; text-align: justify; }
+  code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.4pt; background: #f2f2f2; padding: 0 2px; }
+
+  table.t { width: 100%; border-collapse: collapse; font-size: 8.9pt; margin: 4px 0 6px 0; break-inside: avoid; }
+  table.t th { text-align: left; background: #eee; border: 1px solid #bbb; padding: 2px 5px; vertical-align: bottom; }
+  table.t td { border: 1px solid #ccc; padding: 2px 5px; vertical-align: top; }
+  table.t tr { break-inside: avoid; }
+  table.t td.n, table.t th.n { text-align: right; white-space: nowrap; }
+  table.t tr.total td { background: #f6f6f6; font-weight: bold; }
+
+  .fig { margin: 6px auto 2px auto; break-inside: avoid; }
+  .cap { font-size: 8.8pt; color: #333; margin: 2px 0 7px 0; text-align: justify; }
+  .row { display: flex; gap: 10px; align-items: flex-start; }
+  .row > div { flex: 1; min-width: 0; }
+  .imgbox { border: 1px solid #ccc; }
+  .imgbox img { display: block; width: 100%; }
+  .lbl { font-size: 8.6pt; color: #333; margin-top: 2px; }
+  a { color: #1a4fa0; text-decoration: none; }
+  .refs { font-size: 8.4pt; line-height: 1.3; }
+  svg text { font-family: 'Liberation Sans', Arial, sans-serif; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<table class="head">
+  <tr><td class="k">Team Name</td><td>teamCookie()</td>
+      <td class="k">Team ID</td><td>TM-30FE4AE51AA</td></tr>
+  <tr><td class="k">Team Leader</td><td>Rakesh Kumar Rabha</td>
+      <td class="k">Members</td><td>Gagan Deep, Shaunak Choudhury</td></tr>
+  <tr><td class="k">Problem</td><td colspan="3">Namma Space, Techfest 2026-27. Round 1: 3D Reconstruction and Roaming</td></tr>
+  <tr><td class="k">Live viewer</td><td><a href="https://nama-space.vercel.app">nama-space.vercel.app</a></td>
+      <td class="k">Code</td><td><span class="ph">[GitHub repository link]</span></td></tr>
+</table>
+
+<h1>Namma Space: from a two minute phone scan to a walkable, searchable 3D twin in any browser</h1>
+<p class="sub">Technical abstract: system architecture, pipeline design, capture SOP and technical approach.</p>
+
+<h2>1. What we built</h2>
+<p>A user walks through an indoor space once with a LiDAR phone, following our capture SOP. One command then turns the
+export into a web package, and anyone with the link can walk through the space in first person with W A S D and the
+mouse, with real collision against walls and furniture. Round 1 asks for capture, reconstruction and free roaming; all
+three work end to end on five spaces we captured ourselves. We also built the core of Round 2 early, because the data
+it needs comes out of the same pipeline: named places, search, obstacle aware routes on the floor, turn by turn
+directions and a guided tour that walks first time visitors through the space.</p>
+
+<table class="t">
+  <tr><th style="width:24%">Measured on our own captures</th><th>Result</th></tr>
+  <tr><td>Spaces captured and published</td><td>5 real spaces: a hostel room, a classroom with its corridor, two large halls and a 17 m corridor (11 to 273 m² footprint)</td></tr>
+  <tr><td>Processing time</td><td>2.0 to 3.8 s per space for the whole pipeline on a laptop CPU (Intel i5-11260H), no GPU</td></tr>
+  <tr><td>Web delivery</td><td>1.49 million triangles; 55.2 MB of raw scans delivered as 18.1 MB (67% smaller) with no loss we could see</td></tr>
+  <tr><td>Navigation</td><td>80 of 80 routes between named places found; median planning time 0.6 ms, worst 6.1 ms</td></tr>
+  <tr><td>Install needed to explore</td><td>None. A link opens the space on desktop or phone; the guided tour starts by itself</td></tr>
+</table>
+
+<h2>2. System architecture</h2>
+<p>The system has two halves joined by one data contract (Fig. 1). The <b>pipeline</b> is a Node.js command line
+tool that runs where the scans are. The <b>viewer</b> is a static Next.js site served from a CDN. Between them sits a
+<b>space package</b>: a folder with a compressed scene, a top down plan, a walkability grid and a
+<code>manifest.json</code>. Both halves import the same schemas from a shared package (<code>@namma/core</code>), so a
+change to the format fails type checking on both sides instead of breaking at run time. Nothing runs on a server while
+people explore, so judging traffic cannot take the demo down.</p>
+
+<div class="fig" style="width:100%">
+<svg viewBox="0 0 760 262" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#444"/></marker>
+  </defs>
+  <g font-size="10.5">
+    <!-- Capture -->
+    <text x="10" y="14" font-weight="bold" font-size="11">Capture</text>
+    <rect x="10" y="24" width="128" height="50" rx="5" fill="#fff" stroke="#888"/>
+    <text x="74" y="44" text-anchor="middle" font-weight="bold">LiDAR phone</text>
+    <text x="74" y="60" text-anchor="middle" fill="#555" font-size="9.5">Polycam, Space mode</text>
+    <line x1="74" y1="74" x2="74" y2="98" stroke="#444" marker-end="url(#ar)"/>
+    <text x="80" y="90" fill="#555" font-size="9">glTF export</text>
+    <rect x="10" y="102" width="128" height="78" rx="5" fill="#fff" stroke="#888"/>
+    <text x="74" y="120" text-anchor="middle" font-weight="bold">Capture folder</text>
+    <text x="20" y="138" font-size="9.5" fill="#333">scan.glb (one per room)</text>
+    <text x="20" y="152" font-size="9.5" fill="#333">space.json (optional):</text>
+    <text x="20" y="166" font-size="9.5" fill="#555">names, start, places,</text>
+    <text x="20" y="177" font-size="9.5" fill="#555">room placement</text>
+
+    <line x1="138" y1="140" x2="168" y2="140" stroke="#444" marker-end="url(#ar)"/>
+
+    <!-- Pipeline -->
+    <rect x="172" y="22" width="318" height="182" rx="7" fill="#fafafa" stroke="#999" stroke-dasharray="4 3"/>
+    <text x="182" y="14" font-weight="bold" font-size="11">Reconstruction pipeline</text>
+    <text x="480" y="14" text-anchor="end" fill="#555" font-size="9.5">one command, 2 to 4 s</text>
+    <g font-size="9.6">
+      <rect x="182" y="34" width="68" height="44" rx="4" fill="#fff" stroke="#888"/><text x="216" y="52" text-anchor="middle">Load and</text><text x="216" y="65" text-anchor="middle">stitch rooms</text>
+      <rect x="258" y="34" width="68" height="44" rx="4" fill="#fff" stroke="#888"/><text x="292" y="52" text-anchor="middle">Floor and</text><text x="292" y="65" text-anchor="middle">ceiling</text>
+      <rect x="334" y="34" width="68" height="44" rx="4" fill="#fff" stroke="#888"/><text x="368" y="52" text-anchor="middle">Square the</text><text x="368" y="65" text-anchor="middle">walls</text>
+      <rect x="410" y="34" width="70" height="44" rx="4" fill="#fff" stroke="#888"/><text x="445" y="52" text-anchor="middle">Normalise</text><text x="445" y="65" text-anchor="middle">floor at y = 0</text>
+      <line x1="250" y1="56" x2="257" y2="56" stroke="#444" marker-end="url(#ar)"/>
+      <line x1="326" y1="56" x2="333" y2="56" stroke="#444" marker-end="url(#ar)"/>
+      <line x1="402" y1="56" x2="409" y2="56" stroke="#444" marker-end="url(#ar)"/>
+
+      <rect x="182" y="96" width="94" height="44" rx="4" fill="#eef2fa" stroke="#5b7bb0"/><text x="229" y="114" text-anchor="middle" font-weight="bold">Walkability grid</text><text x="229" y="127" text-anchor="middle" fill="#555">10 cm cells</text>
+      <rect x="284" y="96" width="94" height="44" rx="4" fill="#fff" stroke="#888"/><text x="331" y="114" text-anchor="middle">Places, start</text><text x="331" y="127" text-anchor="middle">and tour order</text>
+      <rect x="386" y="96" width="94" height="44" rx="4" fill="#fff" stroke="#888"/><text x="433" y="114" text-anchor="middle">Top down</text><text x="433" y="127" text-anchor="middle">photo plan</text>
+      <rect x="182" y="150" width="298" height="44" rx="4" fill="#fff" stroke="#888"/><text x="331" y="168" text-anchor="middle">Optimise for the web: weld, WebP textures, meshopt compression,</text><text x="331" y="181" text-anchor="middle">unlit materials, content hashed file names</text>
+      <path d="M445 78 L445 87 L229 87 L229 95" fill="none" stroke="#444" marker-end="url(#ar)"/>
+    </g>
+
+    <line x1="490" y1="120" x2="512" y2="120" stroke="#444" marker-end="url(#ar)"/>
+
+    <!-- Space package -->
+    <text x="516" y="14" font-weight="bold" font-size="11">Space package</text>
+    <g font-size="9.4">
+      <rect x="516" y="30" width="104" height="30" fill="#fff" stroke="#888"/><text x="524" y="49">scene.&lt;hash&gt;.glb</text>
+      <rect x="516" y="66" width="104" height="30" fill="#fff" stroke="#888"/><text x="524" y="85">plan.&lt;hash&gt;.webp</text>
+      <rect x="516" y="102" width="104" height="30" fill="#eef2fa" stroke="#5b7bb0"/><text x="524" y="121">nav.&lt;hash&gt;.json</text>
+      <rect x="516" y="138" width="104" height="30" fill="#fff" stroke="#888"/><text x="524" y="157">manifest.json</text>
+      <text x="568" y="186" text-anchor="middle" fill="#555">static files, cached</text>
+      <text x="568" y="198" text-anchor="middle" fill="#555">forever on the CDN</text>
+    </g>
+
+    <line x1="620" y1="120" x2="640" y2="120" stroke="#444" marker-end="url(#ar)"/>
+
+    <!-- Viewer -->
+    <text x="644" y="14" font-weight="bold" font-size="11">Web viewer</text>
+    <rect x="644" y="24" width="108" height="180" rx="7" fill="#fff" stroke="#888"/>
+    <g font-size="9.4">
+      <text x="652" y="42" font-weight="bold">Next.js on a CDN</text>
+      <text x="652" y="56" fill="#555">zero install</text>
+      <line x1="652" y1="64" x2="744" y2="64" stroke="#ddd"/>
+      <text x="652" y="80">Walk: capsule vs BVH</text>
+      <text x="652" y="96">Overview: cut away</text>
+      <text x="652" y="112">Photo minimap</text>
+      <text x="652" y="128">Search and A* routes</text>
+      <text x="652" y="144">Turn by turn, autopilot</text>
+      <text x="652" y="160">Guided tour</text>
+      <text x="652" y="176">Adaptive resolution</text>
+      <text x="652" y="192">Touch controls</text>
+    </g>
+
+    <!-- shared contract -->
+    <rect x="172" y="222" width="580" height="30" rx="5" fill="#f3f3f3" stroke="#bbb"/>
+    <text x="462" y="241" text-anchor="middle" font-size="10">@namma/core: shared schemas (manifest, config, grid) and the A* planner, used by both sides</text>
+  </g>
+</svg>
+</div>
+<p class="cap"><b>Figure 1.</b> Architecture. The walkability grid (shaded) is computed once in the pipeline and reused by
+the viewer for spawning, the minimap, routing and the guided tour.</p>
+
+<h2>3. Capture SOP</h2>
+<p>Our SOP is written for someone with no 3D experience and is published in the repository and on the site
+(<a href="https://nama-space.vercel.app/sop">/sop</a>). The goal it encodes: <i>every surface a visitor could see while
+walking is seen by the phone at least twice, from under 3 m, while moving slowly</i>. We chose a LiDAR phone with
+Polycam's free Space mode because LiDAR gives true metric scale and clean geometry on plain walls, where photo only
+reconstruction struggles, and its glTF export is free. The pipeline accepts any glTF, so phones without LiDAR can feed it from Polycam's photo mode
+(80 to 200 photos); we have not yet tested that path ourselves.</p>
+
+<div class="row">
+<div style="flex: 0 0 42%">
+<svg viewBox="0 0 300 214" width="100%" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#2952ff"/></marker></defs>
+  <rect x="20" y="14" width="260" height="170" fill="#fff" stroke="#333" stroke-width="3"/>
+  <rect x="38" y="181" width="40" height="6" fill="#fff"/>
+  <text x="58" y="203" text-anchor="middle" font-size="9.5">door</text>
+  <rect x="150" y="70" width="70" height="46" fill="#e8e8e8" stroke="#888"/>
+  <text x="185" y="97" text-anchor="middle" font-size="9.5" fill="#444">furniture</text>
+  <path d="M58 172 L58 40 L254 40 L254 160 L82 160" fill="none" stroke="#2952ff" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a2)"/>
+  <path d="M140 64 Q185 46 230 64 Q244 93 230 122 Q185 140 140 122" fill="none" stroke="#c9773f" stroke-width="2" marker-end="url(#a2)"/>
+  <circle cx="58" cy="172" r="6" fill="#111"/>
+  <g font-size="9.5" font-weight="bold">
+    <circle cx="44" cy="100" r="8" fill="#2952ff"/><text x="44" y="103.5" text-anchor="middle" fill="#fff">1</text>
+    <circle cx="268" cy="100" r="8" fill="#2952ff"/><text x="268" y="103.5" text-anchor="middle" fill="#fff">2</text>
+    <circle cx="185" cy="146" r="8" fill="#c9773f"/><text x="185" y="149.5" text-anchor="middle" fill="#fff">3</text>
+  </g>
+  <text x="68" y="176" font-size="9.5">start and end here</text>
+</svg>
+<p class="cap" style="margin-top:0"><b>Figure 2.</b> Capture path for one room: (1) perimeter loop 1 m from the walls,
+(2) second loop sweeping up to the ceiling and down to the floor, (3) arcs around furniture, then close the loop at the
+door so the phone can correct drift.</p>
+</div>
+<div>
+<table class="t" style="margin-top:0">
+  <tr><th style="width:27%">Step</th><th>Rule</th></tr>
+  <tr><td>Prepare</td><td>Permission taken; all lights on; doors to be walked through open; people out of view; private screens and documents turned away.</td></tr>
+  <tr><td>Hold and move</td><td>Phone upright at chest height, 0.5 to 3 m from surfaces, one slow step per second, no fast turns on the spot.</td></tr>
+  <tr><td>Cover</td><td>Perimeter, then ceiling and floor sweep, then every large object from its sides. Mirrors and glass only from an angle.</td></tr>
+  <tr><td>Large spaces</td><td>One scan per room, each under 5 minutes to limit drift. Include the doorway and 1 m beyond in both neighbouring scans; note each room's offset and heading in <code>space.json</code>, and the pipeline stitches them.</td></tr>
+  <tr><td>Check before leaving</td><td>Open the scan on the phone. Rescan holes on walking routes; it is cheaper than coming back.</td></tr>
+  <tr><td>Accept when</td><td>Pipeline finds a ceiling 2.4 to 4.5 m high; wall alignment confidence above 30%; walkable area close to the real free floor; every named place reachable. The tool prints each check.</td></tr>
+</table>
+</div>
+</div>
+<p><b>Time per room:</b> 2 to 5 min preparation, 2 to 4 min capture, 1 to 3 min in app processing and export, under 5 s
+for our pipeline. For the on site round we will capture all rooms back to back first, then process and review them in
+one batch. The SOP also has a troubleshooting table (doubled walls, blurry patches, floor holes, fake rooms behind
+mirrors) with the cause and fix for each.</p>
+
+<h2>4. Reconstruction pipeline</h2>
+<p>Each stage is a pure function over either a glTF document or a flat array of world space triangles, which keeps the
+geometry analysis independent of file formats and lets us unit test it on synthetic rooms with known answers.</p>
+<table class="t" style="break-inside: auto">
+  <thead><tr><th style="width:17%">Stage</th><th style="width:47%">Method</th><th>Why it matters</th></tr></thead>
+  <tr><td>Load and stitch</td><td>Every scan part is read with glTF Transform, wrapped in a node carrying its position and heading from <code>space.json</code>, and merged into one scene.</td><td>Large buildings are captured as short scans (less drift) and joined here.</td></tr>
+  <tr><td>Floor and ceiling</td><td>Area weighted height histograms (2 cm bins) of upward and downward facing triangles. Floor is the <b>lowest</b> peak holding at least 30% of the strongest; ceiling the highest such downward peak over 2 m above it (Fig. 3a).</td><td>Desk tops also face up. Picking the lowest strong peak instead of the largest keeps furnished rooms correct.</td></tr>
+  <tr><td>Square the walls</td><td>Headings of near vertical triangle normals are folded into a 90° period; the area weighted mode (0.5° bins, circular smoothing) is the room's orientation. Skipped if under 15% of wall area agrees.</td><td>A squared room gives a clean north up minimap and a grid aligned with walls.</td></tr>
+  <tr><td>Normalise</td><td>One root transform puts the floor at y = 0 and centres the footprint, using 0.2 to 99.8 percentile bounds.</td><td>Stray triangles seen through windows do not skew the space.</td></tr>
+  <tr><td>Walkability grid</td><td>Each triangle is sampled at half the cell size. Floor samples (up facing, within 12 cm of the floor) and obstacle samples (anything from 0.25 m step height to 1.9 m head height) are rasterised into 10 cm cells. Floor holes are closed morphologically, a chamfer distance transform removes cells within 0.2 m (body radius) of obstacles, and specks under 0.25 m² are dropped (Fig. 3b).</td><td>One small file drives spawning, the minimap, routing and the tour; it is what Round 2 builds on.</td></tr>
+  <tr><td>Places and tour</td><td>Named places from <code>space.json</code> are snapped onto reachable floor and checked for a route from the start. Scans with no names get waypoints automatically by farthest point sampling on walking distance (corridor ends and far corners first, at least 3 m apart). The tour visits nearest first and the start faces its first leg.</td><td>Every scan gets search and a guided tour, even with zero setup.</td></tr>
+  <tr><td>Top down plan</td><td>A CPU triangle rasteriser with a height buffer renders the textured scan from above, cut below ceiling fans (at most 2.4 m).</td><td>A photographic floor plan without a GPU (Fig. 3c).</td></tr>
+  <tr><td>Optimise</td><td>Dedupe, weld, prune, WebP textures capped at 4096 px, meshopt compression with quantisation; materials marked unlit because the scan already holds real lighting. SHA-256 content hashes in file names.</td><td>67% smaller downloads; files can be cached forever and never go stale.</td></tr>
+</table>
+
+<div class="row" style="margin-top:4px; align-items: flex-end">
+  <div style="flex: 0 0 40%"><svg viewBox="0 0 330 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+<line x1="58" y1="210.5" x2="318" y2="210.5" stroke="#e3e3e3"/>
+<text x="52" y="214.0" font-size="9.5" text-anchor="end" fill="#555">0 m</text>
+<line x1="58" y1="155.5" x2="318" y2="155.5" stroke="#e3e3e3"/>
+<text x="52" y="159.0" font-size="9.5" text-anchor="end" fill="#555">1 m</text>
+<line x1="58" y1="100.5" x2="318" y2="100.5" stroke="#e3e3e3"/>
+<text x="52" y="104.0" font-size="9.5" text-anchor="end" fill="#555">2 m</text>
+<line x1="58" y1="45.5" x2="318" y2="45.5" stroke="#e3e3e3"/>
+<text x="52" y="49.0" font-size="9.5" text-anchor="end" fill="#555">3 m</text>
+<rect x="58" y="213.7" width="9.6" height="4.5" fill="#5b7bb0"/>
+<rect x="58" y="208.2" width="249.3" height="4.5" fill="#5b7bb0"/>
+<rect x="58" y="202.7" width="7.3" height="4.5" fill="#5b7bb0"/>
+<rect x="58" y="186.2" width="3.0" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="180.7" width="1.3" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="175.2" width="1.3" height="4.5" fill="#5b7bb0"/>
+<rect x="58" y="169.7" width="2.7" height="4.5" fill="#5b7bb0"/>
+<rect x="58" y="98.2" width="1.2" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="92.7" width="1.2" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="87.2" width="2.5" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="81.7" width="7.4" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="76.2" width="5.5" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="70.7" width="2.8" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="65.2" width="2.4" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="59.7" width="1.7" height="4.5" fill="#5b7bb0"/>
+<rect x="58" y="59.7" width="14.9" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="54.2" width="2.5" height="4.5" fill="#5b7bb0"/>
+<rect x="58" y="54.2" width="10.9" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="48.7" width="3.3" height="4.5" fill="#5b7bb0"/>
+<rect x="58" y="48.7" width="28.5" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="43.2" width="1.9" height="4.5" fill="#5b7bb0"/>
+<rect x="58" y="43.2" width="1.3" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="32.2" width="1.2" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="26.7" width="25.5" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="21.2" width="140.6" height="4.5" fill="#c9773f" opacity="0.9"/>
+<rect x="58" y="15.7" width="1.2" height="4.5" fill="#c9773f" opacity="0.9"/>
+<line x1="58" y1="14" x2="58" y2="216" stroke="#888"/>
+<line x1="58" y1="216" x2="318" y2="216" stroke="#888"/>
+<text x="58.0" y="228" font-size="9" text-anchor="middle" fill="#555">0</text>
+<text x="144.7" y="228" font-size="9" text-anchor="middle" fill="#555">50</text>
+<text x="231.3" y="228" font-size="9" text-anchor="middle" fill="#555">100</text>
+<text x="318.0" y="228" font-size="9" text-anchor="middle" fill="#555">150</text>
+<text x="188.0" y="242" font-size="9.5" text-anchor="middle" fill="#333">surface area per 10 cm band (m²)</text>
+<text x="12" y="117.0" font-size="9.5" fill="#333" transform="rotate(-90 12 117.0)" text-anchor="middle">height above detected floor</text>
+<text x="303.6" y="203.5" font-size="9.5" text-anchor="end" font-weight="bold">floor: 144 m² facing up</text>
+<text x="203.4" y="27.0" font-size="9.5" font-weight="bold">ceiling at 3.37 m</text>
+<text x="95.2" y="70.5" font-size="9" fill="#444">ducts, beams, lights:</text>
+<text x="95.2" y="81.5" font-size="9" fill="#444">face down but lower, ignored</text>
+<rect x="200" y="48" width="9" height="9" fill="#5b7bb0"/><text x="213" y="56" font-size="9">faces up</text>
+<rect x="200" y="62" width="9" height="9" fill="#c9773f"/><text x="213" y="70" font-size="9">faces down</text>
+</svg><div class="lbl">(a) Height histogram of the raw scan</div></div>
+  <div style="flex: 0 0 21%"><div class="imgbox"><img src="img/nav-classroom.png" style="height:225px; width:auto; max-width:100%; margin:0 auto; image-rendering: pixelated"></div><div class="lbl">(b) Walkability grid: blue walkable, grey too close to an obstacle, dark obstacle; 1 m lines</div></div>
+  <div><div class="imgbox"><img src="img/plan-classroom.png" style="height:225px; width:auto; max-width:100%; margin:0 auto"></div><div class="lbl">(c) Photo plan with the guided tour (blue) from the corridor start</div></div>
+</div>
+<p class="cap"><b>Figure 3.</b> Pipeline outputs for the Classroom and Corridor capture. In (a) the floor and the ceiling
+are clear peaks; ducts and beams also face down but sit lower, so the "highest strong peak" rule ignores them.</p>
+
+<h2>5. Web viewer: free roaming</h2>
+<p>The viewer engine is framework independent TypeScript on three.js; React only mounts it and draws the interface.
+three.js is code split, so it never loads on the landing page.</p>
+<ul>
+  <li><b>Movement that feels like a game.</b> W A S D or arrows, mouse look with pointer lock (drag to look where pointer
+  lock is unavailable), Shift to run, Space to jump, and a fly mode to get past clutter. Velocity eases toward the input
+  instead of snapping. On phones, drag the left side to walk and the right side to look.</li>
+  <li><b>Real collision.</b> All scan triangles go into one bounding volume hierarchy (three-mesh-bvh). The walker is a
+  capsule (0.2 m radius, ankle to eye height) resolved against it in five sub steps per frame, so it slides along walls,
+  settles onto uneven LiDAR floors and steps over small lips. If a hole in the scan drops it out of the world, it is
+  returned to the last place it stood.</li>
+  <li><b>Overview.</b> An orbit camera with a clipping plane below the ceiling gives a dollhouse view (Fig. 4b).
+  Clicking the floor drops you there, snapped to the nearest walkable cell so you never land on a bed or in a cupboard.</li>
+  <li><b>Minimap.</b> Rendered once at load from an orthographic camera above the cut away scan, then only the position
+  marker redraws. Clicking it jumps there. Links can open at an exact spot (<code>#at=x,z,heading</code>).</li>
+  <li><b>Performance.</b> Frame rate is sampled twice a second and render resolution adapts between 0.6x and the screen's
+  pixel ratio, so older laptops and phones stay smooth. Physics uses a clamped time step so a slow frame cannot push the
+  walker through a wall. The heaviest space downloads as 6.1 MB.</li>
+</ul>
+
+<div class="row" style="width:88%; margin:0 auto">
+  <div><div class="imgbox"><img src="img/walk-route.png"></div><div class="lbl">(a) Walking: guided tour, route on the floor, destination beacon, turn card and minimap</div></div>
+  <div><div class="imgbox"><img src="img/overview.png"></div><div class="lbl">(b) Overview with the ceiling cut away, place labels and a live route</div></div>
+</div>
+<p class="cap"><b>Figure 4.</b> The live viewer on the Classroom and Corridor capture (screenshots of the deployed site).</p>
+
+<h2>6. Search, routes and the guided tour (Round 2 core, built early)</h2>
+<ul>
+  <li><b>Search and labels.</b> "Where to?" searches places by name or type. Places also float as labels in 3D; a label
+  hides when a wall is between it and the camera (checked against the same BVH).</li>
+  <li><b>Routes that stay on the floor.</b> A* over the walkability grid: 8 way moves without cutting corners, a cost
+  penalty near obstacles so routes keep to the middle of aisles and doorways, then line of sight smoothing. Across all
+  80 pairs of named places in three spaces, every route was found, with median planning time 0.6 ms (p95 3.4 ms, worst
+  6.1 ms) and detours up to 1.47 times the straight line where walls are in the way.</li>
+  <li><b>Directions that update as you walk.</b> The route is replanned from the live position about three times a
+  second, so a wrong turn is corrected automatically. It is drawn as animated chevrons that follow the real floor height
+  (with a faint copy visible through furniture), on the minimap, and as text such as "In 7 m, turn left".</li>
+  <li><b>Walk me there and the guided tour.</b> An autopilot steers the walker along the same route with collision still
+  on. On opening a space, a tour walks visitors from place to place and pauses at each, turning to face the next stop so
+  no leg starts with a spin. Any key or mouse drag hands control back, and search is highlighted.</li>
+</ul>
+
+<h3>Results on our captures</h3>
+<table class="t" style="margin-top:2px">
+  <tr><th>Space</th><th class="n">Area</th><th class="n">Ceiling</th><th class="n">Triangles</th><th class="n">Raw to web (MB)</th><th class="n">Time</th><th class="n">Places</th></tr>
+  <tr><td>Hostel room</td><td class="n">11 m²</td><td class="n">3.22 m</td><td class="n">127k</td><td class="n">6.0 to 2.2</td><td class="n">2.0 s</td><td class="n">none</td></tr>
+  <tr><td>Classroom, corridor</td><td class="n">163 m²</td><td class="n">3.37 m</td><td class="n">373k</td><td class="n">12.5 to 3.7</td><td class="n">3.2 s</td><td class="n">5</td></tr>
+  <tr><td>Open hall</td><td class="n">176 m²</td><td class="n">3.86 m</td><td class="n">558k</td><td class="n">19.2 to 6.1</td><td class="n">3.8 s</td><td class="n">6</td></tr>
+  <tr><td>Long hall</td><td class="n">273 m²</td><td class="n">3.87 m</td><td class="n">301k</td><td class="n">13.1 to 4.6</td><td class="n">3.8 s</td><td class="n">6</td></tr>
+  <tr><td>Corridor</td><td class="n">36 m²</td><td class="n">3.22 m</td><td class="n">132k</td><td class="n">4.5 to 1.5</td><td class="n">2.3 s</td><td class="n">3 auto</td></tr>
+  <tr class="total"><td>Total</td><td class="n">658 m²</td><td></td><td class="n">1.49M</td><td class="n">55.2 to 18.1</td><td></td><td class="n">20</td></tr>
+</table>
+<div class="row" style="margin-top:4px">
+<div style="flex: 0 0 40%">
+  <div class="imgbox"><img src="img/plan-longhall.png"></div>
+</div>
+<div>
+  <p class="cap" style="margin-top:0"><b>Figure 5.</b> Long Hall, the hardest capture: the east half drifted while
+  scanning, so its walls bend. The floor, ceiling, grid and tour still come out right, and routes bend round the bench
+  rows only where needed.</p>
+  <p>Times are the full pipeline, load to write, on an Intel i5-11260H laptop with no GPU. Every ceiling was found
+  automatically. We kept all scans exactly as captured, including patchy and drifted areas, to show that the pipeline
+  copes with real phone data rather than only clean demos. The corridor had no named places, so its three waypoints
+  were placed automatically.</p>
+</div>
+</div>
+
+<h2>7. Engineering and reproducibility</h2>
+<p>TypeScript in strict mode across a three package monorepo (shared core, pipeline, web app). 25 automated tests cover
+floor detection with a table larger than the floor, wall alignment at four angles, clearance bands, routing through a
+doorway, sealed rooms with no route, the tour order, automatic waypoints on a synthetic corridor, deep links, and a full
+pipeline run on our sample scan. Continuous integration type checks, lints, runs the tests and <b>rebuilds the sample
+space from the raw scan</b> on every push. Setup is three commands: <code>npm install</code>, <code>npm run
+samples</code> (rebuilds all five spaces from <code>test/sample-data</code>), <code>npm run dev</code>. The site deploys as static
+files to Vercel, and a Dockerfile is included for self hosting.</p>
+
+<h2>8. Limitations and next steps</h2>
+<ul>
+  <li><b>Honest limits today.</b> Long single scans drift (Fig. 5), which is why the SOP splits large spaces. Polycam
+  re-centres its exports, so the true capture start is not in the file; we set the start in <code>space.json</code>
+  (the viewer shows live coordinates to make this easy). Mirrors and glass reconstruct poorly, as with any depth sensor.</li>
+  <li><b>Round 2.</b> Place editing in the browser (click to drop, name and save), backed by a small database while heavy
+  assets stay on the CDN; multi floor spaces with stairs and lifts as links between grids; step free routes for
+  wheelchair users using the clearance already stored in the grid.</li>
+  <li><b>Round 3.</b> A batch capture flow for the on site venue, and AR navigation on the phone that reuses the same
+  grid, places and routes, localised with the phone's AR session and drawn as arrows through the camera.</li>
+</ul>
+
+<h2>9. Third party tools and licences</h2>
+<p class="refs">All code in the repository is our own work, released under the MIT licence, and builds on these tools,
+used under their licences: <b>Polycam</b> (capture and glTF export, free plan); <b>three.js</b> 0.187 (MIT);
+<b>three-mesh-bvh</b> 0.9 (MIT); <b>glTF Transform</b> 4.5 (MIT); <b>meshoptimizer</b> 1.3 (MIT); <b>sharp</b> 0.35
+(Apache 2.0) with libvips (LGPL 3.0); <b>Next.js</b> 16 and <b>React</b> 19 (MIT); <b>Zod</b> 4 (MIT); <b>Commander</b>,
+<b>marked</b>, <b>tsx</b> and <b>Vitest</b> (MIT); Archivo and JetBrains Mono fonts (SIL Open Font Licence 1.1);
+hosting on <b>Vercel</b>. The capsule collision step follows the character controller example published with
+three-mesh-bvh.</p>
+
+</body>
+</html>
