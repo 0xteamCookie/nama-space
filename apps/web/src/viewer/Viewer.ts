@@ -1,0 +1,616 @@
+import {
+  Box3,
+  Color,
+  ConeGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  PerspectiveCamera,
+  Plane,
+  Quaternion,
+  Raycaster,
+  RingGeometry,
+  Scene,
+  SRGBColorSpace,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+  type Material,
+  type Object3D,
+  type Texture,
+} from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { findPath, NavGrid, type Poi, type SpaceManifest } from '@namma/core';
+import { Collider } from './Collider.ts';
+import { Emitter } from './emitter.ts';
+import { Input } from './Input.ts';
+import { Minimap } from './Minimap.ts';
+import { Navigator, type RouteState } from './Navigator.ts';
+import { PoiLabels } from './PoiLabels.ts';
+import { RouteRibbon } from './RouteRibbon.ts';
+import { Perf, type FrameStats } from './Perf.ts';
+import { DEFAULT_SETTINGS, type ViewerSettings } from './settings.ts';
+import { CameraTween } from './tween.ts';
+import { WalkController } from './WalkController.ts';
+import type { Pose } from './deeplink.ts';
+
+export type ViewerMode = 'walk' | 'overview';
+
+export type ViewerEvents = {
+  progress: number;
+  ready: { loadMs: number };
+  error: Error;
+  mode: ViewerMode;
+  lock: boolean;
+  flying: boolean;
+  stats: FrameStats;
+  /** Keyboard shortcuts the UI layer handles (help, map, stats). */
+  action: string;
+  /** Live route guidance, null when no route is active. */
+  route: RouteState | null;
+  arrived: Poi;
+  /** A POI label was clicked in the 3D view. */
+  poiSelect: Poi;
+};
+
+export interface ViewerOptions {
+  /** URL of the folder holding the space's assets, with trailing slash. */
+  baseUrl: string;
+  initialPose?: Pose | null;
+  initialMode?: ViewerMode;
+  settings?: ViewerSettings;
+}
+
+const BACKGROUND = new Color('#15171c');
+
+/**
+ * Owns the WebGL renderer, the loaded scan and the two ways of looking at it:
+ * a first person walk with collision, and an orbiting overview with the ceiling cut away.
+ * Framework agnostic; the React layer only listens to events and calls methods.
+ */
+export class Viewer {
+  readonly events = new Emitter<ViewerEvents>();
+  readonly renderer: WebGLRenderer;
+  readonly scene = new Scene();
+  readonly camera: PerspectiveCamera;
+
+  private input: Input;
+  private perf: Perf;
+  private collider: Collider | null = null;
+  private walk: WalkController | null = null;
+  private orbit: OrbitControls;
+  private tween: CameraTween;
+  private minimap: Minimap | null = null;
+  private marker: Group;
+  private cut: Plane;
+  private settings: ViewerSettings;
+  private model: Object3D | null = null;
+  private nav: NavGrid | null = null;
+  private navigator: Navigator | null = null;
+  private ribbon: RouteRibbon | null = null;
+  private labels: PoiLabels | null = null;
+  private routeEmitTimer = 0;
+  private time = 0;
+  private resizeObserver: ResizeObserver;
+  private disposed = false;
+  private lastTime = 0;
+  private clickStart: { x: number; y: number; t: number } | null = null;
+  private abort = new AbortController();
+
+  mode: ViewerMode = 'walk';
+
+  constructor(
+    private container: HTMLElement,
+    private manifest: SpaceManifest,
+    private opts: ViewerOptions,
+  ) {
+    this.settings = opts.settings ?? DEFAULT_SETTINGS;
+    this.renderer = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.outputColorSpace = SRGBColorSpace;
+    this.renderer.setClearColor(BACKGROUND, 1);
+    this.renderer.domElement.style.display = 'block';
+    this.renderer.domElement.style.width = '100%';
+    this.renderer.domElement.style.height = '100%';
+    this.renderer.domElement.style.touchAction = 'none';
+    container.appendChild(this.renderer.domElement);
+    this.scene.background = BACKGROUND;
+
+    this.camera = new PerspectiveCamera(this.settings.fov, 1, 0.03, 500);
+    this.perf = new Perf(this.renderer);
+    this.tween = new CameraTween(this.camera);
+
+    const { ceilingHeight } = manifest.floor;
+    const top = manifest.bounds.max[1];
+    // Overview cut: below fans and lights, never below door height. The plane keeps y <= constant.
+    const ceiling = ceilingHeight ?? top;
+    this.cut = new Plane(new Vector3(0, -1, 0), Math.max(2.1, Math.min(ceiling - 0.25, 2.4)));
+
+    this.input = new Input(container);
+    this.input.onAction = (code) => this.handleAction(code);
+    this.input.onLockChange = (locked) => this.events.emit('lock', locked);
+
+    this.orbit = new OrbitControls(this.camera, this.renderer.domElement);
+    this.orbit.enabled = false;
+    this.orbit.enableDamping = true;
+    this.orbit.dampingFactor = 0.08;
+    this.orbit.maxPolarAngle = Math.PI * 0.49;
+    this.orbit.minDistance = 1;
+    this.orbit.maxDistance = 60;
+
+    this.marker = makeMarker();
+    this.marker.visible = false;
+    this.scene.add(this.marker);
+
+    const sig = { signal: this.abort.signal };
+    this.renderer.domElement.addEventListener('pointerdown', this.onPointerDown, sig);
+    this.renderer.domElement.addEventListener('pointerup', this.onPointerUp, sig);
+
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(container);
+    this.resize();
+    this.applySettings(this.settings);
+  }
+
+  async load(): Promise<void> {
+    const t0 = performance.now();
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    try {
+      const navPromise = fetch(this.opts.baseUrl + this.manifest.assets.navGrid)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((f) => (f ? NavGrid.fromFile(f) : null))
+        // The grid only refines teleports; the walkthrough works without it.
+        .catch(() => null);
+      const gltf = await loader.loadAsync(this.opts.baseUrl + this.manifest.assets.scene, (e) => {
+        if (e.total) this.events.emit('progress', e.loaded / e.total);
+      });
+      this.nav = await navPromise;
+      if (this.disposed) return disposeObject(gltf.scene);
+      this.model = gltf.scene;
+      const aniso = this.renderer.capabilities.getMaxAnisotropy();
+      this.model.traverse((o) => {
+        const mesh = o as Mesh;
+        if (!mesh.isMesh) return;
+        for (const m of materials(mesh)) {
+          const map = (m as MeshBasicMaterial).map;
+          if (map) map.anisotropy = aniso;
+        }
+      });
+      this.scene.add(this.model);
+      this.events.emit('progress', 1);
+
+      // Building the BVH takes a moment on large scans; let the progress bar paint first.
+      await new Promise((r) => setTimeout(r, 16));
+      this.collider = new Collider(this.model);
+      const { eyeHeight, radius } = this.manifest.agent;
+      this.walk = new WalkController(this.camera, this.collider, this.input, {
+        eyeHeight,
+        radius,
+        killY: this.manifest.bounds.min[1] - 2,
+      });
+      this.applySettings(this.settings);
+
+      const pose = this.opts.initialPose;
+      if (pose) {
+        const [x, z] = this.snapToFloor(pose.x, pose.z);
+        this.walk.teleport(x, z, pose.yaw);
+      }
+      else this.resetToSpawn();
+      this.walk.update(0);
+
+      const b = new Box3().setFromObject(this.model);
+      const pad = 0.3;
+      this.minimap = new Minimap(this.renderer, this.scene, {
+        minX: b.min.x - pad,
+        maxX: b.max.x + pad,
+        minZ: b.min.z - pad,
+        maxZ: b.max.z + pad,
+      }, this.cut);
+      this.minimap.onPick = (x, z) => this.goTo(x, z);
+
+      if (this.nav) {
+        this.navigator = new Navigator(this.nav);
+        this.ribbon = new RouteRibbon(this.collider);
+        this.scene.add(this.ribbon.group);
+        if (this.manifest.pois.length) {
+          this.labels = new PoiLabels(this.container, this.manifest.pois, this.collider);
+          this.labels.onSelect = (poi) => this.events.emit('poiSelect', poi);
+        }
+        this.walk.onTakeOver = () => {
+          if (this.navigator?.state) {
+            this.navigator.state.autopilot = false;
+            this.events.emit('route', { ...this.navigator.state });
+          }
+        };
+      }
+
+      if (this.opts.initialMode === 'overview') this.setMode('overview', true);
+      this.lastTime = performance.now();
+      this.renderer.setAnimationLoop(this.frame);
+      this.events.emit('ready', { loadMs: performance.now() - t0 });
+    } catch (err) {
+      if (!this.disposed) this.events.emit('error', err instanceof Error ? err : new Error(String(err)));
+    }
+  }
+
+  attachMinimap(canvas: HTMLCanvasElement | null): void {
+    this.minimap?.attach(canvas);
+  }
+
+  get floorplanImage(): HTMLCanvasElement | null {
+    return this.minimap?.floorplan ?? null;
+  }
+
+  applySettings(s: ViewerSettings): void {
+    this.settings = s;
+    this.camera.fov = s.fov;
+    this.camera.updateProjectionMatrix();
+    if (this.walk) {
+      this.walk.sensitivity = s.sensitivity;
+      this.walk.invertY = s.invertY;
+      this.walk.headBob = s.headBob;
+    }
+  }
+
+  /** Pointer lock is only available from a user gesture, so the UI calls this on click. */
+  requestLock(): void {
+    if (this.mode === 'walk') this.input.requestLock();
+  }
+
+  requestUnlock(): void {
+    this.input.exitLock();
+  }
+
+  setKeyboardEnabled(enabled: boolean): void {
+    this.input.enabled = enabled;
+  }
+
+  get isTouch(): boolean {
+    return this.input.touchActive;
+  }
+
+  getPose(): Pose | null {
+    if (!this.walk) return null;
+    return { x: this.walk.position.x, z: this.walk.position.z, yaw: this.walk.yaw };
+  }
+
+  resetToSpawn(): void {
+    const { position, yaw } = this.manifest.spawn;
+    this.walk?.teleport(position[0], position[2], yaw);
+    if (this.mode !== 'walk') this.setMode('walk');
+  }
+
+  toggleFly(): void {
+    if (!this.walk || this.mode !== 'walk') return;
+    this.walk.flying = !this.walk.flying;
+    this.walk.velocity.set(0, 0, 0);
+    this.events.emit('flying', this.walk.flying);
+  }
+
+  /** Walks the player to a point on the floor plan (minimap click or overview click). */
+  goTo(x: number, z: number, yaw?: number): void {
+    if (!this.walk) return;
+    this.walk.flying = false;
+    this.events.emit('flying', false);
+    const [sx, sz] = this.snapToFloor(x, z);
+    this.walk.teleport(sx, sz, yaw ?? this.walk.yaw);
+    if (this.mode === 'overview') this.setMode('walk');
+  }
+
+  setMode(mode: ViewerMode, instant = false): void {
+    if (!this.walk || !this.model || mode === this.mode) return;
+    this.mode = mode;
+    this.events.emit('mode', mode);
+
+    if (mode === 'overview') {
+      this.input.exitLock();
+      const b = new Box3().setFromObject(this.model);
+      const size = b.getSize(new Vector3());
+      const centre = b.getCenter(new Vector3()).setY(0);
+      const dist = Math.max(size.x, size.z) * 0.95 + 1.2;
+      // Look from behind the player's current heading so the overview feels connected to the walk.
+      const yaw = this.walk.yaw;
+      const pos = new Vector3(Math.sin(yaw) * dist * 0.75, dist * 0.95, Math.cos(yaw) * dist * 0.75).add(centre);
+      const quat = lookQuat(pos, centre);
+      this.orbit.target.copy(centre);
+      this.renderer.clippingPlanes = [this.cut];
+      this.marker.visible = true;
+      const done = () => {
+        this.orbit.enabled = true;
+        this.orbit.update();
+      };
+      if (instant) {
+        this.camera.position.copy(pos);
+        this.camera.quaternion.copy(quat);
+        done();
+      } else {
+        this.tween.start(pos, quat, done);
+      }
+    } else {
+      this.orbit.enabled = false;
+      const eye = this.walk.eyePosition(new Vector3());
+      const quat = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), this.walk.yaw);
+      this.walk.pitch = 0;
+      this.tween.start(eye, quat, () => {
+        this.renderer.clippingPlanes = [];
+        this.marker.visible = false;
+      });
+    }
+  }
+
+  get pois(): Poi[] {
+    return this.manifest.pois;
+  }
+
+  get canNavigate(): boolean {
+    return !!this.navigator;
+  }
+
+  /** Starts obstacle aware guidance to a POI. Returns false if no route exists. */
+  navigateTo(poiId: string, autopilot = false): boolean {
+    const poi = this.manifest.pois.find((p) => p.id === poiId);
+    if (!poi || !this.navigator || !this.walk) return false;
+    const state = this.navigator.start(poi, [this.walk.position.x, this.walk.position.z], this.walk.yaw, autopilot);
+    if (this.labels) this.labels.selectedId = state ? poi.id : null;
+    this.ribbon?.set(state?.path ?? null);
+    this.walk.steer = null;
+    if (state && autopilot) {
+      this.walk.flying = false;
+      if (this.mode !== 'walk') this.setMode('walk');
+    }
+    this.events.emit('route', state ? { ...state } : null);
+    return !!state;
+  }
+
+  setAutopilot(on: boolean): void {
+    const st = this.navigator?.state;
+    if (!st || !this.walk) return;
+    st.autopilot = on;
+    if (!on) this.walk.steer = null;
+    else {
+      this.walk.flying = false;
+      if (this.mode !== 'walk') this.setMode('walk');
+    }
+    this.events.emit('route', { ...st });
+  }
+
+  stopRoute(): void {
+    this.navigator?.stop();
+    this.ribbon?.set(null);
+    if (this.walk) this.walk.steer = null;
+    if (this.labels) this.labels.selectedId = null;
+    this.events.emit('route', null);
+  }
+
+  /** Turns on the spot toward the route to a POI, so the next leg starts by walking forward. */
+  faceToward(poiId: string): void {
+    const poi = this.manifest.pois.find((p) => p.id === poiId);
+    if (!poi || !this.nav || !this.walk) return;
+    const path = findPath(this.nav, [this.walk.position.x, this.walk.position.z], poi.position);
+    const next = path?.[1];
+    if (next) this.walk.faceTarget = [next[0], next[1]];
+  }
+
+  /** Teleports next to a POI, facing it. */
+  jumpTo(poiId: string): void {
+    const poi = this.manifest.pois.find((p) => p.id === poiId);
+    if (!poi || !this.walk) return;
+    this.stopRoute();
+    const [x, z] = this.snapToFloor(poi.position[0], poi.position[1]);
+    this.goTo(x, z);
+  }
+
+  /** A floor point along the longest clear line of sight from (x, z) on the walkability grid. */
+  private openView(x: number, z: number): [number, number] | null {
+    const grid = this.nav;
+    if (!grid) return null;
+    let best: [number, number] | null = null;
+    let bestLen = 0;
+    for (let r = 0; r < 48; r++) {
+      const a = (r / 48) * Math.PI * 2;
+      const dx = Math.cos(a);
+      const dz = Math.sin(a);
+      let len = 0;
+      for (let d = 0.1; d < 30; d += grid.cellSize) {
+        const [cx, cz] = grid.worldToCell(x + dx * d, z + dz * d);
+        const c = grid.get(cx, cz);
+        if (c !== 1 && c !== 2) break;
+        len = d;
+      }
+      if (len > bestLen) {
+        bestLen = len;
+        best = [x + dx * len, z + dz * len];
+      }
+    }
+    return bestLen > 1 ? best : null;
+  }
+
+  /** Nearest open floor to a point, so jumps never land on a bed or inside a cupboard. */
+  private snapToFloor(x: number, z: number): [number, number] {
+    const cell = this.nav?.nearestWalkable(x, z, 15);
+    return cell && this.nav ? this.nav.cellToWorld(cell[0], cell[1]) : [x, z];
+  }
+
+  private handleAction(code: string): void {
+    switch (code) {
+      case 'Tab':
+      case 'KeyO':
+        this.setMode(this.mode === 'walk' ? 'overview' : 'walk');
+        break;
+      case 'KeyF':
+        this.toggleFly();
+        break;
+      case 'KeyR':
+        this.resetToSpawn();
+        break;
+      default:
+        this.events.emit('action', code);
+    }
+  }
+
+  private frame = (now: number) => {
+    const realDt = (now - this.lastTime) / 1000;
+    // Physics uses a clamped step so a long frame (tab switch) cannot tunnel through walls.
+    const dt = Math.min(0.05, realDt);
+    this.lastTime = now;
+    const walk = this.walk;
+    if (!walk) return;
+
+    if (this.tween.active) {
+      // Transitions run on wall clock time so they take the same time on slow devices.
+      this.tween.update(Math.min(realDt, 0.25));
+      // Drain look input during transitions so it does not snap afterwards.
+      this.input.consumeLook();
+    } else if (this.mode === 'walk') {
+      walk.update(dt);
+    } else {
+      this.orbit.update();
+      this.input.consumeLook();
+    }
+
+    this.time += dt;
+    const nav = this.navigator;
+    if (nav?.state && !this.tween.active) {
+      const from: [number, number] = [walk.position.x, walk.position.z];
+      const goal = nav.state.poi;
+      const result = nav.update(dt, from, walk.yaw);
+      if (result === 'arrived') {
+        const poi = goal;
+        this.ribbon?.set(null);
+        walk.steer = null;
+        // Turn to face the most open view from here rather than whatever wall we walked at.
+        walk.faceTarget = this.openView(walk.position.x, walk.position.z);
+        if (this.labels) this.labels.selectedId = null;
+        this.events.emit('route', null);
+        if (poi) this.events.emit('arrived', poi);
+      } else if (nav.state) {
+        if (result === 'changed') this.ribbon?.set(nav.state.path);
+        walk.steer = nav.state.autopilot && this.mode === 'walk' ? nav.lookAhead(from) : null;
+        this.routeEmitTimer += dt;
+        if (this.routeEmitTimer > 0.15) {
+          this.routeEmitTimer = 0;
+          this.events.emit('route', { ...nav.state });
+        }
+      }
+    }
+    this.ribbon?.update(realDt, this.time);
+
+    if (this.marker.visible) {
+      this.marker.position.set(walk.position.x, walk.position.y + 0.02, walk.position.z);
+      this.marker.rotation.y = walk.yaw;
+    }
+
+    this.renderer.render(this.scene, this.camera);
+    this.labels?.update(this.camera, this.container.clientWidth, this.container.clientHeight, this.mode === 'overview');
+    if (this.settings.showMinimap) {
+      this.minimap?.draw(walk.position.x, walk.position.z, walk.yaw, horizontalFov(this.camera), {
+        pois: this.manifest.pois,
+        path: nav?.state?.path ?? null,
+        goalId: nav?.state?.poi.id ?? null,
+      });
+    }
+    const stats = this.perf.tick(dt);
+    if (stats) this.events.emit('stats', stats);
+  };
+
+  private onPointerDown = (e: PointerEvent) => {
+    this.clickStart = { x: e.clientX, y: e.clientY, t: performance.now() };
+    // With the mouse captured, clicking while the crosshair is on a label selects it.
+    if (this.input.locked && this.labels) {
+      const poi = this.labels.atCentre(this.container.clientWidth, this.container.clientHeight);
+      if (poi) this.events.emit('poiSelect', poi);
+    }
+    if (this.mode === 'walk' && e.pointerType === 'mouse' && e.button === 0) this.input.requestLock();
+  };
+
+  /** In overview, a click (not a drag) on the floor drops the player there. */
+  private onPointerUp = (e: PointerEvent) => {
+    const start = this.clickStart;
+    this.clickStart = null;
+    if (this.mode !== 'overview' || !start || !this.collider || this.tween.active) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6 || performance.now() - start.t > 400) return;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    const rc = new Raycaster();
+    rc.setFromCamera(ndc, this.camera);
+    const hit = this.collider.raycast(rc.ray, this.cut.constant);
+    if (!hit) return;
+    // Face away from the overview camera, i.e. into the room as seen on screen.
+    const dir = hit.point.clone().sub(this.camera.position);
+    const yaw = Math.atan2(-dir.x, -dir.z);
+    this.goTo(hit.point.x, hit.point.z, yaw);
+  };
+
+  private resize(): void {
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    if (w === 0 || h === 0) return;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.renderer.setAnimationLoop(null);
+    this.abort.abort();
+    this.resizeObserver.disconnect();
+    this.input.dispose();
+    this.orbit.dispose();
+    this.minimap?.dispose();
+    this.labels?.dispose();
+    this.ribbon?.dispose();
+    this.collider?.dispose();
+    disposeObject(this.scene);
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.renderer.domElement.remove();
+    this.events.clear();
+  }
+}
+
+function lookQuat(from: Vector3, to: Vector3): Quaternion {
+  const cam = new PerspectiveCamera();
+  cam.position.copy(from);
+  cam.lookAt(to);
+  return cam.quaternion.clone();
+}
+
+function makeMarker(): Group {
+  const g = new Group();
+  const mat = new MeshBasicMaterial({ color: '#2952ff', depthTest: false, transparent: true, opacity: 0.95 });
+  const ring = new Mesh(new RingGeometry(0.18, 0.26, 40), mat);
+  ring.rotation.x = -Math.PI / 2;
+  const arrow = new Mesh(new ConeGeometry(0.12, 0.3, 3), new MeshBasicMaterial({ color: '#ff6a1a', depthTest: false }));
+  arrow.rotation.x = -Math.PI / 2;
+  arrow.position.set(0, 0.01, -0.42);
+  g.add(ring, arrow);
+  g.renderOrder = 10;
+  ring.renderOrder = 10;
+  arrow.renderOrder = 11;
+  return g;
+}
+
+function materials(mesh: Mesh): Material[] {
+  return Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+}
+
+function disposeObject(root: Object3D): void {
+  const textures = new Set<Texture>();
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry.dispose();
+    for (const m of materials(mesh)) {
+      for (const v of Object.values(m)) if (v && (v as Texture).isTexture) textures.add(v as Texture);
+      m.dispose();
+    }
+  });
+  textures.forEach((t) => t.dispose());
+}
+
+function horizontalFov(cam: PerspectiveCamera): number {
+  const v = (cam.fov * Math.PI) / 180;
+  return (2 * Math.atan(Math.tan(v / 2) * cam.aspect) * 180) / Math.PI;
+}
