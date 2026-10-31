@@ -1,0 +1,31 @@
+{
+  "name": "namma-space",
+  "private": true,
+  "description": "Turn a smartphone capture of an indoor space into a walkable 3D web twin.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @namma/web",
+    "build": "npm run build -w @namma/web",
+    "start": "npm run start -w @namma/web",
+    "pipeline": "npm run --silent cli -w @namma/pipeline --",
+    "sample": "npm run pipeline -- process test/sample-data/room-01",
+    "samples": "npm run pipeline -- process test/sample-data/room-01 test/sample-data/open-hall test/sample-data/classroom-corridor test/sample-data/long-hall test/sample-data/corridor",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p packages/core && tsc -p packages/pipeline && tsc -p apps/web",
+    "lint": "npm run lint -w @namma/web",
+    "check": "npm run typecheck && npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
+  }
+}
