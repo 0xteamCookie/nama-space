@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Namma Space - Round 2 Links</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 12mm 16mm; }
+  body { font-family: 'Liberation Sans', Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.35; color: #111; margin: 0; }
+  .ph { background: #fff3a8; }
+  table.head { width: 100%; border-collapse: collapse; font-size: 9.8pt; margin-bottom: 10px; }
+  table.head td { border: 1px solid #999; padding: 4px 7px; }
+  table.head td.k { background: #eee; font-weight: bold; width: 15%; white-space: nowrap; }
+  h1 { font-size: 14pt; margin: 2px 0 4px 0; }
+  h2 { font-size: 11pt; margin: 12px 0 4px 0; border-bottom: 1px solid #bbb; padding-bottom: 1px; }
+  p { margin: 0 0 6px 0; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 9.6pt; margin: 4px 0 8px 0; }
+  table.t th { text-align: left; background: #eee; border: 1px solid #bbb; padding: 3px 6px; }
+  table.t td { border: 1px solid #ccc; padding: 3px 6px; vertical-align: top; }
+  a { color: #1a4fa0; text-decoration: none; }
+  code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.8pt; background: #f2f2f2; padding: 0 2px; }
+  ol, ul { margin: 2px 0 6px 0; padding-left: 18px; }
+  li { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<table class="head">
+  <tr><td class="k">Team Name</td><td>teamCookie()</td><td class="k">Team ID</td><td>TM-30FE4AE51AA</td></tr>
+  <tr><td class="k">Team Leader</td><td>Rakesh Kumar Rabha</td><td class="k">Members</td><td>Gagan Deep, Shaunak Choudhury</td></tr>
+  <tr><td class="k">Problem</td><td colspan="3">Namma Space, Techfest 2026-27. Round 2: POIs and Navigation</td></tr>
+</table>
+
+<h1>Round 2: POIs and Navigation</h1>
+
+<table class="t">
+  <tr><th style="width:28%">Item</th><th>Link</th></tr>
+  <tr><td>Code repository (Round 2 branch)</td><td><a href="https://github.com/0xteamCookie/nama-space/tree/round-2">https://github.com/0xteamCookie/nama-space/tree/round-2</a></td></tr>
+  <tr><td>Live web app</td><td><a href="https://nama-space.vercel.app/spaces/classroom-corridor">https://nama-space.vercel.app/spaces/classroom-corridor</a></td></tr>
+  <tr><td>Demonstration video</td><td><span class="ph">[YouTube link]</span></td></tr>
+</table>
+
+<h2>Where the POI and navigation code lives</h2>
+<table class="t">
+  <tr><th style="width:42%">Path in the round-2 branch</th><th>What it does</th></tr>
+  <tr><td><code>packages/pipeline/src/analysis/zones.ts</code></td><td>Automatic room and corridor detection; per cell room labels (spatial index)</td></tr>
+  <tr><td><code>packages/core/src/pathfinding.ts</code></td><td>A* on the walkability grid with line of sight smoothing</td></tr>
+  <tr><td><code>packages/core/src/nav-grid.ts</code></td><td>Walkability grid and constant time room lookup</td></tr>
+  <tr><td><code>apps/web/src/lib/search.ts</code></td><td>Typo tolerant search over rooms and places</td></tr>
+  <tr><td><code>apps/web/src/viewer/Navigator.ts</code></td><td>Live replanning and turn by turn directions</td></tr>
+  <tr><td><code>apps/web/src/components/viewer/</code></td><td>Search, room card, tagging and route interface</td></tr>
+</table>
+<p>Setup and commands are in the repository README; tests run with <code>npm test</code>.</p>
+
+</body>
+</html>
