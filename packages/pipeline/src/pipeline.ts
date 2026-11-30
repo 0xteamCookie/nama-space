@@ -17,6 +17,7 @@ import { detectWallAlignment } from './analysis/align.ts';
 import { detectFloor } from './analysis/floor.ts';
 import { buildNavGrid } from './analysis/navgrid.ts';
 import { autoWaypoints } from './analysis/waypoints.ts';
+import { detectZones, nameZones } from './analysis/zones.ts';
 import { robustBounds, transformSoup } from './analysis/triangles.ts';
 import { renderFloorplan } from './stages/floorplan.ts';
 import { renderTopDown } from './stages/topdown.ts';
@@ -84,6 +85,14 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   const nav = await timed('Build walkability grid', () => buildNavGrid(soup, opts), (n) =>
     `${n.grid.width}x${n.grid.depth} cells, ${n.walkableArea.toFixed(1)} m2 walkable of ${n.footprintArea.toFixed(1)} m2`,
   );
+
+  // Rooms and corridors, found by splitting the floor at doorways. The per cell labels ship inside the
+  // nav grid file and act as a constant time spatial index ("which room is this point in?").
+  const zones = await timed('Detect rooms and corridors', () => {
+    const z = detectZones(nav.grid);
+    nav.grid.zones = z.labels;
+    return nameZones(nav.grid, z.zones, config.zones);
+  }, (list) => list.map((z) => `${z.name} ${Math.round(z.area)} m2`).join(', '));
 
   // No named places in the config: place waypoints automatically so search and the tour still work.
   let poiInputs = config.pois;
@@ -184,6 +193,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
     floor: { ceilingHeight, walkableArea: round(nav.walkableArea, 2), footprintArea: round(nav.footprintArea, 2) },
     spawn: { position: [round(start.x), 0, round(start.z)], yaw: round(start.yaw, 4) },
     pois,
+    zones,
     tour,
     alignment: { rotationDeg: round((angle * 180) / Math.PI, 2), translation: translation.map((v) => round(v, 4)) },
     agent: { eyeHeight: opts.eyeHeight, radius: opts.agentRadius, stepHeight: opts.stepHeight },
