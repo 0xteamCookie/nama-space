@@ -14,6 +14,24 @@
       "file": "scan.glb"
     }
   ],
+  "zones": [
+    {
+      "name": "Long hall",
+      "category": "Room",
+      "at": [
+        -1,
+        0
+      ]
+    },
+    {
+      "name": "Annex",
+      "category": "Room",
+      "at": [
+        -9.5,
+        -7.5
+      ]
+    }
+  ],
   "start": {
     "position": [
       -9,

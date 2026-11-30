@@ -14,6 +14,24 @@
       "file": "scan.glb"
     }
   ],
+  "zones": [
+    {
+      "name": "Classroom",
+      "category": "Room",
+      "at": [
+        0,
+        3
+      ]
+    },
+    {
+      "name": "Corridor",
+      "category": "Corridor",
+      "at": [
+        0,
+        -4.8
+      ]
+    }
+  ],
   "start": {
     "position": [
       2.4,

@@ -9,6 +9,26 @@
     "mode": "Space",
     "capturedAt": "2026-10-30"
   },
-  "parts": [{ "file": "scan.glb", "position": [0, 0, 0], "rotationY": 0 }],
+  "parts": [
+    {
+      "file": "scan.glb",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotationY": 0
+    }
+  ],
+  "zones": [
+    {
+      "name": "Hostel room",
+      "category": "Room",
+      "at": [
+        0,
+        0
+      ]
+    }
+  ],
   "options": {}
 }

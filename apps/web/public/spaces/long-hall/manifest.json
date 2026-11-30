@@ -10,13 +10,13 @@
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-10-31T14:48:16.147Z",
+  "processedAt": "2026-11-30T14:52:24.889Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.60fe228ef3.glb",
     "plan": "plan.c3cb5bddd0.webp",
     "floorplan": "floorplan.3facdab069.png",
-    "navGrid": "nav.4b9a39e568.json"
+    "navGrid": "nav.1c7eb67c14.json"
   },
   "planBounds": {
     "minX": -13.321,
@@ -111,6 +111,28 @@
       ]
     }
   ],
+  "zones": [
+    {
+      "id": "zone-annex",
+      "name": "Annex",
+      "category": "Room",
+      "area": 18.3,
+      "position": [
+        -8.121,
+        -8.187
+      ]
+    },
+    {
+      "id": "zone-long-hall",
+      "name": "Long hall",
+      "category": "Room",
+      "area": 227.2,
+      "position": [
+        -4.121,
+        -0.087
+      ]
+    }
+  ],
   "tour": [
     "entrance-annex",
     "west-end",
@@ -143,47 +165,51 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 30.7
+      "ms": 34.3
     },
     {
       "stage": "Extract geometry",
-      "ms": 83
+      "ms": 185.2
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 32.3
+      "ms": 42.5
     },
     {
       "stage": "Align walls to axes",
-      "ms": 22.1
+      "ms": 26.2
     },
     {
       "stage": "Build walkability grid",
-      "ms": 83.7
+      "ms": 103.5
+    },
+    {
+      "stage": "Detect rooms and corridors",
+      "ms": 7.1
     },
     {
       "stage": "Place points of interest",
-      "ms": 16.9
+      "ms": 7.9
     },
     {
       "stage": "Render top down plan",
-      "ms": 666.9
+      "ms": 859.3
     },
     {
       "stage": "Normalise scene",
-      "ms": 0.6
+      "ms": 0.8
     },
     {
       "stage": "Optimise for web",
-      "ms": 2770.2
+      "ms": 3364.7
     },
     {
       "stage": "Encode GLB",
-      "ms": 42.7
+      "ms": 31.4
     },
     {
       "stage": "Render floor plan",
-      "ms": 20.5
+      "ms": 44.8
     }
   ]
 }

@@ -14,6 +14,24 @@
       "file": "scan.glb"
     }
   ],
+  "zones": [
+    {
+      "name": "Hall 920",
+      "category": "Room",
+      "at": [
+        -1,
+        -3
+      ]
+    },
+    {
+      "name": "Corridor",
+      "category": "Corridor",
+      "at": [
+        -5,
+        5
+      ]
+    }
+  ],
   "start": {
     "position": [
       -5,
