@@ -2,13 +2,16 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { tourOrder, type Poi, type SpaceManifest } from '@namma/core';
+import { tourOrder, type Poi, type SpaceManifest, type Zone } from '@namma/core';
 import type { RouteState } from '@/viewer/Navigator';
 import { formatPoseHash, parsePoseHash } from '@/viewer/deeplink';
 import type { FrameStats } from '@/viewer/Perf';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type ViewerSettings } from '@/viewer/settings';
 import type { Viewer, ViewerMode } from '@/viewer/Viewer';
 import { formatBytes, formatCount } from '@/lib/format';
+import { CUSTOM_PREFIX, exportForSpaceJson, loadCustomPlaces, makeCustomPlace, saveCustomPlaces } from '@/lib/customPlaces';
+import { PlaceSearch, type PlaceEntry } from './PlaceSearch';
+import { ZoneCard } from './ZoneCard';
 import {
   IconBack,
   IconClose,
@@ -19,9 +22,6 @@ import {
   IconInfo,
   IconLink,
   IconMap,
-  IconPin,
-  IconPlay,
-  IconSearch,
   IconSettings,
   IconWalk,
   TurnArrow,
@@ -39,7 +39,8 @@ const CONTROLS: [string, string][] = [
   ['C', 'Descend while flying'],
   ['F', 'Toggle fly mode'],
   ['Tab', 'Switch walk and overview'],
-  ['/', 'Search places'],
+  ['/', 'Search rooms and places'],
+  ['Click a room', 'Reveal its name'],
   ['M', 'Show or hide minimap'],
   ['R', 'Back to start'],
   ['P', 'Performance stats'],
@@ -68,11 +69,19 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
   const [toast, setToast] = useState('');
   const [route, setRoute] = useState<RouteState | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<Poi | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pose, setPose] = useState<{ x: number; z: number } | null>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
   const pois = manifest.pois;
+
+  // Rooms, named places and the visitor's own tags, as one searchable list.
+  const [entries, setEntries] = useState<PlaceEntry[]>([]);
+  const [distances, setDistances] = useState<Map<string, number | null>>(new Map());
+  const [custom, setCustom] = useState<Poi[]>([]);
+  const [tagAt, setTagAt] = useState<[number, number] | null | undefined>(undefined);
+  const [here, setHere] = useState<Zone | null>(null);
+  const [zoneCard, setZoneCard] = useState<{ zone: Zone; point: [number, number]; screen: [number, number] } | null>(null);
+  const [zoneHover, setZoneHover] = useState<{ zone: Zone; screen: [number, number] } | null>(null);
+  const [zoneFlash, setZoneFlash] = useState<Zone | null>(null);
   const canTour = pois.length >= 2;
 
   // Guided tour: the viewer walks visitors from place to place until they take over.
@@ -115,7 +124,7 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
     if (!v || !canTour) return;
     v.requestUnlock();
     setSearchOpen(false);
-    setSelected(null);
+    setSelectedId(null);
     setPanel(null);
     setStarted(true);
     setHighlightSearch(false);
@@ -150,7 +159,36 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
     goTourStop();
   };
 
+  const rebuildEntries = () => {
+    const v = viewerRef.current;
+    if (!v) return;
+    const zoneName = (p: Poi) => v.zoneAt(p.position[0], p.position[1])?.name;
+    setEntries([
+      ...v.zones.map((z): PlaceEntry => ({ kind: 'room', poi: { id: z.id, name: z.name, category: z.category, description: `${Math.round(z.area)} m²`, position: z.position } })),
+      ...v.pois.map((p): PlaceEntry => ({ kind: p.id.startsWith(CUSTOM_PREFIX) ? 'yours' : 'place', poi: p, zone: zoneName(p) })),
+    ]);
+  };
+
+  const openSearch = () => {
+    stopTour('silent');
+    viewerRef.current?.requestUnlock();
+    setDistances(viewerRef.current?.walkingDistances() ?? new Map());
+    setSearchOpen(true);
+    setStarted(true);
+    setHighlightSearch(false);
+    setZoneCard(null);
+  };
+
   // Engine listeners are registered once; effect events always see the latest state.
+  const onOpenSearch = useEffectEvent(() => openSearch());
+  const onReady = useEffectEvent(() => {
+    const v = viewerRef.current;
+    if (!v) return;
+    const saved = loadCustomPlaces(manifest.id);
+    for (const p of saved) v.addPlace(p);
+    setCustom(saved);
+    rebuildEntries();
+  });
   const onStartTour = useEffectEvent(() => startTour());
   const onStopTour = useEffectEvent((reason: 'takeover' | 'silent') => stopTour(reason));
   const onNextTourStop = useEffectEvent(() => goTourStop());
@@ -181,6 +219,7 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
       ev.on('ready', ({ loadMs }) => {
         setLoadMs(loadMs);
         setPhase('ready');
+        onReady();
         // A shared link to a specific spot should open there, not start touring.
         const wantsTour = !parsePoseHash(window.location.hash) && params.get('view') !== 'overview' && params.get('tour') !== '0';
         if (wantsTour && manifest.pois.length >= 2) window.setTimeout(() => onStartTour(), 900);
@@ -191,7 +230,22 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
       });
       ev.on('mode', (m) => {
         setMode(m);
+        setZoneCard(null);
+        setZoneHover(null);
         if (m === 'overview') onStopTour('silent');
+      });
+      ev.on('zone', setHere);
+      ev.on('zoneHover', setZoneHover);
+      ev.on('zoneClick', ({ zone, point, screen, interactive }) => {
+        if (!interactive) {
+          // Mouse captured: just flash the room name at the crosshair.
+          setZoneFlash(zone);
+          window.setTimeout(() => setZoneFlash((z) => (z === zone ? null : z)), 1800);
+          return;
+        }
+        setZoneHover(null);
+        setSearchOpen(false);
+        setZoneCard({ zone, point, screen });
       });
       ev.on('lock', (l) => {
         setLocked(l);
@@ -217,20 +271,13 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
         }, 2600);
       });
       ev.on('poiSelect', (poi) => {
-        onStopTour('silent');
-        viewer?.requestUnlock();
-        setSelected(poi);
-        setSearchOpen(true);
-        setStarted(true);
+        onOpenSearch();
+        setSelectedId(poi.id);
       });
       ev.on('action', (code) => {
         if (tourRef.current && !['Slash', 'KeyH', 'KeyM', 'KeyP'].includes(code)) onStopTour('takeover');
-        if (code === 'Slash') {
-          onStopTour('silent');
-          viewer?.requestUnlock();
-          setSearchOpen(true);
-          setStarted(true);
-        } else if (code === 'KeyH') setPanel((p) => (p === 'help' ? null : 'help'));
+        if (code === 'Slash') onOpenSearch();
+        else if (code === 'KeyH') setPanel((p) => (p === 'help' ? null : 'help'));
         else if (code === 'KeyM') setSettings((s) => toggle(s, 'showMinimap', viewer));
         else if (code === 'KeyP') setSettings((s) => toggle(s, 'showStats', viewer));
       });
@@ -244,10 +291,6 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
     };
   }, [manifest, baseUrl, flash]);
 
-  useEffect(() => {
-    if (searchOpen) searchRef.current?.focus();
-  }, [searchOpen]);
-
   // Live position readout in the info panel, handy for placing POIs in space.json.
   useEffect(() => {
     if (panel !== 'info') return;
@@ -260,28 +303,62 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
 
   const guide = (poi: Poi, autopilot: boolean) => {
     stopTour('silent');
+    viewerRef.current?.selectZone(poi.id.startsWith('zone-') ? poi.id : null);
     const ok = viewerRef.current?.navigateTo(poi.id, autopilot);
     if (!ok) flash(`No walkable route to ${poi.name} from here`);
     else {
       setSearchOpen(false);
-      setSelected(null);
+      setSelectedId(null);
+      setZoneCard(null);
       setStarted(true);
     }
   };
 
-  const jump = (poi: Poi) => {
+  const fly = (poi: Poi) => {
     stopTour('silent');
     viewerRef.current?.jumpTo(poi.id);
     setSearchOpen(false);
-    setSelected(null);
+    setSelectedId(null);
     setStarted(true);
+  };
+
+  const saveTag = (name: string, category: string) => {
+    const v = viewerRef.current;
+    const at = tagAt ?? (v?.getPose() ? ([v.getPose()!.x, v.getPose()!.z] as [number, number]) : null);
+    if (!v || !at) return;
+    const place = makeCustomPlace(name, category, at);
+    v.addPlace(place);
+    const next = [place, ...custom];
+    setCustom(next);
+    saveCustomPlaces(manifest.id, next);
+    rebuildEntries();
+    setDistances(v.walkingDistances());
+    setTagAt(undefined);
+    setSelectedId(place.id);
+    flash(`Tagged "${place.name}". It now shows in search and in 3D.`);
+  };
+
+  const deleteTag = (id: string) => {
+    viewerRef.current?.removePlace(id);
+    const next = custom.filter((p) => p.id !== id);
+    setCustom(next);
+    saveCustomPlaces(manifest.id, next);
+    rebuildEntries();
+    setSelectedId(null);
+  };
+
+  const exportTags = async () => {
+    try {
+      await navigator.clipboard.writeText(exportForSpaceJson(custom));
+      flash('Copied. Paste into "pois" in space.json and rerun the pipeline to publish.', 4500);
+    } catch {
+      flash('Could not copy to the clipboard');
+    }
   };
 
 
   useEffect(() => () => window.clearTimeout(tourRef.current?.timer), []);
 
-  const q = query.trim().toLowerCase();
-  const matches = pois.filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
 
   // The minimap canvas mounts and unmounts with its toggle; keep the engine pointed at the live one.
   useEffect(() => {
@@ -332,7 +409,15 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
             <IconBack />
           </Link>
           <div>
-            <p className={styles.eyebrow}>{manifest.location || 'Namma Space'}</p>
+            <p className={styles.eyebrow}>
+              {here ? (
+                <>
+                  You are in <b className={styles.here}>{here.name}</b>
+                </>
+              ) : (
+                manifest.location || 'Namma Space'
+              )}
+            </p>
             <h1 className={styles.title}>{manifest.name}</h1>
           </div>
         </div>
@@ -391,87 +476,74 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
         ) : null}
       </header>
 
-      {phase === 'ready' && pois.length > 0 ? (
+      {phase === 'ready' && entries.length > 0 ? (
         <div className={styles.search}>
-          {!searchOpen ? (
-            <>
-              <button
-                className={`${styles.searchButton} ${highlightSearch ? styles.searchPulse : ''}`}
-                onClick={() => {
-                  stopTour('silent');
-                  setSearchOpen(true);
-                  setStarted(true);
-                  setHighlightSearch(false);
-                }}
-              >
-                <span className={styles.searchIcon}>
-                  <IconSearch />
-                </span>
-                <span className={styles.searchLabel}>
-                  <strong>Where to?</strong>
-                  <small>Find any of {pois.length} places and get directions</small>
-                </span>
-                <kbd>/</kbd>
-              </button>
-              {canTour && !tour ? (
-                <button className={styles.tourChip} onClick={startTour}>
-                  <IconPlay />
-                  Guided tour
-                </button>
-              ) : null}
-            </>
-          ) : (
-            <div className={styles.searchCard}>
-              <div className={styles.searchRow}>
-                <IconSearch />
-                <input
-                  ref={searchRef}
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setSelected(null);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape') setSearchOpen(false);
-                    if (e.key === 'Enter' && matches[0]) setSelected(matches[0]);
-                  }}
-                  placeholder={`Search ${pois.length} places`}
-                  aria-label="Search places"
-                />
-                <button className={styles.iconBtn} onClick={() => setSearchOpen(false)} aria-label="Close search">
-                  <IconClose />
-                </button>
-              </div>
-              <ul className={styles.results}>
-                {matches.map((p) => (
-                  <li key={p.id}>
-                    <button className={selected?.id === p.id ? styles.resultOn : ''} onClick={() => setSelected(selected?.id === p.id ? null : p)}>
-                      <IconPin />
-                      <span className={styles.resultText}>
-                        <strong>{p.name}</strong>
-                        <small>{p.category}</small>
-                      </span>
-                    </button>
-                    {selected?.id === p.id ? (
-                      <div className={styles.resultActions}>
-                        {p.description ? <p>{p.description}</p> : null}
-                        <button className="btn btn-primary" onClick={() => guide(p, false)}>
-                          Show route
-                        </button>
-                        <button className="btn btn-ghost" onClick={() => guide(p, true)}>
-                          Walk me there
-                        </button>
-                        <button className={styles.linkBtn} onClick={() => jump(p)}>
-                          Jump there
-                        </button>
-                      </div>
-                    ) : null}
-                  </li>
-                ))}
-                {matches.length === 0 ? <li className={styles.noResults}>No places match “{query}”</li> : null}
-              </ul>
-            </div>
-          )}
+          <PlaceSearch
+            entries={entries}
+            distances={distances}
+            open={searchOpen}
+            highlight={highlightSearch}
+            canTour={canTour}
+            touring={!!tour}
+            selectedId={selectedId}
+            tagging={tagAt !== undefined}
+            onOpen={openSearch}
+            onClose={() => {
+              setSearchOpen(false);
+              setTagAt(undefined);
+            }}
+            onSelect={setSelectedId}
+            onRoute={guide}
+            onFly={fly}
+            onStartTour={startTour}
+            onStartTag={() => setTagAt(null)}
+            onCancelTag={() => setTagAt(undefined)}
+            onSaveTag={saveTag}
+            onDelete={deleteTag}
+            onExport={exportTags}
+          />
+        </div>
+      ) : null}
+
+      {zoneCard ? (
+        <ZoneCard
+          zone={zoneCard.zone}
+          screen={zoneCard.screen}
+          overview={mode === 'overview'}
+          placesInside={entries
+            .filter((e) => e.kind !== 'room' && e.zone === zoneCard.zone.name)
+            .map((e) => e.poi.name)}
+          onRoute={(autopilot) => {
+            const z = zoneCard.zone;
+            guide({ id: z.id, name: z.name, category: z.category, description: '', position: z.position }, autopilot);
+          }}
+          onWalkIn={() => {
+            viewerRef.current?.goTo(zoneCard.point[0], zoneCard.point[1]);
+            setZoneCard(null);
+          }}
+          onTag={() => {
+            setTagAt(zoneCard.point);
+            setZoneCard(null);
+            openSearch();
+          }}
+          onClose={() => {
+            setZoneCard(null);
+            viewerRef.current?.selectZone(null);
+          }}
+        />
+      ) : null}
+
+      {zoneHover && !zoneCard ? (
+        <div className={styles.zoneTip} style={{ left: zoneHover.screen[0] + 14, top: zoneHover.screen[1] + 14 }}>
+          {zoneHover.zone.name}
+          <small>Click for details</small>
+        </div>
+      ) : null}
+
+      {zoneFlash ? (
+        <div className={styles.zoneFlash} role="status">
+          <small>{zoneFlash.category}</small>
+          {zoneFlash.name}
         </div>
       ) : null}
 
@@ -551,9 +623,9 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
         </button>
       ) : null}
 
-      {showHint ? <div className={styles.hint}>Click to look around · Tab for overview · H for help</div> : null}
+      {showHint ? <div className={styles.hint}>Click to look around and see room names · Tab for overview · / to search</div> : null}
       {mode === 'overview' && phase === 'ready' ? (
-        <div className={styles.hint}>Drag to orbit · Scroll to zoom · Click the floor to walk there</div>
+        <div className={styles.hint}>Click a room to see its name · Drag to orbit · Scroll to zoom</div>
       ) : null}
       {flying && mode === 'walk' ? <div className={styles.badge}>Fly mode · Space up · C down · F to land</div> : null}
       {tour ? (
@@ -581,6 +653,7 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
         <div className={styles.minimap}>
           <canvas ref={minimapRef} aria-label="Minimap. Click to move there." />
           <span className={styles.minimapLabel}>N ↑</span>
+          {here ? <span className={styles.minimapHere}>{here.name}</span> : null}
         </div>
       ) : null}
 

@@ -1,4 +1,4 @@
-import type { Poi, Point2 } from '@namma/core';
+import type { Poi, Point2, Zone } from '@namma/core';
 import {
   OrthographicCamera,
   SRGBColorSpace,
@@ -106,7 +106,7 @@ export class Minimap {
     );
   }
 
-  draw(x: number, z: number, yaw: number, fovDeg: number, extra?: { pois: Poi[]; path: Point2[] | null; goalId: string | null }): void {
+  draw(x: number, z: number, yaw: number, fovDeg: number, extra?: { pois: Poi[]; zones?: Zone[]; path: Point2[] | null; goalId: string | null }): void {
     const canvas = this.canvas;
     const ctx = this.ctx;
     if (!canvas || !ctx) return;
@@ -131,6 +131,20 @@ export class Minimap {
     const b = this.bounds;
     const toX = (wx: number) => this.fit.x + ((wx - b.minX) / (b.maxX - b.minX)) * w;
     const toY = (wz: number) => this.fit.y + ((wz - b.minZ) / (b.maxZ - b.minZ)) * h;
+
+    // Room names, small and quiet, under everything else.
+    if (extra?.zones?.length) {
+      ctx.font = '600 9.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.fillStyle = '#0e1422';
+      for (const z of extra.zones) {
+        ctx.strokeText(z.name, toX(z.position[0]), toY(z.position[1]));
+        ctx.fillText(z.name, toX(z.position[0]), toY(z.position[1]));
+      }
+    }
 
     if (extra?.path && extra.path.length > 1) {
       ctx.beginPath();

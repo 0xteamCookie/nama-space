@@ -113,3 +113,24 @@ export const IconPlay = () => (
     <path d="M7 5l12 7-12 7V5z" fill="currentColor" />
   </svg>
 );
+export const IconRoom = () => (
+  <svg {...base}>
+    <path d="M4 4h16v16H4z" />
+    <path d="M4 13h6v7M14 4v6h6" />
+  </svg>
+);
+export const IconTag = () => (
+  <svg {...base}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+export const IconStar = () => (
+  <svg {...base}>
+    <path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z" />
+  </svg>
+);
+export const IconTrash = () => (
+  <svg {...base} width={15} height={15}>
+    <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
+  </svg>
+);

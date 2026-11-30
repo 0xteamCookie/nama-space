@@ -109,7 +109,8 @@ export class Input {
   private onKeyDown = (e: KeyboardEvent) => {
     if (!this.enabled || this.isTyping(e) || e.metaKey || e.altKey) return;
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
-    if (e.code === 'Tab') e.preventDefault();
+    // Tab switches views, and "/" opens search without typing itself into the search box.
+    if (e.code === 'Tab' || e.code === 'Slash') e.preventDefault();
     if (!e.repeat) {
       if (e.code === 'Space') this.jumpQueued = true;
       this.onAction(e.code);

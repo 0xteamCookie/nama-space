@@ -33,7 +33,7 @@ const STEPS = [
   {
     n: '06',
     title: 'Explore and navigate',
-    body: 'A zero install viewer with WASD and mouse and real collision. Search a place and follow a live, obstacle aware route on the floor, or let it walk you there.',
+    body: 'A zero install viewer with WASD and mouse and real collision. Rooms are found automatically; click one to see its name, search with typos, and follow a live route on the floor.',
   },
 ];
 

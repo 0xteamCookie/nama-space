@@ -2,8 +2,15 @@ import { Ray, Vector3, type PerspectiveCamera } from 'three';
 import type { Poi } from '@namma/core';
 import type { Collider } from './Collider.ts';
 
-const LABEL_HEIGHT = 1.9; // metres above the floor
 const MAX_DISTANCE = 40;
+
+export interface LabelOptions {
+  /** Metres above the floor. */
+  height: number;
+  /** Zone name tags only make sense from above. */
+  overviewOnly: boolean;
+  variant: 'poi' | 'zone';
+}
 
 /**
  * Floating name tags for points of interest, as plain DOM elements positioned every frame.
@@ -20,36 +27,53 @@ export class PoiLabels {
 
   onSelect: (poi: Poi) => void = () => {};
 
-  constructor(container: HTMLElement, pois: Poi[], private collider: Collider) {
+  private opts: LabelOptions;
+
+  constructor(container: HTMLElement, pois: Poi[], private collider: Collider, opts: Partial<LabelOptions> = {}) {
+    this.opts = { height: 1.9, overviewOnly: false, variant: 'poi', ...opts };
     this.root = document.createElement('div');
     this.root.dataset.role = 'poi-layer';
     container.appendChild(this.root);
-    for (const poi of pois) {
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.dataset.role = 'poi-label';
-      el.innerHTML = `<span data-role="poi-dot"></span><span></span>`;
-      el.lastElementChild!.textContent = poi.name;
-      el.title = `${poi.name}. Click for directions.`;
-      const stop = (e: Event) => e.stopPropagation();
-      el.addEventListener('touchstart', stop, { passive: true });
-      el.addEventListener('mousedown', stop);
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.onSelect(poi);
-      });
-      this.root.appendChild(el);
-      const floor = collider.floorAt(poi.position[0], poi.position[1], 1.2) ?? 0;
-      this.items.push({
-        poi,
-        el,
-        anchor: new Vector3(poi.position[0], floor + LABEL_HEIGHT, poi.position[1]),
-        visible: false,
-        occluded: false,
-        x: 0,
-        y: 0,
-      });
-    }
+    for (const poi of pois) this.add(poi);
+  }
+
+  add(poi: Poi, custom = false): void {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.dataset.role = this.opts.variant === 'zone' ? 'zone-label' : 'poi-label';
+    if (custom) el.dataset.custom = 'true';
+    el.innerHTML = this.opts.variant === 'zone' ? `<span></span><small></small>` : `<span data-role="poi-dot"></span><span></span>`;
+    const spans = el.querySelectorAll('span');
+    spans[spans.length - 1]!.textContent = poi.name;
+    if (this.opts.variant === 'zone') el.querySelector('small')!.textContent = poi.category;
+    el.title = `${poi.name}. Click for directions.`;
+    const stop = (e: Event) => e.stopPropagation();
+    el.addEventListener('touchstart', stop, { passive: true });
+    el.addEventListener('mousedown', stop);
+    el.addEventListener('pointerdown', stop);
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.onSelect(poi);
+    });
+    el.style.display = 'none';
+    this.root.appendChild(el);
+    const floor = this.collider.floorAt(poi.position[0], poi.position[1], 1.2) ?? 0;
+    this.items.push({
+      poi,
+      el,
+      anchor: new Vector3(poi.position[0], floor + this.opts.height, poi.position[1]),
+      visible: false,
+      occluded: false,
+      x: 0,
+      y: 0,
+    });
+  }
+
+  remove(id: string): void {
+    const i = this.items.findIndex((it) => it.poi.id === id);
+    if (i < 0) return;
+    this.items[i]!.el.remove();
+    this.items.splice(i, 1);
   }
 
   update(camera: PerspectiveCamera, width: number, height: number, overview: boolean): void {
@@ -71,7 +95,7 @@ export class PoiLabels {
       const d = it.anchor.distanceTo(camera.position);
       this.v.copy(it.anchor).project(camera);
       const onScreen = this.v.z < 1 && Math.abs(this.v.x) < 1.1 && Math.abs(this.v.y) < 1.1;
-      const show = onScreen && (overview || (d < MAX_DISTANCE && !it.occluded));
+      const show = onScreen && (overview || (!this.opts.overviewOnly && d < MAX_DISTANCE && !it.occluded));
       if (show !== it.visible) {
         it.el.style.display = show ? 'flex' : 'none';
         it.visible = show;

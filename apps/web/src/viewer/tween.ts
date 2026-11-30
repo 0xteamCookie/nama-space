@@ -10,16 +10,25 @@ export class CameraTween {
   private toQuat = new Quaternion();
   private t = 1;
 
+  private readonly baseDuration: number;
+
   constructor(
     private camera: Camera,
     private duration = 0.9,
-  ) {}
+  ) {
+    this.baseDuration = duration;
+  }
 
   get active(): boolean {
     return this.t < 1;
   }
 
-  start(toPos: Vector3, toQuat: Quaternion, onDone?: () => void): void {
+  private arc = 0;
+
+  /** `arc` lifts the camera by up to that many metres mid flight; `duration` overrides the default for this move. */
+  start(toPos: Vector3, toQuat: Quaternion, onDone?: () => void, arc = 0, duration?: number): void {
+    this.arc = arc;
+    if (duration) this.duration = duration;
     this.fromPos.copy(this.camera.position);
     this.fromQuat.copy(this.camera.quaternion);
     this.toPos.copy(toPos);
@@ -35,8 +44,10 @@ export class CameraTween {
     this.t = Math.min(1, this.t + dt / this.duration);
     const k = easeInOutCubic(this.t);
     this.camera.position.lerpVectors(this.fromPos, this.toPos, k);
+    if (this.arc) this.camera.position.y += Math.sin(Math.PI * k) * this.arc;
     this.camera.quaternion.slerpQuaternions(this.fromQuat, this.toQuat, k);
     if (this.t >= 1) {
+      this.duration = this.baseDuration;
       const cb = this.onDone;
       this.onDone = undefined;
       cb?.();

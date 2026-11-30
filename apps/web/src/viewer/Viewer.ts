@@ -22,7 +22,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { findPath, NavGrid, type Poi, type SpaceManifest } from '@namma/core';
+import { findPath, NavGrid, pathLength, type Poi, type SpaceManifest, type Zone } from '@namma/core';
 import { Collider } from './Collider.ts';
 import { Emitter } from './emitter.ts';
 import { Input } from './Input.ts';
@@ -30,6 +30,7 @@ import { Minimap } from './Minimap.ts';
 import { Navigator, type RouteState } from './Navigator.ts';
 import { PoiLabels } from './PoiLabels.ts';
 import { RouteRibbon } from './RouteRibbon.ts';
+import { ZoneOverlay } from './ZoneOverlay.ts';
 import { Perf, type FrameStats } from './Perf.ts';
 import { DEFAULT_SETTINGS, type ViewerSettings } from './settings.ts';
 import { CameraTween } from './tween.ts';
@@ -53,6 +54,12 @@ export type ViewerEvents = {
   arrived: Poi;
   /** A POI label was clicked in the 3D view. */
   poiSelect: Poi;
+  /** The room or corridor the walker is in changed. */
+  zone: Zone | null;
+  /** A room was clicked: reveal its name. `interactive` is false while the mouse is captured. */
+  zoneClick: { zone: Zone; point: [number, number]; screen: [number, number]; interactive: boolean };
+  /** The pointer moved over a room in the overview. */
+  zoneHover: { zone: Zone; screen: [number, number] } | null;
 };
 
 export interface ViewerOptions {
@@ -91,6 +98,16 @@ export class Viewer {
   private navigator: Navigator | null = null;
   private ribbon: RouteRibbon | null = null;
   private labels: PoiLabels | null = null;
+  private zoneLabels: PoiLabels | null = null;
+  private zoneOverlay: ZoneOverlay | null = null;
+  /** Everything a route can lead to: named places, user added places and rooms. */
+  private places: Poi[] = [];
+  private currentZone = -1;
+  private zoneTimer = 0;
+  private hoverZone = -1;
+  private selectedZone = -1;
+  private pointerNdc: Vector2 | null = null;
+  private raycaster = new Raycaster();
   private routeEmitTimer = 0;
   private time = 0;
   private resizeObserver: ResizeObserver;
@@ -146,6 +163,8 @@ export class Viewer {
     const sig = { signal: this.abort.signal };
     this.renderer.domElement.addEventListener('pointerdown', this.onPointerDown, sig);
     this.renderer.domElement.addEventListener('pointerup', this.onPointerUp, sig);
+    this.renderer.domElement.addEventListener('pointermove', this.onPointerMove, sig);
+    this.renderer.domElement.addEventListener('pointerleave', this.onPointerLeave, sig);
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
@@ -207,15 +226,36 @@ export class Viewer {
         minZ: b.min.z - pad,
         maxZ: b.max.z + pad,
       }, this.cut);
-      this.minimap.onPick = (x, z) => this.goTo(x, z);
+      this.minimap.onPick = (x, z) => this.flyTo(x, z);
 
       if (this.nav) {
         this.navigator = new Navigator(this.nav);
         this.ribbon = new RouteRibbon(this.collider);
         this.scene.add(this.ribbon.group);
-        if (this.manifest.pois.length) {
-          this.labels = new PoiLabels(this.container, this.manifest.pois, this.collider);
-          this.labels.onSelect = (poi) => this.events.emit('poiSelect', poi);
+        this.places = [...this.manifest.pois, ...this.manifest.zones.map(zoneAsPoi)];
+        this.labels = new PoiLabels(this.container, this.manifest.pois, this.collider);
+        this.labels.onSelect = (poi) => this.events.emit('poiSelect', poi);
+        if (this.manifest.zones.length && this.nav.zones) {
+          this.zoneLabels = new PoiLabels(this.container, this.manifest.zones.map(zoneAsPoi), this.collider, {
+            height: 0.3,
+            overviewOnly: true,
+            variant: 'zone',
+          });
+          this.zoneLabels.onSelect = (poi) => {
+            const k = this.manifest.zones.findIndex((z) => z.id === poi.id);
+            const zone = this.manifest.zones[k];
+            if (!zone) return;
+            this.selectedZone = k;
+            const v = new Vector3(zone.position[0], 0.3, zone.position[1]).project(this.camera);
+            this.events.emit('zoneClick', {
+              zone,
+              point: zone.position,
+              screen: [((v.x + 1) / 2) * this.container.clientWidth, ((1 - v.y) / 2) * this.container.clientHeight],
+              interactive: true,
+            });
+          };
+          this.zoneOverlay = new ZoneOverlay(this.nav);
+          this.scene.add(this.zoneOverlay.mesh);
         }
         this.walk.onTakeOver = () => {
           if (this.navigator?.state) {
@@ -340,7 +380,77 @@ export class Viewer {
   }
 
   get pois(): Poi[] {
-    return this.manifest.pois;
+    return this.places.filter((p) => !p.id.startsWith('zone-'));
+  }
+
+  get zones(): Zone[] {
+    return this.manifest.zones;
+  }
+
+  /** Room or corridor containing a floor point, using the grid's zone layer (constant time). */
+  zoneAt(x: number, z: number): Zone | null {
+    const k = this.nav?.zoneAt(x, z) ?? -1;
+    return this.manifest.zones[k] ?? null;
+  }
+
+  findPlace(id: string): Poi | undefined {
+    return this.places.find((p) => p.id === id);
+  }
+
+  /** Walking distance in metres from the walker to each place along real routes; null if unreachable. */
+  walkingDistances(): Map<string, number | null> {
+    const out = new Map<string, number | null>();
+    if (!this.nav || !this.walk) return out;
+    const from: [number, number] = [this.walk.position.x, this.walk.position.z];
+    for (const p of this.places) {
+      const path = findPath(this.nav, from, p.position);
+      out.set(p.id, path ? pathLength(path) : null);
+    }
+    return out;
+  }
+
+  /** Adds a place tagged by the user; it becomes searchable, routable and labelled immediately. */
+  addPlace(poi: Poi): void {
+    this.removePlace(poi.id);
+    this.places.unshift(poi);
+    this.labels?.add(poi, true);
+  }
+
+  removePlace(id: string): void {
+    const i = this.places.findIndex((p) => p.id === id);
+    if (i < 0) return;
+    if (this.navigator?.state?.poi.id === id) this.stopRoute();
+    this.places.splice(i, 1);
+    this.labels?.remove(id);
+  }
+
+  /** Highlights a room in the overview (or clears with null). */
+  selectZone(id: string | null): void {
+    this.selectedZone = id ? this.manifest.zones.findIndex((z) => z.id === id) : -1;
+  }
+
+  /**
+   * Smoothly flies the camera to a floor point and stands there: the camera lifts, glides over and
+   * settles at eye height, so the jump reads as movement through the space rather than a cut.
+   */
+  flyTo(x: number, z: number, yaw?: number): void {
+    const walk = this.walk;
+    if (!walk || !this.collider) return;
+    walk.flying = false;
+    walk.steer = null;
+    this.events.emit('flying', false);
+    const [sx, sz] = this.snapToFloor(x, z);
+    const targetYaw = yaw ?? Math.atan2(-(sx - walk.position.x), -(sz - walk.position.z));
+    if (this.mode === 'overview') {
+      walk.teleport(sx, sz, targetYaw);
+      this.setMode('walk');
+      return;
+    }
+    const floor = this.collider.floorAt(sx, sz, walk.position.y + 1.5) ?? 0;
+    const eye = new Vector3(sx, floor + this.manifest.agent.eyeHeight, sz);
+    const quat = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), targetYaw);
+    const dist = Math.hypot(sx - walk.position.x, sz - walk.position.z);
+    this.tween.start(eye, quat, () => walk.teleport(sx, sz, targetYaw, floor), Math.min(2.2, 0.4 + dist * 0.12), Math.min(1.8, 0.7 + dist * 0.05));
   }
 
   get canNavigate(): boolean {
@@ -349,7 +459,7 @@ export class Viewer {
 
   /** Starts obstacle aware guidance to a POI. Returns false if no route exists. */
   navigateTo(poiId: string, autopilot = false): boolean {
-    const poi = this.manifest.pois.find((p) => p.id === poiId);
+    const poi = this.findPlace(poiId);
     if (!poi || !this.navigator || !this.walk) return false;
     const state = this.navigator.start(poi, [this.walk.position.x, this.walk.position.z], this.walk.yaw, autopilot);
     if (this.labels) this.labels.selectedId = state ? poi.id : null;
@@ -385,20 +495,19 @@ export class Viewer {
 
   /** Turns on the spot toward the route to a POI, so the next leg starts by walking forward. */
   faceToward(poiId: string): void {
-    const poi = this.manifest.pois.find((p) => p.id === poiId);
+    const poi = this.findPlace(poiId);
     if (!poi || !this.nav || !this.walk) return;
     const path = findPath(this.nav, [this.walk.position.x, this.walk.position.z], poi.position);
     const next = path?.[1];
     if (next) this.walk.faceTarget = [next[0], next[1]];
   }
 
-  /** Teleports next to a POI, facing it. */
+  /** Flies to a place and stands there. */
   jumpTo(poiId: string): void {
-    const poi = this.manifest.pois.find((p) => p.id === poiId);
+    const poi = this.findPlace(poiId);
     if (!poi || !this.walk) return;
     this.stopRoute();
-    const [x, z] = this.snapToFloor(poi.position[0], poi.position[1]);
-    this.goTo(x, z);
+    this.flyTo(poi.position[0], poi.position[1]);
   }
 
   /** A floor point along the longest clear line of sight from (x, z) on the walkability grid. */
@@ -450,7 +559,8 @@ export class Viewer {
   }
 
   private frame = (now: number) => {
-    const realDt = (now - this.lastTime) / 1000;
+    // The first animation frame can carry a timestamp from before load finished; never step backwards.
+    const realDt = Math.max(0, (now - this.lastTime) / 1000);
     // Physics uses a clamped step so a long frame (tab switch) cannot tunnel through walls.
     const dt = Math.min(0.05, realDt);
     this.lastTime = now;
@@ -496,6 +606,22 @@ export class Viewer {
     }
     this.ribbon?.update(realDt, this.time);
 
+    // Which room are we in? Checked four times a second against the grid's zone layer.
+    this.zoneTimer += dt;
+    if (this.zoneTimer > 0.25 && this.nav) {
+      this.zoneTimer = 0;
+      const k = this.nav.zoneAt(walk.position.x, walk.position.z, 6);
+      if (k !== this.currentZone) {
+        this.currentZone = k;
+        this.events.emit('zone', this.manifest.zones[k] ?? null);
+      }
+    }
+    if (this.zoneOverlay) {
+      this.zoneOverlay.mesh.visible = this.mode === 'overview' && !this.tween.active;
+      if (this.mode === 'overview' && this.pointerNdc && !this.tween.active) this.updateHover();
+      this.zoneOverlay.set(this.hoverZone, this.selectedZone);
+    }
+
     if (this.marker.visible) {
       this.marker.position.set(walk.position.x, walk.position.y + 0.02, walk.position.z);
       this.marker.rotation.y = walk.yaw;
@@ -503,9 +629,11 @@ export class Viewer {
 
     this.renderer.render(this.scene, this.camera);
     this.labels?.update(this.camera, this.container.clientWidth, this.container.clientHeight, this.mode === 'overview');
+    this.zoneLabels?.update(this.camera, this.container.clientWidth, this.container.clientHeight, this.mode === 'overview' && !this.tween.active);
     if (this.settings.showMinimap) {
       this.minimap?.draw(walk.position.x, walk.position.z, walk.yaw, horizontalFov(this.camera), {
-        pois: this.manifest.pois,
+        pois: this.pois,
+        zones: this.manifest.zones,
         path: nav?.state?.path ?? null,
         goalId: nav?.state?.poi.id ?? null,
       });
@@ -516,31 +644,71 @@ export class Viewer {
 
   private onPointerDown = (e: PointerEvent) => {
     this.clickStart = { x: e.clientX, y: e.clientY, t: performance.now() };
-    // With the mouse captured, clicking while the crosshair is on a label selects it.
-    if (this.input.locked && this.labels) {
-      const poi = this.labels.atCentre(this.container.clientWidth, this.container.clientHeight);
+    if (this.input.locked) {
+      // Mouse captured: the crosshair is the pointer. A label under it selects that place,
+      // otherwise whatever room the crosshair points at reveals its name.
+      const w = this.container.clientWidth;
+      const h = this.container.clientHeight;
+      const poi = this.labels?.atCentre(w, h);
       if (poi) this.events.emit('poiSelect', poi);
+      else this.revealZoneAt(new Vector2(0, 0), [w / 2, h / 2], false);
     }
     if (this.mode === 'walk' && e.pointerType === 'mouse' && e.button === 0) this.input.requestLock();
   };
 
-  /** In overview, a click (not a drag) on the floor drops the player there. */
+  /** A click (not a drag) on a room reveals its name; in overview it also selects the room. */
   private onPointerUp = (e: PointerEvent) => {
     const start = this.clickStart;
     this.clickStart = null;
-    if (this.mode !== 'overview' || !start || !this.collider || this.tween.active) return;
+    if (!start || !this.collider || this.tween.active || this.input.locked) return;
     if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6 || performance.now() - start.t > 400) return;
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-    const rc = new Raycaster();
-    rc.setFromCamera(ndc, this.camera);
-    const hit = this.collider.raycast(rc.ray, this.cut.constant);
-    if (!hit) return;
-    // Face away from the overview camera, i.e. into the room as seen on screen.
-    const dir = hit.point.clone().sub(this.camera.position);
-    const yaw = Math.atan2(-dir.x, -dir.z);
-    this.goTo(hit.point.x, hit.point.z, yaw);
+    this.revealZoneAt(ndc, [e.clientX - rect.left, e.clientY - rect.top], true);
   };
+
+  private onPointerMove = (e: PointerEvent) => {
+    if (this.mode !== 'overview' || e.pointerType !== 'mouse') return;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    this.pointerNdc = new Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+  };
+
+  private onPointerLeave = () => {
+    this.pointerNdc = null;
+    if (this.hoverZone !== -1) {
+      this.hoverZone = -1;
+      this.events.emit('zoneHover', null);
+    }
+  };
+
+  private floorHit(ndc: Vector2): Vector3 | null {
+    if (!this.collider) return null;
+    this.raycaster.setFromCamera(ndc, this.camera);
+    const maxY = this.mode === 'overview' ? this.cut.constant : Infinity;
+    return this.collider.raycast(this.raycaster.ray, maxY)?.point ?? null;
+  }
+
+  private revealZoneAt(ndc: Vector2, screen: [number, number], interactive: boolean): void {
+    const hit = this.floorHit(ndc);
+    if (!hit || !this.nav) return;
+    const k = this.nav.zoneAt(hit.x, hit.z, 8);
+    const zone = this.manifest.zones[k];
+    if (!zone) return;
+    if (this.mode === 'overview') this.selectedZone = k;
+    this.events.emit('zoneClick', { zone, point: [hit.x, hit.z], screen, interactive });
+  }
+
+  private updateHover(): void {
+    const hit = this.pointerNdc ? this.floorHit(this.pointerNdc) : null;
+    const k = hit && this.nav ? this.nav.zoneAt(hit.x, hit.z, 8) : -1;
+    if (k === this.hoverZone) return;
+    this.hoverZone = k;
+    const zone = this.manifest.zones[k];
+    if (!zone || !this.pointerNdc) return this.events.emit('zoneHover', null);
+    const w = this.container.clientWidth;
+    const h = this.container.clientHeight;
+    this.events.emit('zoneHover', { zone, screen: [((this.pointerNdc.x + 1) / 2) * w, ((1 - this.pointerNdc.y) / 2) * h] });
+  }
 
   private resize(): void {
     const w = this.container.clientWidth;
@@ -560,6 +728,8 @@ export class Viewer {
     this.orbit.dispose();
     this.minimap?.dispose();
     this.labels?.dispose();
+    this.zoneLabels?.dispose();
+    this.zoneOverlay?.dispose();
     this.ribbon?.dispose();
     this.collider?.dispose();
     disposeObject(this.scene);
@@ -613,4 +783,8 @@ function disposeObject(root: Object3D): void {
 function horizontalFov(cam: PerspectiveCamera): number {
   const v = (cam.fov * Math.PI) / 180;
   return (2 * Math.atan(Math.tan(v / 2) * cam.aspect) * 180) / Math.PI;
+}
+
+function zoneAsPoi(z: Zone): Poi {
+  return { id: z.id, name: z.name, category: z.category, description: `${Math.round(z.area)} m²`, position: z.position };
 }
