@@ -2,7 +2,7 @@
 
 Turn a phone scan of a real indoor space into a 3D twin you can walk through in any browser.
 
-Capture a room with a LiDAR phone, run one command, and get a web page where anyone can walk through it in first person with WASD and the mouse. Walls stop you, there is a cut away overview, a photographic minimap, and links that open at a specific spot. Search for a place ("Corridor, west end") and the viewer draws a live, obstacle aware route on the floor with turn by turn directions, or walks you there.
+Capture a room with a LiDAR phone, run one command, and get a web page where anyone can walk through it in first person with WASD and the mouse. Walls stop you, there is a cut away overview, a photographic minimap, and links that open at a specific spot. Rooms and corridors are detected automatically: click any room to reveal its name, and the viewer always shows which room you are in. Search rooms and places (typos are fine, results show walking distance) and the viewer draws a live, obstacle aware route on the floor with turn by turn directions, walks you there, or flies you there. Visitors can tag their own places in the browser.
 
 | | |
 | --- | --- |
@@ -53,6 +53,9 @@ For several rooms, run `npm run pipeline -- init captures/library --name "Librar
   "location": "College campus",
   "capture": { "device": "iPhone 17 Pro (LiDAR)", "app": "Polycam", "mode": "Space", "capturedAt": "2026-10-30" },
   "parts": [{ "file": "scan.glb", "position": [0, 0, 0], "rotationY": 0 }],
+  "zones": [                           // optional names for automatically detected rooms
+    { "name": "Classroom", "category": "Room", "at": [0, 3] }
+  ],
   "pois": [                            // places people can search for and be guided to
     { "name": "Classroom entrance", "category": "Doorway", "position": [1, -2] }
   ],
@@ -71,6 +74,17 @@ For several rooms, run `npm run pipeline -- init captures/library --name "Librar
 ```
 
 Every field except `id`, `name` and `parts` is optional. POI positions are floor coordinates (x, z in metres) of the processed space; open the viewer, stand where the place is, and read **Your position** in the info panel. The pipeline snaps each POI onto reachable floor and warns if one cannot be reached from the start point. A folder with a single scan and no `space.json` also works.
+
+## Round 2: rooms, search and navigation
+
+| Feature | How it works |
+| --- | --- |
+| Rooms and corridors | The pipeline splits the walkable floor at doorways (distance transform, room cores, grow back by walking distance, merge slivers and archways) and ships a per cell room label inside the nav grid. Name rooms with `zones` in `space.json`, otherwise they are called Room or Corridor by shape. |
+| Click to reveal | Click any room in the 3D view (or point the crosshair at it) to see its name, size and the places inside. Hover in the overview highlights the room. |
+| Spatial index | The room layer answers "which room is this point in" in constant time; the title always shows the room you are in, and every place knows its room. |
+| Search | One box for rooms and places. Matches prefixes, words inside names and one typo; ranked by name match, then shown with real walking distance. Arrow keys and Enter work. |
+| Routes | A* on the 10 cm grid, smoothed, replanned three times a second; drawn on the floor and minimap with turn by turn directions. Walk me there, or Fly there with a smooth camera flight. |
+| Tag a place | Add your own place where you stand or where you clicked. It is saved in the browser, searchable and routable at once, and Export gives the JSON for `space.json` to publish it for everyone. |
 
 ## Commands
 
@@ -98,7 +112,8 @@ Every field except `id`, `name` and `parts` is optional. POI positions are floor
 | Tab or O | Switch between walk and overview |
 | M, P, H | Minimap, performance stats, help |
 | R | Back to the start point |
-| / | Search places, then Show route, Walk me there, or Jump there |
+| / | Search rooms and places, then Show route, Walk me there, or Fly there |
+| Click a room | Reveal its name and what is in it |
 | Click a floating label | Directions to that place |
 | Phone | Drag the left side to walk, the right side to look |
 
