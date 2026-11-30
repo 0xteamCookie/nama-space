@@ -1,0 +1,105 @@
+{
+  "id": "showcase-house",
+  "name": "Showcase House",
+  "description": "An open source 3D model of a furnished house, added to show room detection and navigation in a clean multi room interior. It is not one of our captures.",
+  "location": "Open model",
+  "credit": "\"House interior\" by Gabriele Romagnoli, CC BY 3.0, via Poly Pizza (poly.pizza/m/AQQ2g0YE2D)",
+  "capture": {
+    "device": "3D model, not a scan",
+    "app": "Poly Pizza",
+    "mode": "Model",
+    "capturedAt": ""
+  },
+  "parts": [
+    {
+      "file": "model.glb",
+      "scale": 2.4
+    }
+  ],
+  "options": {
+    "lighting": "lit",
+    "maxTextureSize": 2048
+  },
+  "zones": [
+    {
+      "name": "Bedroom",
+      "category": "Room",
+      "at": [
+        -3,
+        -3.5
+      ]
+    },
+    {
+      "name": "Kitchen",
+      "category": "Room",
+      "at": [
+        -1.5,
+        3
+      ]
+    },
+    {
+      "name": "Living area",
+      "category": "Room",
+      "at": [
+        1.5,
+        -0.5
+      ]
+    }
+  ],
+  "pois": [
+    {
+      "name": "Living room",
+      "category": "Room",
+      "position": [
+        0.8,
+        -2.8
+      ]
+    },
+    {
+      "name": "Dining area",
+      "category": "Room",
+      "position": [
+        1.5,
+        0.2
+      ]
+    },
+    {
+      "name": "Study",
+      "category": "Room",
+      "position": [
+        1.5,
+        3.4
+      ]
+    },
+    {
+      "name": "Bathroom",
+      "category": "Washroom",
+      "position": [
+        -2.6,
+        0.2
+      ]
+    },
+    {
+      "name": "Bed",
+      "category": "Furniture",
+      "position": [
+        -2.8,
+        -3
+      ]
+    },
+    {
+      "name": "Kitchen counter",
+      "category": "Facility",
+      "position": [
+        -1.6,
+        2.6
+      ]
+    }
+  ],
+  "start": {
+    "position": [
+      1.5,
+      4.3
+    ]
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "id": "showcase-house",
+  "name": "Showcase House",
+  "description": "An open source 3D model of a furnished house, added to show room detection and navigation in a clean multi room interior. It is not one of our captures.",
+  "location": "Open model",
+  "credit": "\"House interior\" by Gabriele Romagnoli, CC BY 3.0, via Poly Pizza (poly.pizza/m/AQQ2g0YE2D)",
+  "lighting": "lit",
+  "capture": {
+    "device": "3D model, not a scan",
+    "app": "Poly Pizza",
+    "mode": "Model",
+    "capturedAt": ""
+  },
+  "processedAt": "2026-11-30T15:40:33.436Z",
+  "pipelineVersion": "0.1.0",
+  "assets": {
+    "scene": "scene.497fcf8b9e.glb",
+    "plan": "plan.026653087e.webp",
+    "floorplan": "floorplan.59b782a2e8.png",
+    "navGrid": "nav.ea1ae7196a.json"
+  },
+  "planBounds": {
+    "minX": -4.834,
+    "maxX": 4.885,
+    "minZ": -5.496,
+    "maxZ": 7.026
+  },
+  "bounds": {
+    "min": [
+      -4.684,
+      -0.768,
+      -5.346
+    ],
+    "max": [
+      4.735,
+      4.2,
+      6.876
+    ]
+  },
+  "floor": {
+    "ceilingHeight": null,
+    "walkableArea": 48.6,
+    "footprintArea": 86.78
+  },
+  "spawn": {
+    "position": [
+      1.866,
+      0,
+      4.304
+    ],
+    "yaw": -0.3218
+  },
+  "pois": [
+    {
+      "id": "living-room",
+      "name": "Living room",
+      "category": "Room",
+      "description": "",
+      "position": [
+        0.766,
+        -2.796
+      ]
+    },
+    {
+      "id": "dining-area",
+      "name": "Dining area",
+      "category": "Room",
+      "description": "",
+      "position": [
+        1.466,
+        0.204
+      ]
+    },
+    {
+      "id": "study",
+      "name": "Study",
+      "category": "Room",
+      "description": "",
+      "position": [
+        1.466,
+        3.404
+      ]
+    },
+    {
+      "id": "bathroom",
+      "name": "Bathroom",
+      "category": "Washroom",
+      "description": "",
+      "position": [
+        -2.634,
+        0.204
+      ]
+    },
+    {
+      "id": "bed",
+      "name": "Bed",
+      "category": "Furniture",
+      "description": "",
+      "position": [
+        -2.834,
+        -2.996
+      ]
+    },
+    {
+      "id": "kitchen-counter",
+      "name": "Kitchen counter",
+      "category": "Facility",
+      "description": "",
+      "position": [
+        -1.634,
+        2.604
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "zone-living-area",
+      "name": "Living area",
+      "category": "Room",
+      "area": 38.8,
+      "position": [
+        0.766,
+        -0.096
+      ]
+    },
+    {
+      "id": "zone-bedroom",
+      "name": "Bedroom",
+      "category": "Room",
+      "area": 13.1,
+      "position": [
+        -2.734,
+        -3.496
+      ]
+    },
+    {
+      "id": "zone-kitchen",
+      "name": "Kitchen",
+      "category": "Room",
+      "area": 6.1,
+      "position": [
+        -2.634,
+        2.804
+      ]
+    }
+  ],
+  "tour": [
+    "kitchen-counter",
+    "bathroom",
+    "bed",
+    "living-room",
+    "dining-area",
+    "study"
+  ],
+  "alignment": {
+    "rotationDeg": 1.75,
+    "translation": [
+      -1.1213,
+      1.0206,
+      0.2027
+    ]
+  },
+  "agent": {
+    "eyeHeight": 1.6,
+    "radius": 0.2,
+    "stepHeight": 0.25
+  },
+  "stats": {
+    "parts": 1,
+    "triangles": 12864,
+    "vertices": 25682,
+    "textures": 0,
+    "inputBytes": 1278784,
+    "outputBytes": 491204
+  },
+  "timings": [
+    {
+      "stage": "Load and stitch scans",
+      "ms": 142.3
+    },
+    {
+      "stage": "Extract geometry",
+      "ms": 10.5
+    },
+    {
+      "stage": "Detect floor and ceiling",
+      "ms": 5.1
+    },
+    {
+      "stage": "Align walls to axes",
+      "ms": 6
+    },
+    {
+      "stage": "Build walkability grid",
+      "ms": 57.7
+    },
+    {
+      "stage": "Detect rooms and corridors",
+      "ms": 12.8
+    },
+    {
+      "stage": "Place points of interest",
+      "ms": 16.6
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 249.1
+    },
+    {
+      "stage": "Normalise scene",
+      "ms": 0.2
+    },
+    {
+      "stage": "Optimise for web",
+      "ms": 265.4
+    },
+    {
+      "stage": "Encode GLB",
+      "ms": 28.4
+    },
+    {
+      "stage": "Render floor plan",
+      "ms": 28.5
+    }
+  ]
+}

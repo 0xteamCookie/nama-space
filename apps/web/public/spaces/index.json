@@ -44,6 +44,15 @@
       "processedAt": "2026-11-30T14:52:10.067Z",
       "walkableArea": 1,
       "triangles": 126604
+    },
+    {
+      "id": "showcase-house",
+      "name": "Showcase House",
+      "description": "An open source 3D model of a furnished house, added to show room detection and navigation in a clean multi room interior. It is not one of our captures.",
+      "location": "Open model",
+      "processedAt": "2026-11-30T15:40:33.436Z",
+      "walkableArea": 48.6,
+      "triangles": 12864
     }
   ]
 }

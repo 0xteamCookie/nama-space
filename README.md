@@ -138,6 +138,10 @@ test/sample-data/      Raw sample capture used to reproduce the demo space
 docs/                  Capture SOP and architecture
 ```
 
+## Credits
+
+Every space is our own phone capture except **Showcase House**, an open source model included to show room detection and navigation in a clean multi room interior: ["House interior"](https://poly.pizza/m/AQQ2g0YE2D) by Gabriele Romagnoli, licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via Poly Pizza. It was scaled to metres (`scale` in its `space.json`) and is rendered with lights (`lighting: "lit"`), since unlike a scan it has no lighting baked into its textures. It is credited in the app wherever it appears.
+
 ## Tech
 
 TypeScript throughout. Pipeline: glTF Transform, meshoptimizer, sharp. Viewer: three.js, three-mesh-bvh. App: Next.js 16, React 19. Tests: Vitest. CI on GitHub Actions rebuilds the sample space from the raw scan on every push.
