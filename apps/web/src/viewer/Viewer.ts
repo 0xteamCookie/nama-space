@@ -291,6 +291,12 @@ export class Viewer {
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     this.scene.environment = env;
+    // Modelled interiors often have no ceiling; a pale sky reads far better overhead than a black void.
+    if (this.manifest.floor.ceilingHeight === null) {
+      const sky = new Color('#e4e9f1');
+      this.scene.background = sky;
+      this.renderer.setClearColor(sky, 1);
+    }
     this.scene.environmentIntensity = 0.6;
     this.scene.add(new HemisphereLight(0xf4f6ff, 0x2a2622, 1.1));
     const key = new DirectionalLight(0xfff4e6, 1.6);
