@@ -109,13 +109,13 @@ export default async function Home() {
                       <img src={spaceBaseUrl(m.id) + m.assets.plan} alt="" loading="lazy" />
                     </div>
                     <div className={styles.cardBody}>
-                      <p className="eyebrow">{m.location || m.capture.device || 'Indoor space'}</p>
+                      <p className="eyebrow">{m.credit ? 'Open model, not our capture' : m.location || m.capture.device || 'Indoor space'}</p>
                       <h3 className={styles.cardTitle}>{m.name}</h3>
                       <p className={styles.cardMeta}>
                         {formatCount(m.stats.triangles)} triangles · {m.floor.footprintArea} m² footprint
                         {m.floor.ceilingHeight ? ` · ${m.floor.ceilingHeight} m ceiling` : ''}
                       </p>
-                      <p className={styles.cardMeta}>Processed {formatDate(m.processedAt)}</p>
+                      <p className={styles.cardMeta}>{m.credit ? m.credit : `Processed ${formatDate(m.processedAt)}`}</p>
                     </div>
                   </Link>
                 ) : null,

@@ -734,6 +734,7 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
               <h2 className={styles.panelTitle}>{manifest.name}</h2>
               {manifest.description ? <p className={styles.panelNote}>{manifest.description}</p> : null}
               <dl className={styles.facts}>
+                {manifest.credit ? <Fact k="Model" v={manifest.credit} /> : null}
                 <Fact k="Captured with" v={[manifest.capture.device, manifest.capture.app].filter(Boolean).join(', ') || 'Not recorded'} />
                 {manifest.capture.capturedAt ? <Fact k="Captured on" v={manifest.capture.capturedAt} /> : null}
                 <Fact k="Scan parts" v={String(manifest.stats.parts)} />

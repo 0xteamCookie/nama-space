@@ -158,7 +158,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   );
   await timed('Normalise scene', () => {
     applyNormalisation(doc, angle, translation);
-    markUnlit(doc);
+    if (opts.lighting === 'baked') markUnlit(doc);
   });
   await timed('Optimise for web', () => optimise(doc, opts));
   const io = await getIO();
@@ -183,6 +183,8 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
     id: config.id,
     name: config.name,
     description: config.description,
+    credit: config.credit,
+    lighting: opts.lighting,
     location: config.location,
     capture: config.capture,
     processedAt: new Date().toISOString(),

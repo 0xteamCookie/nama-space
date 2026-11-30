@@ -33,6 +33,10 @@ export const SpaceManifestSchema = z.object({
   name: z.string().min(1),
   description: z.string().default(''),
   location: z.string().default(''),
+  /** Attribution for third party models; empty for spaces we captured ourselves. */
+  credit: z.string().default(''),
+  /** How the viewer should light the scene: baked scans render unlit, modelled interiors get lights. */
+  lighting: z.enum(['baked', 'lit']).default('baked'),
   capture: z.object({
     device: z.string().default(''),
     app: z.string().default(''),

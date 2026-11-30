@@ -1,6 +1,10 @@
 import {
+  ACESFilmicToneMapping,
   Box3,
   Color,
+  DirectionalLight,
+  HemisphereLight,
+  PMREMGenerator,
   ConeGeometry,
   Group,
   Mesh,
@@ -20,6 +24,7 @@ import {
   type Texture,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { findPath, NavGrid, pathLength, type Poi, type SpaceManifest, type Zone } from '@namma/core';
@@ -197,6 +202,7 @@ export class Viewer {
         }
       });
       this.scene.add(this.model);
+      if (this.manifest.lighting === 'lit') this.addLights();
       this.events.emit('progress', 1);
 
       // Building the BVH takes a moment on large scans; let the progress bar paint first.
@@ -272,6 +278,24 @@ export class Viewer {
     } catch (err) {
       if (!this.disposed) this.events.emit('error', err instanceof Error ? err : new Error(String(err)));
     }
+  }
+
+  /**
+   * Modelled interiors carry PBR materials rather than baked light, so they get a soft image based
+   * environment (for believable reflections), a sky and ground fill, and one key light.
+   */
+  private addLights(): void {
+    this.renderer.toneMapping = ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
+    const pmrem = new PMREMGenerator(this.renderer);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+    this.scene.environment = env;
+    this.scene.environmentIntensity = 0.6;
+    this.scene.add(new HemisphereLight(0xf4f6ff, 0x2a2622, 1.1));
+    const key = new DirectionalLight(0xfff4e6, 1.6);
+    key.position.set(4, 10, 6);
+    this.scene.add(key);
   }
 
   attachMinimap(canvas: HTMLCanvasElement | null): void {

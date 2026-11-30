@@ -20,6 +20,11 @@ export const PipelineOptionsSchema = z.object({
   simplifyRatio: z.number().min(0.05).max(1).default(1),
   /** Rotate the scan so its dominant walls line up with the X and Z axes. */
   autoAlign: z.boolean().default(true),
+  /**
+   * "baked" for phone scans, whose textures already hold the real lighting (rendered unlit).
+   * "lit" for modelled interiors with PBR materials, which the viewer lights itself.
+   */
+  lighting: z.enum(['baked', 'lit']).default('baked'),
   /** Navigation grid resolution in metres. */
   cellSize: z.number().min(0.02).max(0.5).default(0.1),
   eyeHeight: z.number().default(1.6),
@@ -37,6 +42,8 @@ export const SpaceConfigSchema = z.object({
   name: z.string().min(1),
   description: z.string().default(''),
   location: z.string().default(''),
+  /** Attribution for third party models, shown wherever the space is listed. Empty for our own captures. */
+  credit: z.string().default(''),
   capture: z
     .object({
       device: z.string().default(''),
