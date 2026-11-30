@@ -10,6 +10,8 @@ export const ScanPartSchema = z.object({
   file: z.string(),
   position: Vec3.default([0, 0, 0]),
   rotationY: z.number().default(0),
+  /** Uniform scale to metres, for models authored in other units (centimetres = 0.01). Scans are already metric. */
+  scale: z.number().positive().default(1),
 });
 
 export const PipelineOptionsSchema = z.object({

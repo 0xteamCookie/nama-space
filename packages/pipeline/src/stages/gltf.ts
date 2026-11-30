@@ -44,6 +44,7 @@ export async function loadParts(inputDir: string, parts: ScanPart[]): Promise<Do
     wrapper.setTranslation(part.position);
     const half = (part.rotationY * Math.PI) / 360;
     wrapper.setRotation([0, Math.sin(half), 0, Math.cos(half)]);
+    wrapper.setScale([part.scale, part.scale, part.scale]);
     const partScene = partDoc.getRoot().getDefaultScene() ?? partDoc.getRoot().listScenes()[0];
     if (!partScene) throw new Error(`Scan "${part.file}" has no scene`);
     for (const child of partScene.listChildren()) wrapper.addChild(child);
