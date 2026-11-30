@@ -15,6 +15,18 @@ export const PoiSchema = z.object({
 });
 export type Poi = z.infer<typeof PoiSchema>;
 
+/** A room or area of the floor, found automatically by splitting the walkable floor at doorways. */
+export const ZoneSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  category: z.string().default('Room'),
+  /** Floor area in square metres. */
+  area: z.number(),
+  /** Where to put the zone's name tag and where routes to the zone lead: its most open point. */
+  position: z.tuple([z.number(), z.number()]),
+});
+export type Zone = z.infer<typeof ZoneSchema>;
+
 export const SpaceManifestSchema = z.object({
   schemaVersion: z.literal(MANIFEST_SCHEMA_VERSION),
   id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
@@ -50,6 +62,8 @@ export const SpaceManifestSchema = z.object({
   spawn: z.object({ position: Vec3, yaw: z.number() }),
   /** Named places users can search for, click and be guided to. */
   pois: z.array(PoiSchema).default([]),
+  /** Rooms and areas; the nav grid's zone layer maps every floor cell to one of these. */
+  zones: z.array(ZoneSchema).default([]),
   /** POI ids in guided tour order, starting from the spawn point. */
   tour: z.array(z.string()).default([]),
   /** Transform applied to the raw capture: rotate about Y, then translate. */

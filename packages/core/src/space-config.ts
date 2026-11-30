@@ -51,6 +51,13 @@ export const SpaceConfigSchema = z.object({
    * an entrance or a corner. Without a yaw (degrees, 0 looks along -Z) the start faces the first tour
    * leg. Without a start the most open spot is used.
    */
+  /**
+   * Names for automatically detected rooms: the zone containing each `at` point (x, z in metres) gets
+   * that name. Zones without a name are called "Room 1", "Corridor 1" and so on from their shape.
+   */
+  zones: z
+    .array(z.object({ name: z.string().min(1), category: z.string().optional(), at: z.tuple([z.number(), z.number()]) }))
+    .default([]),
   start: z
     .object({
       position: z.tuple([z.number(), z.number()]),
