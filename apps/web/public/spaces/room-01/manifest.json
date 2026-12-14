@@ -4,19 +4,21 @@
   "name": "Room 01",
   "description": "Single room captured with iPhone LiDAR in one continuous pass, following the Namma Space capture SOP.",
   "location": "College campus",
+  "credit": "",
+  "lighting": "baked",
   "capture": {
     "device": "iPhone 17 Pro (LiDAR)",
     "app": "Polycam",
     "mode": "Space",
     "capturedAt": "2026-10-30"
   },
-  "processedAt": "2026-11-30T14:52:10.067Z",
+  "processedAt": "2026-12-14T18:09:49.635Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.5d7b07fe72.glb",
     "plan": "plan.0e4f18b9d1.webp",
-    "floorplan": "floorplan.49aa88c41f.png",
-    "navGrid": "nav.b94c22cc89.json"
+    "floorplan": "floorplan.51b19578b6.png",
+    "navGrid": "nav.184ba5e376.json"
   },
   "planBounds": {
     "minX": -1.39,
@@ -38,8 +40,8 @@
   },
   "floor": {
     "ceilingHeight": 3.219,
-    "walkableArea": 1,
-    "footprintArea": 11.1
+    "walkableArea": 0.93,
+    "footprintArea": 11.11
   },
   "spawn": {
     "position": [
@@ -55,14 +57,16 @@
       "id": "zone-hostel-room",
       "name": "Hostel room",
       "category": "Room",
-      "area": 2.3,
+      "area": 2.7,
       "position": [
         -0.09,
         -0.18
       ]
     }
   ],
-  "tour": [],
+  "tour": [
+    "zone-hostel-room"
+  ],
   "alignment": {
     "rotationDeg": 0.25,
     "translation": [
@@ -87,31 +91,35 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 18.5
+      "ms": 13.6
     },
     {
       "stage": "Extract geometry",
-      "ms": 49.8
+      "ms": 41.4
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 20.4
+      "ms": 20.3
     },
     {
       "stage": "Align walls to axes",
-      "ms": 15.8
+      "ms": 14.2
     },
     {
       "stage": "Build walkability grid",
-      "ms": 41.9
+      "ms": 109.3
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 3.1
+      "ms": 3.4
     },
     {
       "stage": "Place waypoints automatically",
-      "ms": 0.8
+      "ms": 0.6
+    },
+    {
+      "stage": "Find doors, ways out, stairs",
+      "ms": 1.8
     },
     {
       "stage": "Place points of interest",
@@ -119,7 +127,7 @@
     },
     {
       "stage": "Render top down plan",
-      "ms": 547.9
+      "ms": 595.9
     },
     {
       "stage": "Normalise scene",
@@ -127,15 +135,15 @@
     },
     {
       "stage": "Optimise for web",
-      "ms": 1872.7
+      "ms": 1755.2
     },
     {
       "stage": "Encode GLB",
-      "ms": 33
+      "ms": 26
     },
     {
       "stage": "Render floor plan",
-      "ms": 37.5
+      "ms": 34.2
     }
   ]
 }

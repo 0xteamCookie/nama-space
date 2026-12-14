@@ -4,19 +4,21 @@
   "name": "Classroom and Corridor",
   "description": "A classroom and the corridor outside it, captured in one continuous walk through the doorway.",
   "location": "College campus",
+  "credit": "",
+  "lighting": "baked",
   "capture": {
     "device": "iPhone 17 Pro (LiDAR)",
     "app": "Polycam",
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-11-30T14:52:19.694Z",
+  "processedAt": "2026-12-14T18:09:59.753Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.269a766e83.glb",
     "plan": "plan.5f99ce818b.webp",
-    "floorplan": "floorplan.6d34ae5ebd.png",
-    "navGrid": "nav.81a80ba312.json"
+    "floorplan": "floorplan.9f7153bcf7.png",
+    "navGrid": "nav.9335cc7eaa.json"
   },
   "planBounds": {
     "minX": -6.08,
@@ -38,8 +40,8 @@
   },
   "floor": {
     "ceilingHeight": 3.371,
-    "walkableArea": 138.87,
-    "footprintArea": 162.82
+    "walkableArea": 138.84,
+    "footprintArea": 163.83
   },
   "spawn": {
     "position": [
@@ -47,7 +49,7 @@
       0,
       -4.84
     ],
-    "yaw": 2.1251
+    "yaw": 1.5708
   },
   "pois": [
     {
@@ -99,6 +101,36 @@
         0.02,
         7.96
       ]
+    },
+    {
+      "id": "door-between-corridor-and-classroom",
+      "name": "Door between Corridor and Classroom",
+      "category": "Doorway",
+      "description": "Connects Corridor and Classroom.",
+      "position": [
+        0.12,
+        -3.24
+      ]
+    },
+    {
+      "id": "open-end-north",
+      "name": "Open end, north",
+      "category": "Open end",
+      "description": "Floor continues beyond the captured area from Corridor.",
+      "position": [
+        -3.38,
+        -5.74
+      ]
+    },
+    {
+      "id": "open-end-north-east",
+      "name": "Open end, north-east",
+      "category": "Open end",
+      "description": "Floor continues beyond the captured area from Corridor.",
+      "position": [
+        4.52,
+        -5.14
+      ]
     }
   ],
   "zones": [
@@ -116,7 +148,7 @@
       "id": "zone-classroom",
       "name": "Classroom",
       "category": "Room",
-      "area": 120.5,
+      "area": 120.6,
       "position": [
         0.12,
         3.26
@@ -124,10 +156,9 @@
     }
   ],
   "tour": [
-    "classroom-entrance",
+    "corridor-west-end",
     "classroom-centre",
     "front-of-classroom",
-    "corridor-west-end",
     "corridor-east-end"
   ],
   "alignment": {
@@ -154,35 +185,39 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 23.5
+      "ms": 19
     },
     {
       "stage": "Extract geometry",
-      "ms": 178.3
+      "ms": 171.7
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 24.1
+      "ms": 21.5
     },
     {
       "stage": "Align walls to axes",
-      "ms": 26.2
+      "ms": 24.8
     },
     {
       "stage": "Build walkability grid",
-      "ms": 78
+      "ms": 296.5
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 15.3
+      "ms": 28.4
+    },
+    {
+      "stage": "Find doors, ways out, stairs",
+      "ms": 54.7
     },
     {
       "stage": "Place points of interest",
-      "ms": 2.8
+      "ms": 3.5
     },
     {
       "stage": "Render top down plan",
-      "ms": 867.4
+      "ms": 833.1
     },
     {
       "stage": "Normalise scene",
@@ -190,15 +225,15 @@
     },
     {
       "stage": "Optimise for web",
-      "ms": 2147.7
+      "ms": 2161.1
     },
     {
       "stage": "Encode GLB",
-      "ms": 39.7
+      "ms": 37.7
     },
     {
       "stage": "Render floor plan",
-      "ms": 33.6
+      "ms": 20.4
     }
   ]
 }

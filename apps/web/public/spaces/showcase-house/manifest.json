@@ -12,13 +12,13 @@
     "mode": "Model",
     "capturedAt": ""
   },
-  "processedAt": "2026-11-30T15:40:33.436Z",
+  "processedAt": "2026-12-14T18:10:37.714Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.497fcf8b9e.glb",
     "plan": "plan.026653087e.webp",
-    "floorplan": "floorplan.59b782a2e8.png",
-    "navGrid": "nav.ea1ae7196a.json"
+    "floorplan": "floorplan.fcad1da52e.png",
+    "navGrid": "nav.2e65b56562.json"
   },
   "planBounds": {
     "minX": -4.834,
@@ -40,16 +40,16 @@
   },
   "floor": {
     "ceilingHeight": null,
-    "walkableArea": 48.6,
-    "footprintArea": 86.78
+    "walkableArea": 50.39,
+    "footprintArea": 88.66
   },
   "spawn": {
     "position": [
-      1.866,
+      1.466,
       0,
       4.304
     ],
-    "yaw": -0.3218
+    "yaw": -0.9828
   },
   "pois": [
     {
@@ -111,6 +111,36 @@
         -1.634,
         2.604
       ]
+    },
+    {
+      "id": "door-between-living-area-and-bedroom",
+      "name": "Door between Living area and Bedroom",
+      "category": "Doorway",
+      "description": "Connects Living area and Bedroom.",
+      "position": [
+        -1.634,
+        -0.196
+      ]
+    },
+    {
+      "id": "stairs-in-living-area-up-0-7-m",
+      "name": "Stairs in Living area, up 0.7 m",
+      "category": "Stairs",
+      "description": "About 4 steps.",
+      "position": [
+        0.266,
+        -4.296
+      ]
+    },
+    {
+      "id": "stairs-in-living-area-up-3-0-m",
+      "name": "Stairs in Living area, up 3.0 m",
+      "category": "Stairs",
+      "description": "About 18 steps.",
+      "position": [
+        -1.334,
+        4.104
+      ]
     }
   ],
   "zones": [
@@ -118,7 +148,7 @@
       "id": "zone-living-area",
       "name": "Living area",
       "category": "Room",
-      "area": 38.8,
+      "area": 52.6,
       "position": [
         0.766,
         -0.096
@@ -132,16 +162,6 @@
       "position": [
         -2.734,
         -3.496
-      ]
-    },
-    {
-      "id": "zone-kitchen",
-      "name": "Kitchen",
-      "category": "Room",
-      "area": 6.1,
-      "position": [
-        -2.634,
-        2.804
       ]
     }
   ],
@@ -177,35 +197,39 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 142.3
+      "ms": 144.7
     },
     {
       "stage": "Extract geometry",
-      "ms": 10.5
+      "ms": 9.1
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 5.1
+      "ms": 8.3
     },
     {
       "stage": "Align walls to axes",
-      "ms": 6
+      "ms": 2.6
     },
     {
       "stage": "Build walkability grid",
-      "ms": 57.7
+      "ms": 170.2
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 12.8
+      "ms": 13.2
+    },
+    {
+      "stage": "Find doors, ways out, stairs",
+      "ms": 15.8
     },
     {
       "stage": "Place points of interest",
-      "ms": 16.6
+      "ms": 20
     },
     {
       "stage": "Render top down plan",
-      "ms": 249.1
+      "ms": 246.4
     },
     {
       "stage": "Normalise scene",
@@ -213,15 +237,15 @@
     },
     {
       "stage": "Optimise for web",
-      "ms": 265.4
+      "ms": 273.1
     },
     {
       "stage": "Encode GLB",
-      "ms": 28.4
+      "ms": 24.6
     },
     {
       "stage": "Render floor plan",
-      "ms": 28.5
+      "ms": 33.4
     }
   ]
 }

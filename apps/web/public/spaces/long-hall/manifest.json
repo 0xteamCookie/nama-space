@@ -4,19 +4,21 @@
   "name": "Long Hall",
   "description": "A long hall with an entrance annex. The east half drifted during capture, so walls there bend slightly; it is kept as captured.",
   "location": "College campus",
+  "credit": "",
+  "lighting": "baked",
   "capture": {
     "device": "iPhone 17 Pro (LiDAR)",
     "app": "Polycam",
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-11-30T14:52:24.889Z",
+  "processedAt": "2026-12-14T18:10:05.229Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.60fe228ef3.glb",
     "plan": "plan.c3cb5bddd0.webp",
-    "floorplan": "floorplan.3facdab069.png",
-    "navGrid": "nav.1c7eb67c14.json"
+    "floorplan": "floorplan.27f6560071.png",
+    "navGrid": "nav.b482395ee0.json"
   },
   "planBounds": {
     "minX": -13.321,
@@ -38,8 +40,8 @@
   },
   "floor": {
     "ceilingHeight": 3.872,
-    "walkableArea": 232.01,
-    "footprintArea": 272.72
+    "walkableArea": 232.36,
+    "footprintArea": 276.07
   },
   "spawn": {
     "position": [
@@ -109,6 +111,36 @@
         6.979,
         7.013
       ]
+    },
+    {
+      "id": "door-between-annex-and-long-hall",
+      "name": "Door between Annex and Long hall",
+      "category": "Doorway",
+      "description": "Connects Annex and Long hall.",
+      "position": [
+        -8.221,
+        -6.387
+      ]
+    },
+    {
+      "id": "open-end-north-west",
+      "name": "Open end, north-west",
+      "category": "Open end",
+      "description": "Floor continues beyond the captured area from Annex.",
+      "position": [
+        -11.321,
+        -7.587
+      ]
+    },
+    {
+      "id": "open-end-north",
+      "name": "Open end, north",
+      "category": "Open end",
+      "description": "Floor continues beyond the captured area from Annex.",
+      "position": [
+        -5.121,
+        -8.187
+      ]
     }
   ],
   "zones": [
@@ -116,9 +148,9 @@
       "id": "zone-annex",
       "name": "Annex",
       "category": "Room",
-      "area": 18.3,
+      "area": 18.4,
       "position": [
-        -8.121,
+        -8.021,
         -8.187
       ]
     },
@@ -126,7 +158,7 @@
       "id": "zone-long-hall",
       "name": "Long hall",
       "category": "Room",
-      "area": 227.2,
+      "area": 227.6,
       "position": [
         -4.121,
         -0.087
@@ -165,35 +197,39 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 34.3
+      "ms": 16.3
     },
     {
       "stage": "Extract geometry",
-      "ms": 185.2
+      "ms": 157.2
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 42.5
+      "ms": 43.6
     },
     {
       "stage": "Align walls to axes",
-      "ms": 26.2
+      "ms": 27.2
     },
     {
       "stage": "Build walkability grid",
-      "ms": 103.5
+      "ms": 391.2
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 7.1
+      "ms": 7
+    },
+    {
+      "stage": "Find doors, ways out, stairs",
+      "ms": 77.9
     },
     {
       "stage": "Place points of interest",
-      "ms": 7.9
+      "ms": 8.7
     },
     {
       "stage": "Render top down plan",
-      "ms": 859.3
+      "ms": 905.6
     },
     {
       "stage": "Normalise scene",
@@ -201,15 +237,15 @@
     },
     {
       "stage": "Optimise for web",
-      "ms": 3364.7
+      "ms": 3247
     },
     {
       "stage": "Encode GLB",
-      "ms": 31.4
+      "ms": 32.5
     },
     {
       "stage": "Render floor plan",
-      "ms": 44.8
+      "ms": 26.9
     }
   ]
 }
