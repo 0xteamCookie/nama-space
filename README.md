@@ -86,6 +86,19 @@ Every field except `id`, `name` and `parts` is optional. POI positions are floor
 | Routes | A* on the 10 cm grid, smoothed, replanned three times a second; drawn on the floor and minimap with turn by turn directions. Walk me there, or Fly there with a smooth camera flight. |
 | Tag a place | Add your own place where you stand or where you clicked. It is saved in the browser, searchable and routable at once, and Export gives the JSON for `space.json` to publish it for everyone. |
 
+## Final round: automatic venue processing and AR
+
+| Feature | How it works |
+| --- | --- |
+| Automatic stitching | Scans of separate rooms are joined from where their walls overlap: wall points vote for the shift, impossible overlaps are rejected, ICP refines it. No offsets to measure. |
+| Height map | Every 10 cm cell knows the height you stand at, so tiered lecture halls, stairs and ramps are walkable while table tops are not. |
+| Landmarks | Doors, open ends and stairs are found automatically and become searchable places. |
+| Sign reading | The pipeline photographs each room from inside the scan and Claude reads door plates to name rooms (set `ANTHROPIC_API_KEY`). The info panel shows what it read. |
+| Cleanup | Floating fragments are removed before publishing. |
+| One command venue | `npm run venue -- captures/<venue> --name "..." --deploy` unzips Polycam exports, processes, builds and deploys. |
+| AR navigation | `/spaces/<id>/ar`: two taps align the phone with the map, then arrows on the real floor (WebXR on Android), or compass mode on iPhone. |
+| Pitch | `/pitch` is the slide deck with presenter notes (press P); `/pitch/guide` is how to present it. |
+
 ## Commands
 
 | Command | What it does |
@@ -96,7 +109,8 @@ Every field except `id`, `name` and `parts` is optional. POI positions are floor
 | `npm run pipeline -- init <folder>` | Write a `space.json` template |
 | `npm run pipeline -- list` | List processed spaces |
 | `npm run sample` | Reprocess the bundled sample capture |
-| `npm run samples` | Reprocess all five sample captures |
+| `npm run samples` | Reprocess all sample captures |
+| `npm run venue -- <folder> --deploy` | Day of the event: unzip, stitch, process, build and deploy |
 | `npm test` | Unit tests (synthetic rooms) and an end to end pipeline run |
 | `npm run check` | Type check, lint and test |
 

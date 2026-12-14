@@ -36,12 +36,13 @@ This is the standard operating procedure for capturing a real indoor space so th
 
 ### 3.2 Large spaces and multiple rooms
 
-Classrooms, corridors and lecture hall complexes are captured **one room at a time** and stitched by the pipeline. Shorter scans drift less.
+Classrooms, corridors and lecture hall complexes are captured **one room at a time** and stitched by the pipeline automatically. Shorter scans drift less.
 
 1. Scan each room with the procedure above. Keep each scan under about 5 minutes.
-2. Include the doorway and about 1 m beyond it in **both** neighbouring scans, so the overlap is visible when aligning.
-3. Note where each room sits relative to the first one: an offset in metres (east, north) and a turn in degrees. A rough sketch with paced or taped distances is enough.
-4. Name files in walking order: `01-corridor.glb`, `02-room-a.glb`, and so on.
+2. Include the doorway and about 1 m beyond it in **both** neighbouring scans. This overlap is what the pipeline uses to find where each room sits; without it a scan cannot be joined.
+3. **Pause on every sign.** Hold the phone still for a second, about 1 m away, in front of each door plate, room number and direction sign. The pipeline photographs these from inside the scan and reads them to name the rooms.
+4. Name files in walking order: `01-corridor.glb`, `02-room-a.glb`, and so on. The first file anchors the space.
+5. Optional: sketch the layout. You only need it if a scan fails to join (the pipeline says so), to set that part's position by hand.
 
 ### 3.3 Rules of thumb
 
@@ -70,13 +71,14 @@ captures/
 ## 5. Process
 
 ```bash
-# Single room: no config needed, the folder name becomes the space id
-npm run pipeline -- process captures/ground-floor
+# On the day: unzip the Polycam exports, stitch, process, build and deploy in one go
+npm run venue -- captures/ground-floor --name "Ground Floor" --deploy
 
-# Several rooms: generate a config, then edit each part's position and rotationY
-npm run pipeline -- init captures/ground-floor --name "Ground Floor"
+# Or step by step: process a folder of scans (several scans are stitched automatically)
 npm run pipeline -- process captures/ground-floor
 ```
+
+Set `ANTHROPIC_API_KEY` before running to have room names read from signs. Without it, rooms are named from their shape (Corridor, Lecture hall, Hall, Room).
 
 The pipeline prints each stage as it runs. Read these lines before publishing:
 
@@ -85,6 +87,9 @@ The pipeline prints each stage as it runs. Read these lines before publishing:
 | Detect floor and ceiling | A ceiling height between 2.4 and 4.5 m means both planes were found. "Not captured" means the up sweep was skipped. |
 | Align walls to axes | Confidence above 30% means the walls were clearly visible. Low confidence on a rectangular room usually means a poor perimeter loop. |
 | Build walkability grid | Walkable area should be roughly the free floor you would expect. Near zero means the floor was not captured. |
+| Stitch scans automatically | Every scan after the first should report how many walls agree. A warning means that scan did not overlap the others: rescan with the shared doorway. |
+| Detect rooms and corridors | One entry per real room. Rooms that run together usually mean a doorway too wide to split; name them in `space.json`. |
+| Read signs with Claude | The names it read and how confident it was. Low confidence names are not applied. |
 
 ## 6. Acceptance checklist
 
