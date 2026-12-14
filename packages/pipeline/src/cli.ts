@@ -66,8 +66,9 @@ program
       description: '',
       location: '',
       capture: { device: 'iPhone (LiDAR)', app: 'Polycam', mode: 'Space', capturedAt: new Date().toISOString().slice(0, 10) },
-      // Parts are placed in metres and degrees. Stitch rooms by offsetting each one to its real position.
-      parts: scans.map((file, i) => ({ file, position: [i * 6, 0, 0], rotationY: 0 })),
+      // The first part anchors the space; the others have no position, so the pipeline stitches them
+      // automatically from where their walls overlap. Add position / rotationY to override.
+      parts: scans.map((file, i) => (i === 0 ? { file, position: [0, 0, 0] as [number, number, number], rotationY: 0 } : { file })),
       options: {},
     };
     const file = path.join(dir, CONFIG_FILE);

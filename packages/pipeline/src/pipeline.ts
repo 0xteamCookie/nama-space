@@ -17,6 +17,7 @@ import { detectWallAlignment } from './analysis/align.ts';
 import { detectFloor } from './analysis/floor.ts';
 import { buildNavGrid } from './analysis/navgrid.ts';
 import { autoWaypoints } from './analysis/waypoints.ts';
+import { mergeMaps, planMap, register, type PlanMap } from './analysis/register.ts';
 import { detectZones, nameZones } from './analysis/zones.ts';
 import { robustBounds, transformSoup } from './analysis/triangles.ts';
 import { renderFloorplan } from './stages/floorplan.ts';
@@ -59,7 +60,13 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   ).reduce((a, b) => a + b, 0);
 
   // 1. Ingest and stitch.
-  const doc = await timed('Load and stitch scans', () => loadParts(inputDir, config.parts), () => `${config.parts.length} part(s), ${formatBytes(inputBytes)}`);
+  // Several scans with no positions given: work out where each one sits from the geometry itself.
+  const needsStitch = config.parts.length > 1 && config.parts.slice(1).some((p) => !p.position);
+  const parts = needsStitch
+    ? await timed('Stitch scans automatically', () => autoStitch(inputDir, config.parts, logger), (r) => r.summary)
+        .then((r) => r.parts)
+    : config.parts;
+  const doc = await timed('Load and stitch scans', () => loadParts(inputDir, parts), () => `${parts.length} part(s), ${formatBytes(inputBytes)}`);
   const soup = await timed('Extract geometry', () => extractTriangles(doc), (s) => `${(s.length / 9).toLocaleString()} triangles`);
 
   // 2. Understand the space: floor, ceiling, orientation, extent.
@@ -245,4 +252,45 @@ async function upsertIndex(outRoot: string, manifest: SpaceManifest) {
   spaces.push(summarize(manifest));
   spaces.sort((a, b) => a.name.localeCompare(b.name));
   await fs.writeFile(path.join(outRoot, 'index.json'), JSON.stringify({ spaces }, null, 2) + '\n');
+}
+
+/**
+ * Levels and squares every scan on its own, then registers each one against everything placed so far
+ * (see analysis/register.ts). Returns the parts with positions and headings filled in. A part that
+ * cannot be matched is set beside the others with a warning, so the run still finishes.
+ */
+async function autoStitch(inputDir: string, input: SpaceConfig['parts'], logger: Logger) {
+  const levelled: { part: SpaceConfig['parts'][number]; angle: number; floorY: number; map: PlanMap }[] = [];
+  for (const part of input) {
+    const single = await loadParts(inputDir, [{ ...part, position: [0, 0, 0], rotationY: 0 }]);
+    const soup = extractTriangles(single);
+    const floor = detectFloor(soup);
+    const align = detectWallAlignment(soup);
+    const angle = align.confidence >= 0.15 ? align.angle : 0;
+    transformSoup(soup, angle, [0, -floor.floorY, 0]);
+    levelled.push({ part, angle, floorY: floor.floorY, map: planMap(soup) });
+  }
+  const first = levelled[0]!;
+  let base = first.map;
+  const out = [{ ...first.part, position: [0, -first.floorY, 0] as [number, number, number], rotationY: (first.angle * 180) / Math.PI }];
+  const notes: string[] = [];
+  let spill = 0;
+  for (const l of levelled.slice(1)) {
+    const p = register(base, l.map);
+    if (!p) {
+      logger.warn(`Could not find where ${l.part.file} overlaps the others; placed it beside them. Rescan with the shared doorway, or set its position in space.json.`);
+      spill += 1;
+      let maxX = -Infinity;
+      for (let i = 0; i < base.walls.length; i += 2) maxX = Math.max(maxX, base.walls[i]!);
+      const shift = { angle: 0, dx: maxX + 2 + spill, dz: 0, agreement: 0, conflict: 0 };
+      base = mergeMaps(base, l.map, shift);
+      out.push({ ...l.part, position: [shift.dx, -l.floorY, 0], rotationY: (l.angle * 180) / Math.PI });
+      notes.push(`${l.part.file} not matched`);
+      continue;
+    }
+    base = mergeMaps(base, l.map, p);
+    out.push({ ...l.part, position: [p.dx, -l.floorY, p.dz], rotationY: ((l.angle + p.angle) * 180) / Math.PI });
+    notes.push(`${l.part.file} ${Math.round(p.agreement * 100)}% walls agree`);
+  }
+  return { parts: out, summary: notes.join(', ') };
 }

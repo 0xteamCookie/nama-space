@@ -41,7 +41,7 @@ export async function loadParts(inputDir: string, parts: ScanPart[]): Promise<Do
     }
     const partDoc = (await io.read(file)).setLogger(quiet);
     const wrapper = partDoc.createNode(`part-${i}:${path.basename(part.file)}`);
-    wrapper.setTranslation(part.position);
+    wrapper.setTranslation(part.position ?? [0, 0, 0]);
     const half = (part.rotationY * Math.PI) / 360;
     wrapper.setRotation([0, Math.sin(half), 0, Math.cos(half)]);
     wrapper.setScale([part.scale, part.scale, part.scale]);

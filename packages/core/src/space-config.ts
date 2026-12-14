@@ -8,7 +8,8 @@ const Vec3 = z.tuple([z.number(), z.number(), z.number()]);
  */
 export const ScanPartSchema = z.object({
   file: z.string(),
-  position: Vec3.default([0, 0, 0]),
+  /** Where the part sits (metres). Leave out on every part but the first to have the pipeline stitch it automatically. */
+  position: Vec3.optional(),
   rotationY: z.number().default(0),
   /** Uniform scale to metres, for models authored in other units (centimetres = 0.01). Scans are already metric. */
   scale: z.number().positive().default(1),
