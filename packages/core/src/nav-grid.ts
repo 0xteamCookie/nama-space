@@ -23,6 +23,10 @@ export const NavGridFileSchema = z.object({
   cells: z.string(),
   /** Optional zone layer, same layout: 0 means no zone, n means manifest.zones[n - 1]. */
   zones: z.string().optional(),
+  /** Optional standing height per cell in centimetres (Int16, base64), for tiers, steps and ramps. */
+  heights: z.string().optional(),
+  /** Largest height change (metres) a person steps up or down between neighbouring cells. */
+  maxStep: z.number().optional(),
 });
 export type NavGridFile = z.infer<typeof NavGridFileSchema>;
 
@@ -36,6 +40,9 @@ export class NavGrid {
     readonly cells: Uint8Array = new Uint8Array(width * depth),
     /** Zone index + 1 per cell (0 = no zone). A constant time spatial index for "which room is this point in". */
     public zones: Uint8Array | null = null,
+    /** Standing height per cell (metres). Null means everything is at floor level. */
+    public heights: Float32Array | null = null,
+    public maxStep = 0.3,
   ) {
     if (cells.length !== width * depth) throw new Error('NavGrid: cell buffer size mismatch');
     if (zones && zones.length !== width * depth) throw new Error('NavGrid: zone buffer size mismatch');
@@ -51,7 +58,20 @@ export class NavGrid {
       parsed.depth,
       base64ToBytes(parsed.cells),
       parsed.zones ? base64ToBytes(parsed.zones) : null,
+      parsed.heights ? decodeHeights(parsed.heights, parsed.width * parsed.depth) : null,
+      parsed.maxStep ?? 0.3,
     );
+  }
+
+  /** Standing height at a cell (metres); 0 when the grid has no height layer. */
+  heightAt(ix: number, iz: number): number {
+    return this.heights && this.inBounds(ix, iz) ? this.heights[this.index(ix, iz)]! : 0;
+  }
+
+  /** Whether a person can step directly between two cell indices (height change within maxStep). */
+  canStep(a: number, b: number): boolean {
+    if (!this.heights) return true;
+    return Math.abs(this.heights[a]! - this.heights[b]!) <= this.maxStep;
   }
 
   toFile(): NavGridFile {
@@ -63,6 +83,7 @@ export class NavGrid {
       depth: this.depth,
       cells: bytesToBase64(this.cells),
       ...(this.zones ? { zones: bytesToBase64(this.zones) } : {}),
+      ...(this.heights ? { heights: encodeHeights(this.heights), maxStep: this.maxStep } : {}),
     };
   }
 
@@ -152,5 +173,19 @@ export function base64ToBytes(b64: string): Uint8Array {
   const s = atob(b64);
   const out = new Uint8Array(s.length);
   for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+function encodeHeights(h: Float32Array): string {
+  const cm = new Int16Array(h.length);
+  for (let i = 0; i < h.length; i++) cm[i] = Math.round(h[i]! * 100);
+  return bytesToBase64(new Uint8Array(cm.buffer));
+}
+
+function decodeHeights(b64: string, n: number): Float32Array {
+  const bytes = base64ToBytes(b64);
+  const cm = new Int16Array(bytes.buffer, bytes.byteOffset, n);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = cm[i]! / 100;
   return out;
 }

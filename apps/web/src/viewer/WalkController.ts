@@ -61,8 +61,12 @@ export class WalkController {
   }
 
   /** Places the body at (x, z), standing on whatever floor is below. */
+  /** Expected standing height at a point (from the walkability grid), so teleports land on the right tier. */
+  standHeight: (x: number, z: number) => number | null = () => null;
+
   teleport(x: number, z: number, yaw?: number, y?: number): void {
-    const floor = y ?? this.collider.floorAt(x, z, this.cfg.eyeHeight) ?? 0;
+    const level = this.standHeight(x, z);
+    const floor = y ?? this.collider.floorAt(x, z, level === null ? this.cfg.eyeHeight : level + 1.0) ?? level ?? 0;
     this.position.set(x, floor + 0.02, z);
     this.velocity.set(0, 0, 0);
     this.lastSafe.copy(this.position);
@@ -133,6 +137,7 @@ export class WalkController {
       this.position.addScaledVector(this.velocity, dt);
       this.grounded = false;
     } else {
+      this.stepUp();
       if (this.input.consumeJump() && this.grounded) {
         this.velocity.y = JUMP_SPEED;
         this.grounded = false;
@@ -164,6 +169,23 @@ export class WalkController {
     this.camera.position.y += this.cfg.eyeHeight + Math.sin(this.bobPhase * 2) * 0.018 * this.bobAmount;
     this.euler.set(this.pitch, this.yaw, Math.sin(this.bobPhase) * 0.0035 * this.bobAmount);
     this.camera.quaternion.setFromEuler(this.euler);
+  }
+
+  /**
+   * Stairs and tier edges: if the floor just ahead is up to one step higher, lift onto it. The capsule
+   * alone would stall against a 15 to 18 cm riser.
+   */
+  private stepUp(): void {
+    if (!this.grounded) return;
+    const speed = Math.hypot(this.velocity.x, this.velocity.z);
+    if (speed < 0.2) return;
+    const reach = this.cfg.radius + 0.12;
+    const x = this.position.x + (this.velocity.x / speed) * reach;
+    const z = this.position.z + (this.velocity.z / speed) * reach;
+    const ahead = this.collider.floorAt(x, z, this.position.y + 0.45);
+    if (ahead === null) return;
+    const rise = ahead - this.position.y;
+    if (rise > 0.04 && rise < 0.32) this.position.y = ahead + 0.01;
   }
 
   private step(dt: number): void {

@@ -66,7 +66,7 @@ function walkDistance(grid: NavGrid, sources: number[]): Float32Array {
         const nz = z + dz;
         if (nx < 0 || nz < 0 || nx >= w || nz >= d) continue;
         const j = nz * w + nx;
-        if (cells[j] !== Cell.Walkable || dist[j] !== Infinity) continue;
+        if (cells[j] !== Cell.Walkable || dist[j] !== Infinity || !grid.canStep(i, j)) continue;
         dist[j] = dist[i]! + 1;
         queue[tail++] = j;
       }

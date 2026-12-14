@@ -30,7 +30,11 @@ export class RouteRibbon {
   private ghost: Mesh;
   private beacon: Group;
 
-  constructor(private collider: Collider) {
+  /** `standHeight` gives the floor height to draw on; on tiers and stairs it follows the steps. */
+  constructor(
+    private collider: Collider,
+    private standHeight: (x: number, z: number) => number | null = () => null,
+  ) {
     this.texture = chevronTexture();
     const solidMat = new MeshBasicMaterial({ map: this.texture, color: '#2952ff', transparent: true, depthWrite: false, side: DoubleSide });
     const ghostMat = new MeshBasicMaterial({ map: this.texture, color: '#2952ff', transparent: true, opacity: 0.3, depthTest: false, depthWrite: false, side: DoubleSide });
@@ -49,8 +53,10 @@ export class RouteRibbon {
       return;
     }
     const pts = densify(path, 0.4).map(([x, z]) => {
-      const y = this.collider.floorAt(x, z, 1.0) ?? 0;
-      return [x, Math.min(Math.max(y, -0.3), 0.3) + LIFT, z] as const;
+      const level = this.standHeight(x, z);
+      // Ray down from just above the expected level, so the ribbon sits on the actual scanned surface.
+      const y = this.collider.floorAt(x, z, (level ?? 0) + 0.5) ?? level ?? 0;
+      return [x, (level === null ? Math.min(Math.max(y, -0.3), 0.3) : y) + LIFT, z] as const;
     });
     const n = pts.length;
     const pos = new Float32Array(n * 2 * 3);

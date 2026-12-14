@@ -82,6 +82,8 @@ export function findPath(grid: NavGrid, from: Point2, to: Point2): Point2[] | nu
         if (dx && dz && (!passable(grid.get(x + dx, z)) || !passable(grid.get(x, z + dz)))) continue;
         const ni = nz * w + nx;
         if (closed[ni]) continue;
+        // Tiers and steps: only moves within one step of height are walkable.
+        if (!grid.canStep(cur, ni)) continue;
         const step = (dx && dz ? SQRT2 : 1) * (c === Cell.Clearance ? CLEARANCE_COST : 1);
         const tentative = gScore[cur]! + step;
         if (tentative < gScore[ni]!) {
@@ -119,11 +121,15 @@ export function findPath(grid: NavGrid, from: Point2, to: Point2): Point2[] | nu
 export function lineOfSight(grid: NavGrid, a: Point2, b: Point2): boolean {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const steps = Math.max(1, Math.ceil(len / (grid.cellSize * 0.25)));
+  let prev = -1;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const [cx, cz] = grid.worldToCell(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t);
     const c = grid.get(cx, cz);
     if (c !== Cell.Walkable && !(c === Cell.Clearance && (i === 0 || i === steps))) return false;
+    const idx = grid.index(cx, cz);
+    if (prev >= 0 && idx !== prev && !grid.canStep(prev, idx)) return false;
+    prev = idx;
   }
   return true;
 }

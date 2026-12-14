@@ -236,7 +236,9 @@ export class Viewer {
 
       if (this.nav) {
         this.navigator = new Navigator(this.nav);
-        this.ribbon = new RouteRibbon(this.collider);
+        const grid = this.nav;
+        if (grid.heights) this.walk.standHeight = (x, z) => grid.heightAt(...grid.worldToCell(x, z));
+        this.ribbon = new RouteRibbon(this.collider, (x, z) => (grid.heights ? grid.heightAt(...grid.worldToCell(x, z)) : null));
         this.scene.add(this.ribbon.group);
         this.places = [...this.manifest.pois, ...this.manifest.zones.map(zoneAsPoi)];
         this.labels = new PoiLabels(this.container, this.manifest.pois, this.collider);
