@@ -12,7 +12,6 @@ import {
   DoubleSide,
 } from 'three';
 import type { Point2 } from '@namma/core';
-import type { Collider } from './Collider.ts';
 
 const WIDTH = 0.42;
 const LIFT = 0.04;
@@ -30,9 +29,12 @@ export class RouteRibbon {
   private ghost: Mesh;
   private beacon: Group;
 
-  /** `standHeight` gives the floor height to draw on; on tiers and stairs it follows the steps. */
+  /**
+   * `standHeight` gives the expected floor height from the walkability grid (tiers, steps); `surfaceAt`
+   * refines it against real geometry when there is any (the scan in the viewer, nothing in AR).
+   */
   constructor(
-    private collider: Collider,
+    private surfaceAt: (x: number, z: number, fromY: number) => number | null,
     private standHeight: (x: number, z: number) => number | null = () => null,
   ) {
     this.texture = chevronTexture();
@@ -55,7 +57,7 @@ export class RouteRibbon {
     const pts = densify(path, 0.4).map(([x, z]) => {
       const level = this.standHeight(x, z);
       // Ray down from just above the expected level, so the ribbon sits on the actual scanned surface.
-      const y = this.collider.floorAt(x, z, (level ?? 0) + 0.5) ?? level ?? 0;
+      const y = this.surfaceAt(x, z, (level ?? 0) + 0.5) ?? level ?? 0;
       return [x, (level === null ? Math.min(Math.max(y, -0.3), 0.3) : y) + LIFT, z] as const;
     });
     const n = pts.length;

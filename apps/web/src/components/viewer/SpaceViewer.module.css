@@ -1256,3 +1256,22 @@
   border-radius: 6px;
   background: #f7f8fb;
 }
+
+.arBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 12px;
+  margin-right: 4px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.arBtn:hover {
+  background: #232b3d;
+}

@@ -127,3 +127,20 @@ export function headingDelta(yaw: number, dx: number, dz: number): number {
   while (d < -Math.PI) d += Math.PI * 2;
   return d;
 }
+
+/** One line of turn by turn guidance, e.g. "In 7 m, turn left". */
+export function describeTurn(r: RouteState): string {
+  const m = Math.max(1, Math.round(r.turnDistance));
+  switch (r.turn) {
+    case 'arrive':
+      return m <= 1 ? `${r.poi.name} is right here` : `${r.poi.name} is ${m} m ahead`;
+    case 'straight':
+      return `Go straight for ${m} m`;
+    case 'around':
+      return 'Turn around';
+    default: {
+      const dir = r.turn === 'left' ? 'left' : 'right';
+      return r.turnDistance > 1 ? `In ${m} m, turn ${dir}` : `Turn ${dir}`;
+    }
+  }
+}

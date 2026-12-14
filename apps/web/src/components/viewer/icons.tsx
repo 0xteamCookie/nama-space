@@ -134,3 +134,9 @@ export const IconTrash = () => (
     <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
   </svg>
 );
+export const IconPhone = () => (
+  <svg {...base}>
+    <rect x="7" y="2.5" width="10" height="19" rx="2" />
+    <path d="M11 18.5h2" />
+  </svg>
+);

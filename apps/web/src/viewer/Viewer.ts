@@ -238,7 +238,11 @@ export class Viewer {
         this.navigator = new Navigator(this.nav);
         const grid = this.nav;
         if (grid.heights) this.walk.standHeight = (x, z) => grid.heightAt(...grid.worldToCell(x, z));
-        this.ribbon = new RouteRibbon(this.collider, (x, z) => (grid.heights ? grid.heightAt(...grid.worldToCell(x, z)) : null));
+        const collider = this.collider;
+        this.ribbon = new RouteRibbon(
+          (x, z, fromY) => collider.floorAt(x, z, fromY),
+          (x, z) => (grid.heights ? grid.heightAt(...grid.worldToCell(x, z)) : null),
+        );
         this.scene.add(this.ribbon.group);
         this.places = [...this.manifest.pois, ...this.manifest.zones.map(zoneAsPoi)];
         this.labels = new PoiLabels(this.container, this.manifest.pois, this.collider);

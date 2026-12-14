@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { tourOrder, type Poi, type SpaceManifest, type Zone } from '@namma/core';
-import type { RouteState } from '@/viewer/Navigator';
+import { describeTurn as instruction, type RouteState } from '@/viewer/Navigator';
 import { formatPoseHash, parsePoseHash } from '@/viewer/deeplink';
 import type { FrameStats } from '@/viewer/Perf';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type ViewerSettings } from '@/viewer/settings';
@@ -22,6 +22,7 @@ import {
   IconInfo,
   IconLink,
   IconMap,
+  IconPhone,
   IconSettings,
   IconWalk,
   TurnArrow,
@@ -452,6 +453,10 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
                 <span>Overview</span>
               </button>
             </div>
+            <Link href={`/spaces/${manifest.id}/ar`} className={styles.arBtn} title="Navigate on site with your phone camera">
+              <IconPhone />
+              <span>AR</span>
+            </Link>
             <button className={styles.iconBtn} onClick={() => viewerRef.current?.resetToSpawn()} title="Back to start (R)" aria-label="Back to start">
               <IconHome />
             </button>
@@ -796,21 +801,6 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
 
 type TourView = { status: 'moving' | 'arrived'; poi: string; stop: number; total: number };
 
-function instruction(r: RouteState): string {
-  const m = Math.max(1, Math.round(r.turnDistance));
-  switch (r.turn) {
-    case 'arrive':
-      return m <= 1 ? `${r.poi.name} is right here` : `${r.poi.name} is ${m} m ahead`;
-    case 'straight':
-      return `Go straight for ${m} m`;
-    case 'around':
-      return 'Turn around';
-    default: {
-      const dir = r.turn === 'left' ? 'left' : 'right';
-      return r.turnDistance > 1 ? `In ${m} m, turn ${dir}` : `Turn ${dir}`;
-    }
-  }
-}
 
 function toggle(s: ViewerSettings, key: 'showMinimap' | 'showStats', viewer: Viewer | null): ViewerSettings {
   const next = { ...s, [key]: !s[key] };
