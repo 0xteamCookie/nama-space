@@ -30,5 +30,7 @@
       ]
     }
   ],
-  "options": {}
+  "options": {
+    "readSigns": false
+  }
 }

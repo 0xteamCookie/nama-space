@@ -12,11 +12,11 @@
     "mode": "Space",
     "capturedAt": "2026-10-30"
   },
-  "processedAt": "2026-12-14T18:14:58.659Z",
+  "processedAt": "2026-12-14T18:54:25.614Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.5f0907535c.glb",
-    "plan": "plan.312ce73051.webp",
+    "plan": "plan.e54ca08bbb.webp",
     "floorplan": "floorplan.51b19578b6.png",
     "navGrid": "nav.184ba5e376.json"
   },
@@ -64,6 +64,7 @@
       ]
     }
   ],
+  "signReading": null,
   "tour": [
     "zone-hostel-room"
   ],
@@ -91,23 +92,23 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 13.7
+      "ms": 12.8
     },
     {
       "stage": "Extract geometry",
-      "ms": 38.3
+      "ms": 38
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 18.1
+      "ms": 22.6
     },
     {
       "stage": "Align walls to axes",
-      "ms": 12.6
+      "ms": 12
     },
     {
       "stage": "Build walkability grid",
-      "ms": 98.7
+      "ms": 93.6
     },
     {
       "stage": "Detect rooms and corridors",
@@ -115,15 +116,15 @@
     },
     {
       "stage": "Place waypoints automatically",
-      "ms": 0.6
+      "ms": 0.5
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 1.8
+      "ms": 1.4
     },
     {
       "stage": "Place points of interest",
-      "ms": 0.1
+      "ms": 0
     },
     {
       "stage": "Normalise scene",
@@ -131,23 +132,23 @@
     },
     {
       "stage": "Remove floating junk",
-      "ms": 158.8
+      "ms": 164.4
     },
     {
       "stage": "Render top down plan",
-      "ms": 464.1
+      "ms": 453.6
     },
     {
       "stage": "Optimise for web",
-      "ms": 1586.4
+      "ms": 1405.8
     },
     {
       "stage": "Encode GLB",
-      "ms": 24.6
+      "ms": 23.8
     },
     {
       "stage": "Render floor plan",
-      "ms": 29
+      "ms": 23.5
     }
   ]
 }

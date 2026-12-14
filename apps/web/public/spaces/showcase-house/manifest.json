@@ -12,11 +12,11 @@
     "mode": "Model",
     "capturedAt": ""
   },
-  "processedAt": "2026-12-14T18:15:20.699Z",
+  "processedAt": "2026-12-14T18:55:41.669Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.ef30a913b7.glb",
-    "plan": "plan.f3a6120005.webp",
+    "plan": "plan.194f151572.webp",
     "floorplan": "floorplan.fcad1da52e.png",
     "navGrid": "nav.2e65b56562.json"
   },
@@ -165,6 +165,7 @@
       ]
     }
   ],
+  "signReading": null,
   "tour": [
     "kitchen-counter",
     "bathroom",
@@ -197,59 +198,59 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 158.8
+      "ms": 133.7
     },
     {
       "stage": "Extract geometry",
-      "ms": 13.2
+      "ms": 10.8
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 0.8
+      "ms": 1.1
     },
     {
       "stage": "Align walls to axes",
-      "ms": 3.3
+      "ms": 1.2
     },
     {
       "stage": "Build walkability grid",
-      "ms": 227
+      "ms": 165.5
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 2.6
+      "ms": 5.1
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 27.5
+      "ms": 30.6
     },
     {
       "stage": "Place points of interest",
-      "ms": 8.2
+      "ms": 8.1
     },
     {
       "stage": "Normalise scene",
-      "ms": 0.2
+      "ms": 0.3
     },
     {
       "stage": "Remove floating junk",
-      "ms": 61.5
+      "ms": 36.4
     },
     {
       "stage": "Render top down plan",
-      "ms": 373.6
+      "ms": 270.2
     },
     {
       "stage": "Optimise for web",
-      "ms": 359.2
+      "ms": 303.7
     },
     {
       "stage": "Encode GLB",
-      "ms": 20
+      "ms": 13.8
     },
     {
       "stage": "Render floor plan",
-      "ms": 26.1
+      "ms": 17.4
     }
   ]
 }

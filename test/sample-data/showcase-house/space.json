@@ -18,7 +18,8 @@
   ],
   "options": {
     "lighting": "lit",
-    "maxTextureSize": 2048
+    "maxTextureSize": 2048,
+    "readSigns": false
   },
   "zones": [
     {

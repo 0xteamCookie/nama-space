@@ -12,11 +12,11 @@
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-12-14T18:15:09.801Z",
+  "processedAt": "2026-12-14T18:55:11.849Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.722f22bfec.glb",
-    "plan": "plan.919f73c77f.webp",
+    "plan": "plan.3457ed424f.webp",
     "floorplan": "floorplan.9f7153bcf7.png",
     "navGrid": "nav.9335cc7eaa.json"
   },
@@ -155,6 +155,77 @@
       ]
     }
   ],
+  "signReading": {
+    "model": "claude-opus-5-5",
+    "views": [
+      {
+        "file": "view.bdcdad0de5.webp",
+        "caption": "standing in Corridor close to the doorway into Classroom, looking at the door and the wall beside it"
+      },
+      {
+        "file": "view.f69b8107ac.webp",
+        "caption": "same spot in Corridor, looking up at the area above and beside the doorway into Classroom"
+      },
+      {
+        "file": "view.32adfef018.webp",
+        "caption": "standing in Corridor a few steps back from the doorway into Classroom, wider view"
+      },
+      {
+        "file": "view.0ddbd50e77.webp",
+        "caption": "standing in Corridor off to the left of the doorway into Classroom, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.b987b91d23.webp",
+        "caption": "standing in Corridor off to the right of the doorway into Classroom, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.5d52be27e5.webp",
+        "caption": "standing in Classroom close to the doorway into Corridor, looking at the door and the wall beside it"
+      },
+      {
+        "file": "view.98bc74cf70.webp",
+        "caption": "same spot in Classroom, looking up at the area above and beside the doorway into Corridor"
+      },
+      {
+        "file": "view.5255718981.webp",
+        "caption": "standing in Classroom a few steps back from the doorway into Corridor, wider view"
+      },
+      {
+        "file": "view.ebe2805811.webp",
+        "caption": "standing in Classroom off to the left of the doorway into Corridor, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.8d17e2c1d6.webp",
+        "caption": "standing in Classroom off to the right of the doorway into Corridor, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.c3fc868ccf.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\", looking north"
+      },
+      {
+        "file": "view.7a5f421078.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\", looking east"
+      }
+    ],
+    "rooms": [
+      {
+        "zoneId": "zone-corridor",
+        "name": "",
+        "kind": "Corridor",
+        "evidence": "No legible signage for this space. Images 3 and 12 show a long, narrow passage with a railing, a fire extinguisher and a bin, which fits a corridor.",
+        "confidence": "medium",
+        "applied": false
+      },
+      {
+        "zoneId": "zone-classroom",
+        "name": "",
+        "kind": "Room",
+        "evidence": "Image 5 shows a small plate above the door from the corridor with a three-digit number, but it renders blurred and mirrored (it could be read as '810' or '018'), so it is not reliably legible. The room is a large empty space with no desks, a window wall and ductwork (images 15-18). No legible name.",
+        "confidence": "low",
+        "applied": false
+      }
+    ]
+  },
   "tour": [
     "corridor-west-end",
     "classroom-centre",
@@ -185,59 +256,63 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 45.7
+      "ms": 19.8
     },
     {
       "stage": "Extract geometry",
-      "ms": 195.8
+      "ms": 166.2
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 23.2
+      "ms": 25.8
     },
     {
       "stage": "Align walls to axes",
-      "ms": 24.1
+      "ms": 23.7
     },
     {
       "stage": "Build walkability grid",
-      "ms": 341.6
+      "ms": 272
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 31.2
+      "ms": 17.6
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 48.7
+      "ms": 39.5
     },
     {
       "stage": "Place points of interest",
-      "ms": 2.4
+      "ms": 2.3
     },
     {
       "stage": "Normalise scene",
-      "ms": 0.7
+      "ms": 0.4
     },
     {
       "stage": "Remove floating junk",
-      "ms": 400
+      "ms": 307.8
+    },
+    {
+      "stage": "Read signs with Claude",
+      "ms": 13962.4
     },
     {
       "stage": "Render top down plan",
-      "ms": 887.8
+      "ms": 651.3
     },
     {
       "stage": "Optimise for web",
-      "ms": 1915.4
+      "ms": 1725.9
     },
     {
       "stage": "Encode GLB",
-      "ms": 37.2
+      "ms": 33.5
     },
     {
       "stage": "Render floor plan",
-      "ms": 17.2
+      "ms": 20.4
     }
   ]
 }

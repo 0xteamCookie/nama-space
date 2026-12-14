@@ -12,11 +12,11 @@
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-12-14T18:15:05.154Z",
+  "processedAt": "2026-12-14T18:54:53.980Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.a7f6ed5a07.glb",
-    "plan": "plan.b06f9930d8.webp",
+    "plan": "plan.a90ccdbfe0.webp",
     "floorplan": "floorplan.8ffe70861b.png",
     "navGrid": "nav.578e113370.json"
   },
@@ -165,6 +165,77 @@
       ]
     }
   ],
+  "signReading": {
+    "model": "claude-opus-5-5",
+    "views": [
+      {
+        "file": "view.bfbdee915c.webp",
+        "caption": "standing in Hall 920 close to the doorway into Corridor, looking at the door and the wall beside it"
+      },
+      {
+        "file": "view.475662a884.webp",
+        "caption": "same spot in Hall 920, looking up at the area above and beside the doorway into Corridor"
+      },
+      {
+        "file": "view.e7a177a7f4.webp",
+        "caption": "standing in Hall 920 a few steps back from the doorway into Corridor, wider view"
+      },
+      {
+        "file": "view.277d0be4d0.webp",
+        "caption": "standing in Hall 920 off to the left of the doorway into Corridor, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.a23cbead86.webp",
+        "caption": "standing in Hall 920 off to the right of the doorway into Corridor, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.d174c9f9ba.webp",
+        "caption": "standing in Corridor close to the doorway into Hall 920, looking at the door and the wall beside it"
+      },
+      {
+        "file": "view.1798655bac.webp",
+        "caption": "same spot in Corridor, looking up at the area above and beside the doorway into Hall 920"
+      },
+      {
+        "file": "view.eb825396ea.webp",
+        "caption": "standing in Corridor a few steps back from the doorway into Hall 920, wider view"
+      },
+      {
+        "file": "view.3695b020e5.webp",
+        "caption": "standing in Corridor off to the left of the doorway into Hall 920, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.90efaa1ecc.webp",
+        "caption": "standing in Corridor off to the right of the doorway into Hall 920, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.f7f5c1dc4c.webp",
+        "caption": "standing in the middle of the room currently called \"Hall 920\", looking north"
+      },
+      {
+        "file": "view.b79fab6875.webp",
+        "caption": "standing in the middle of the room currently called \"Hall 920\", looking east"
+      }
+    ],
+    "rooms": [
+      {
+        "zoneId": "zone-hall-920",
+        "name": "920",
+        "kind": "Room",
+        "evidence": "Image 10 (Corridor side) shows an oval plate above the doorway into this room reading \"92\" with the last digit hidden by a scan artifact. Image 9 shows the same plate at an angle, but it is not clearly legible. Partial reading is consistent with the existing name 920. Inside (images 11-14) is a large open space under renovation, with no desks or seating.",
+        "confidence": "medium",
+        "applied": false
+      },
+      {
+        "zoneId": "zone-corridor",
+        "name": "",
+        "kind": "Corridor",
+        "evidence": "No legible sign for this space. It is long and narrow, with a fire extinguisher, doors along one wall and cable trays overhead (images 8, 18).",
+        "confidence": "medium",
+        "applied": false
+      }
+    ]
+  },
   "tour": [
     "front-left-corner",
     "hall-centre",
@@ -197,35 +268,35 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 24.6
+      "ms": 55.2
     },
     {
       "stage": "Extract geometry",
-      "ms": 248.6
+      "ms": 220.9
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 71.4
+      "ms": 49.6
     },
     {
       "stage": "Align walls to axes",
-      "ms": 48
+      "ms": 41.2
     },
     {
       "stage": "Build walkability grid",
-      "ms": 547.5
+      "ms": 419.3
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 24.1
+      "ms": 22.1
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 46.9
+      "ms": 43.3
     },
     {
       "stage": "Place points of interest",
-      "ms": 9.9
+      "ms": 7.7
     },
     {
       "stage": "Normalise scene",
@@ -233,23 +304,27 @@
     },
     {
       "stage": "Remove floating junk",
-      "ms": 661.8
+      "ms": 574
+    },
+    {
+      "stage": "Read signs with Claude",
+      "ms": 22714.2
     },
     {
       "stage": "Render top down plan",
-      "ms": 1093
+      "ms": 925
     },
     {
       "stage": "Optimise for web",
-      "ms": 2647.5
+      "ms": 2346.5
     },
     {
       "stage": "Encode GLB",
-      "ms": 48.1
+      "ms": 46.4
     },
     {
       "stage": "Render floor plan",
-      "ms": 29.7
+      "ms": 31.1
     }
   ]
 }
