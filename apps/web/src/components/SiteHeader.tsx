@@ -13,6 +13,7 @@ export function SiteHeader() {
         <Link href="/#spaces">Spaces</Link>
         <Link href="/#pipeline">Pipeline</Link>
         <Link href="/sop">Capture SOP</Link>
+        <Link href="/pitch">Pitch</Link>
         {repo ? (
           <a href={repo} target="_blank" rel="noreferrer">
             Source
