@@ -25,6 +25,7 @@ import { robustBounds, transformSoup } from './analysis/triangles.ts';
 import { renderFloorplan } from './stages/floorplan.ts';
 import { renderTopDown } from './stages/topdown.ts';
 import { removeStrayGeometry } from './stages/cleanup.ts';
+import { canReadSigns, readSigns, SIGN_MODEL, type SignResult } from './stages/signs.ts';
 import { applyNormalisation, documentStats, extractTriangles, getIO, loadParts, markUnlit, optimise } from './stages/gltf.ts';
 import { formatBytes, silentLogger, type Logger } from './log.ts';
 import { slug } from './config.ts';
@@ -118,6 +119,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
     }
   }
 
+  let doors: { position: [number, number]; between: [string, string] }[] = [];
   if (opts.autoLandmarks) {
     const landmarks = await timed('Find doors, ways out, stairs', () => findLandmarks(nav.grid, zones), (l) =>
       l.length ? `${l.length}: ${l.map((x) => x.name).slice(0, 4).join(', ')}${l.length > 4 ? ', ...' : ''}` : 'none',
@@ -125,6 +127,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
     const near = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.8;
     // Only landmarks you can actually walk to from the main floor.
     const reachable = landmarks.filter((l) => findPath(nav.grid, [nav.spawn.x, nav.spawn.z], l.position));
+    doors = reachable.filter((l) => l.between).map((l) => ({ position: l.position, between: l.between! }));
     poiInputs = [...poiInputs, ...reachable.filter((l) => !poiInputs.some((p) => near(p.position, l.position)))];
   }
 
@@ -184,8 +187,27 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   await timed('Remove floating junk', () => removeStrayGeometry(doc, nav.grid), (c) =>
     c.pieces ? `${c.pieces} piece(s), ${c.triangles.toLocaleString()} triangles` : 'none found',
   );
+  // Read room names off signs and door plates with Claude, from photos taken inside the cleaned scan.
+  let signs: SignResult | null = null;
+  const applied = new Set<string>();
+  if (opts.readSigns && zones.length) {
+    if (!canReadSigns()) {
+      logger.info('No ANTHROPIC_API_KEY set, so room names come from geometry. Set it to read signs.');
+    } else {
+      signs = await timed(
+        'Read signs with Claude',
+        () => readSigns(doc, nav.grid, zones, doors).catch((err: Error) => {
+          logger.warn(`Sign reading skipped: ${err.message}. Room names come from geometry.`);
+          return null;
+        }),
+        (r) => (r ? r.rooms.map((x) => `${x.name || x.kind} (${x.confidence})`).join(', ') : 'skipped'),
+      );
+      if (signs) renameFromSigns(signs, zones, pois, config, nav.grid, applied);
+    }
+  }
+
   // Rendered after cleanup and normalisation, so the plan shows the cleaned scan in its final frame.
-  const plan = await timed('Render top down plan', () => renderTopDown(doc, { angle: 0, translation: [0, 0, 0], cutHeight, size: 1400 }), (p) =>
+  const plan = await timed('Render top down plan', () => renderTopDown(doc, { cutHeight, size: 1400 }), (p) =>
     formatBytes(p.png.byteLength),
   );
   await timed('Optimise for web', () => optimise(doc, opts));
@@ -196,6 +218,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   // 5. Write output. Asset names carry a content hash so they can be cached forever.
   const outDir = path.resolve(outRoot, config.id);
   const navJson = JSON.stringify(nav.grid.toFile());
+  const viewFiles = (signs?.views ?? []).map((v) => ({ file: hashed('view', '.webp', v.image), caption: v.caption, image: v.image }));
   const assets = {
     scene: hashed('scene', '.glb', glb),
     plan: hashed('plan', '.webp', plan.png),
@@ -224,6 +247,13 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
     spawn: { position: [round(start.x), 0, round(start.z)], yaw: round(start.yaw, 4) },
     pois,
     zones,
+    signReading: signs
+      ? {
+          model: SIGN_MODEL,
+          views: viewFiles.map(({ file, caption }) => ({ file, caption })),
+          rooms: signs.rooms.map((x) => ({ ...x, applied: applied.has(x.zoneId) })),
+        }
+      : null,
     tour,
     alignment: { rotationDeg: round((angle * 180) / Math.PI, 2), translation: translation.map((v) => round(v, 4)) },
     agent: { eyeHeight: opts.eyeHeight, radius: opts.agentRadius, stepHeight: opts.stepHeight },
@@ -237,6 +267,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
       fs.writeFile(path.join(outDir, assets.scene), glb),
       fs.writeFile(path.join(outDir, assets.floorplan), floorplan),
       fs.writeFile(path.join(outDir, assets.plan), plan.png),
+      ...viewFiles.map((v) => fs.writeFile(path.join(outDir, v.file), v.image)),
       fs.writeFile(path.join(outDir, assets.navGrid), navJson),
       fs.writeFile(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n'),
     ]);
@@ -314,4 +345,45 @@ async function autoStitch(inputDir: string, input: SpaceConfig['parts'], logger:
     notes.push(`${l.part.file} ${Math.round(p.agreement * 100)}% walls agree`);
   }
   return { parts: out, summary: notes.join(', ') };
+}
+
+const GENERIC = /^(Room|Corridor|Hall|Lecture hall)( \d+)?$/;
+
+/**
+ * Applies sign readings: a legible name (medium or high confidence) renames the room; otherwise a
+ * confident room type replaces a generic shape based name. Rooms named in space.json are never touched.
+ * Door and place names that mention a renamed room are updated to match.
+ */
+function renameFromSigns(
+  signs: SignResult,
+  zones: SpaceManifest['zones'],
+  pois: { name: string; description: string }[],
+  config: SpaceConfig,
+  grid: import('@namma/core').NavGrid,
+  applied: Set<string>,
+) {
+  const fixed = new Set(config.zones.map((z) => zones[grid.zoneAt(z.at[0], z.at[1], 10)]?.id).filter(Boolean));
+  const taken = new Set(zones.map((z) => z.name));
+  for (const reading of signs.rooms) {
+    const zone = zones.find((z) => z.id === reading.zoneId);
+    if (!zone || fixed.has(zone.id) || reading.confidence === 'low') continue;
+    // Without a legible name, a room type only replaces a generic name when it says more than "Room".
+    let next = reading.name || (GENERIC.test(zone.name) && reading.kind && reading.kind !== 'Room' ? reading.kind : '');
+    if (!next || next === zone.name) {
+      if (reading.kind && reading.kind !== 'Room') zone.category = reading.kind;
+      continue;
+    }
+    for (let k = 2; taken.has(next) && next !== zone.name; k++) next = `${reading.name || reading.kind} ${k}`;
+    const old = zone.name;
+    const pattern = new RegExp(`\\b${old.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g');
+    for (const p of pois) {
+      p.name = p.name.replace(pattern, next);
+      p.description = p.description.replace(pattern, next);
+    }
+    taken.delete(old);
+    taken.add(next);
+    zone.name = next;
+    if (reading.kind) zone.category = reading.kind;
+    applied.add(zone.id);
+  }
 }

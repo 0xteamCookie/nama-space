@@ -5,6 +5,8 @@ export interface Landmark {
   category: 'Doorway' | 'Open end' | 'Stairs';
   description: string;
   position: [number, number];
+  /** For doors: the names of the two rooms it connects. */
+  between?: [string, string];
 }
 
 /**
@@ -63,6 +65,7 @@ export function findLandmarks(grid: NavGrid, zones: Zone[]): Landmark[] {
           category: 'Doorway',
           description: `Connects ${za.name} and ${zb.name}.`,
           position: snap(x, z),
+          between: [za.name, zb.name],
         });
       });
     }

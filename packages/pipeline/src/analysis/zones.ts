@@ -168,7 +168,7 @@ export function detectZones(grid: NavGrid, opts: ZoneOptions = DEFAULT_ZONE_OPTI
   // 5. Compact indices, measure and classify.
   const remap = new Map<number, number>();
   const out = new Uint8Array(n);
-  const stats: { cells: number; best: number; bestD: number; lo: number; hi: number }[] = [];
+  const stats: { cells: number; best: number; bestD: number; lo: number; hi: number; heights: number[] }[] = [];
   for (let i = 0; i < n; i++) {
     const a = label[i]!;
     if (a < 0) continue;
@@ -177,7 +177,7 @@ export function detectZones(grid: NavGrid, opts: ZoneOptions = DEFAULT_ZONE_OPTI
       if (remap.size >= 254) continue;
       k = remap.size;
       remap.set(a, k);
-      stats.push({ cells: 0, best: i, bestD: -1, lo: Infinity, hi: -Infinity });
+      stats.push({ cells: 0, best: i, bestD: -1, lo: Infinity, hi: -Infinity, heights: [] });
     }
     out[i] = k + 1;
     const st = stats[k]!;
@@ -185,6 +185,7 @@ export function detectZones(grid: NavGrid, opts: ZoneOptions = DEFAULT_ZONE_OPTI
     if (grid.heights) {
       st.lo = Math.min(st.lo, grid.heights[i]!);
       st.hi = Math.max(st.hi, grid.heights[i]!);
+      st.heights.push(grid.heights[i]!);
     }
     // Label position: the most open walkable cell, so the name tag sits in the middle and routes can reach it.
     const score = dist[i]! + (cells[i] === Cell.Walkable ? 1000 : 0);
@@ -201,9 +202,15 @@ export function detectZones(grid: NavGrid, opts: ZoneOptions = DEFAULT_ZONE_OPTI
       const halfWidth = (st.bestD % 1000) * cs;
       const elongation = area / Math.max(0.01, (2 * halfWidth) ** 2);
       const [x, z] = grid.cellToWorld(st.best % w, Math.floor(st.best / w));
-      // Room type from geometry: rising floor means tiered seating; long and narrow means a corridor.
-      const rise = Number.isFinite(st.hi) ? st.hi - st.lo : 0;
-      const category = rise >= 0.5 ? 'Lecture hall' : elongation > 2.5 ? 'Corridor' : area > 80 ? 'Hall' : 'Room';
+      // Room type from geometry. Tiered seating raises a large share of the floor, unlike a single
+      // heap of debris or a platform: at least a quarter of the floor 30 cm or more above the room's
+      // low level, with the middle 80% of heights spanning 40 cm or more.
+      const hs = st.heights.sort((p, q) => p - q);
+      const pct = (f: number) => hs[Math.min(hs.length - 1, Math.floor(f * hs.length))] ?? 0;
+      const base = pct(0.05);
+      const raised = hs.filter((v) => v > base + 0.3).length / Math.max(1, hs.length);
+      const tiered = hs.length > 0 && raised >= 0.25 && pct(0.9) - pct(0.1) >= 0.4;
+      const category = tiered ? 'Lecture hall' : elongation > 2.5 ? 'Corridor' : area > 80 ? 'Hall' : 'Room';
       return {
         category,
         area: Math.round(area * 10) / 10,

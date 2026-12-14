@@ -1193,3 +1193,66 @@
   color: var(--ink);
   pointer-events: none;
 }
+
+/* Sign reading results in the info panel */
+.readings {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.readings li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.readings strong {
+  font-size: 14px;
+  margin-right: 8px;
+}
+
+.readings p {
+  margin: 4px 0 0;
+  color: var(--ink-2);
+  line-height: 1.45;
+}
+
+.conf_high,
+.conf_medium,
+.conf_low {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+
+.conf_high {
+  background: #e3f3ea;
+  color: #1d6b43;
+}
+
+.conf_medium {
+  background: #fff1d6;
+  color: #8a5a00;
+}
+
+.conf_low {
+  background: #eef0f4;
+  color: var(--ink-3);
+}
+
+.views {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 8px 0 18px;
+}
+
+.views img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #f7f8fb;
+}

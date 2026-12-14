@@ -756,6 +756,30 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
                 {pose ? <Fact k="Your position (x, z)" v={`${pose.x.toFixed(2)}, ${pose.z.toFixed(2)}`} /> : null}
                 <Fact k="Pipeline" v={`v${manifest.pipelineVersion}, ${(totalMs / 1000).toFixed(1)} s`} />
               </dl>
+              {manifest.signReading ? (
+                <>
+                  <p className={styles.eyebrow}>What Claude read</p>
+                  <p className={styles.panelNote} style={{ marginTop: 6 }}>
+                    The pipeline photographed each room from inside the scan and asked {manifest.signReading.model} to read signs
+                    and name the rooms. Only medium or high confidence readings rename a room.
+                  </p>
+                  <ul className={styles.readings}>
+                    {manifest.signReading.rooms.map((r) => (
+                      <li key={r.zoneId}>
+                        <strong>{r.name || r.kind || 'Unnamed'}</strong>
+                        <span className={styles[`conf_${r.confidence}`]}>{r.confidence}{r.applied ? ', applied' : ''}</span>
+                        <p>{r.evidence}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className={styles.views}>
+                    {manifest.signReading.views.map((v) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={v.file} src={baseUrl + v.file} alt={v.caption} title={v.caption} loading="lazy" />
+                    ))}
+                  </div>
+                </>
+              ) : null}
               <p className={styles.eyebrow}>Top down view</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className={styles.photoPlan} src={baseUrl + manifest.assets.plan} alt="Top down view of the scan with the ceiling removed" />

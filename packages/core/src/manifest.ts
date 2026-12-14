@@ -68,6 +68,17 @@ export const SpaceManifestSchema = z.object({
   pois: z.array(PoiSchema).default([]),
   /** Rooms and areas; the nav grid's zone layer maps every floor cell to one of these. */
   zones: z.array(ZoneSchema).default([]),
+  /** Room names read from signs by an AI model, with the photos it was shown. Null when not run. */
+  signReading: z
+    .object({
+      model: z.string(),
+      views: z.array(z.object({ file: z.string(), caption: z.string() })),
+      rooms: z.array(
+        z.object({ zoneId: z.string(), name: z.string(), kind: z.string(), evidence: z.string(), confidence: z.enum(['high', 'medium', 'low']), applied: z.boolean() }),
+      ),
+    })
+    .nullable()
+    .default(null),
   /** POI ids in guided tour order, starting from the spawn point. */
   tour: z.array(z.string()).default([]),
   /** Transform applied to the raw capture: rotate about Y, then translate. */

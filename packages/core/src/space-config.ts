@@ -38,6 +38,8 @@ export const PipelineOptionsSchema = z.object({
   autoWaypoints: z.boolean().default(true),
   /** Add doors between rooms, ways out of the captured area and stairs as searchable places. */
   autoLandmarks: z.boolean().default(true),
+  /** Photograph each room inside the scan and ask Claude to read signs and name rooms (needs ANTHROPIC_API_KEY). */
+  readSigns: z.boolean().default(true),
   /** Anything above this height does not block walking (lamps, ceiling fans). */
   headroom: z.number().default(1.9),
 });
