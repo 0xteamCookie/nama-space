@@ -168,7 +168,7 @@ export function detectZones(grid: NavGrid, opts: ZoneOptions = DEFAULT_ZONE_OPTI
   // 5. Compact indices, measure and classify.
   const remap = new Map<number, number>();
   const out = new Uint8Array(n);
-  const stats: { cells: number; best: number; bestD: number }[] = [];
+  const stats: { cells: number; best: number; bestD: number; lo: number; hi: number }[] = [];
   for (let i = 0; i < n; i++) {
     const a = label[i]!;
     if (a < 0) continue;
@@ -177,11 +177,15 @@ export function detectZones(grid: NavGrid, opts: ZoneOptions = DEFAULT_ZONE_OPTI
       if (remap.size >= 254) continue;
       k = remap.size;
       remap.set(a, k);
-      stats.push({ cells: 0, best: i, bestD: -1 });
+      stats.push({ cells: 0, best: i, bestD: -1, lo: Infinity, hi: -Infinity });
     }
     out[i] = k + 1;
     const st = stats[k]!;
     st.cells++;
+    if (grid.heights) {
+      st.lo = Math.min(st.lo, grid.heights[i]!);
+      st.hi = Math.max(st.hi, grid.heights[i]!);
+    }
     // Label position: the most open walkable cell, so the name tag sits in the middle and routes can reach it.
     const score = dist[i]! + (cells[i] === Cell.Walkable ? 1000 : 0);
     if (score > st.bestD) {
@@ -197,8 +201,11 @@ export function detectZones(grid: NavGrid, opts: ZoneOptions = DEFAULT_ZONE_OPTI
       const halfWidth = (st.bestD % 1000) * cs;
       const elongation = area / Math.max(0.01, (2 * halfWidth) ** 2);
       const [x, z] = grid.cellToWorld(st.best % w, Math.floor(st.best / w));
+      // Room type from geometry: rising floor means tiered seating; long and narrow means a corridor.
+      const rise = Number.isFinite(st.hi) ? st.hi - st.lo : 0;
+      const category = rise >= 0.5 ? 'Lecture hall' : elongation > 2.5 ? 'Corridor' : area > 80 ? 'Hall' : 'Room';
       return {
-        category: elongation > 2.5 ? 'Corridor' : 'Room',
+        category,
         area: Math.round(area * 10) / 10,
         position: [Math.round(x * 1000) / 1000, Math.round(z * 1000) / 1000] as [number, number],
       };

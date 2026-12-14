@@ -82,7 +82,8 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
   const [zoneCard, setZoneCard] = useState<{ zone: Zone; point: [number, number]; screen: [number, number] } | null>(null);
   const [zoneHover, setZoneHover] = useState<{ zone: Zone; screen: [number, number] } | null>(null);
   const [zoneFlash, setZoneFlash] = useState<Zone | null>(null);
-  const canTour = pois.length >= 2;
+  // The pipeline plans the tour over named places, or over the rooms when there are too few places.
+  const canTour = manifest.tour.length >= 2;
 
   // Guided tour: the viewer walks visitors from place to place until they take over.
   const [tour, setTour] = useState<TourView | null>(null);
@@ -109,7 +110,11 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
     if (!t || !v) return;
     for (let tries = 0; tries < t.order.length; tries++) {
       const id = t.order[t.i]!;
-      const poi = pois.find((p) => p.id === id)!;
+      const poi = v.findPlace(id);
+      if (!poi) {
+        t.i = (t.i + 1) % t.order.length;
+        continue;
+      }
       if (v.navigateTo(id, true)) {
         setTour({ status: 'moving', poi: poi.name, stop: t.i + 1, total: t.order.length });
         return;
@@ -132,8 +137,10 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
     const pose = v.getPose() ?? { x: 0, z: 0 };
     // From the start point use the tour planned by the pipeline (the view already faces its first leg).
     const [sx, , sz] = manifest.spawn.position;
-    const atStart = Math.hypot(pose.x - sx, pose.z - sz) < 1.5 && manifest.tour.length === pois.length;
-    tourRef.current = { order: atStart ? manifest.tour : tourOrder(pois, pose.x, pose.z), i: 0, timer: 0 };
+    const atStart = Math.hypot(pose.x - sx, pose.z - sz) < 1.5;
+    // From elsewhere, replan the same stops nearest first from where the visitor stands.
+    const stops = manifest.tour.map((id) => v.findPlace(id)).filter((p): p is Poi => !!p);
+    tourRef.current = { order: atStart ? manifest.tour : tourOrder(stops, pose.x, pose.z), i: 0, timer: 0 };
     goTourStop();
   };
 
@@ -222,7 +229,7 @@ export function SpaceViewer({ manifest, baseUrl }: { manifest: SpaceManifest; ba
         onReady();
         // A shared link to a specific spot should open there, not start touring.
         const wantsTour = !parsePoseHash(window.location.hash) && params.get('view') !== 'overview' && params.get('tour') !== '0';
-        if (wantsTour && manifest.pois.length >= 2) window.setTimeout(() => onStartTour(), 900);
+        if (wantsTour && manifest.tour.length >= 2) window.setTimeout(() => onStartTour(), 900);
       });
       ev.on('error', (e) => {
         setError(e.message);

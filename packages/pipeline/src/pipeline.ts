@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   findPath,
   MANIFEST_SCHEMA_VERSION,
+  isTourStop,
   nearestPassable,
   tourOrder,
   SpaceIndexSchema,
@@ -19,6 +20,7 @@ import { buildNavGrid } from './analysis/navgrid.ts';
 import { autoWaypoints } from './analysis/waypoints.ts';
 import { mergeMaps, planMap, register, type PlanMap } from './analysis/register.ts';
 import { detectZones, nameZones } from './analysis/zones.ts';
+import { findLandmarks } from './analysis/landmarks.ts';
 import { robustBounds, transformSoup } from './analysis/triangles.ts';
 import { renderFloorplan } from './stages/floorplan.ts';
 import { renderTopDown } from './stages/topdown.ts';
@@ -102,9 +104,10 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   }, (list) => list.map((z) => `${z.name} ${Math.round(z.area)} m2`).join(', '));
 
   // No named places in the config: place waypoints automatically so search and the tour still work.
-  let poiInputs = config.pois;
+  let poiInputs: { name: string; category: string; description: string; position: [number, number] }[] = config.pois;
   let autoStart: [number, number] | null = null;
-  if (poiInputs.length === 0 && opts.autoWaypoints) {
+  // With several rooms the rooms themselves are the tour; waypoints help single open spaces.
+  if (poiInputs.length === 0 && opts.autoWaypoints && zones.length < 2) {
     const auto = await timed('Place waypoints automatically', () => autoWaypoints(nav.grid, [nav.spawn.x, nav.spawn.z], nav.walkableArea), (a) =>
       a ? a.points.map((p) => p.name).join(', ') : 'not enough open floor',
     );
@@ -112,6 +115,16 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
       poiInputs = auto.points;
       autoStart = auto.start;
     }
+  }
+
+  if (opts.autoLandmarks) {
+    const landmarks = await timed('Find doors, ways out, stairs', () => findLandmarks(nav.grid, zones), (l) =>
+      l.length ? `${l.length}: ${l.map((x) => x.name).slice(0, 4).join(', ')}${l.length > 4 ? ', ...' : ''}` : 'none',
+    );
+    const near = (a: [number, number], b: [number, number]) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.8;
+    // Only landmarks you can actually walk to from the main floor.
+    const reachable = landmarks.filter((l) => findPath(nav.grid, [nav.spawn.x, nav.spawn.z], l.position));
+    poiInputs = [...poiInputs, ...reachable.filter((l) => !poiInputs.some((p) => near(p.position, l.position)))];
   }
 
   // Start point: the configured spot (snapped onto open floor) or the most open spot found by the grid.
@@ -148,8 +161,11 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
 
   // Guided tour from the start. Unless a heading was configured, face along the first leg so the
   // tour opens by walking forward rather than spinning round.
-  const tour = tourOrder(pois, start.x, start.z);
-  const firstStop = pois.find((p) => p.id === tour[0]);
+  // Tour stops: named places (not doors or stairs); with fewer than two of those, the rooms themselves.
+  const placeStops = pois.filter(isTourStop);
+  const stops = placeStops.length >= 2 ? placeStops : zones.map((z) => ({ id: z.id, position: z.position }));
+  const tour = tourOrder(stops, start.x, start.z);
+  const firstStop = stops.find((p) => p.id === tour[0]);
   if (firstStop && config.start?.yaw === undefined) {
     const leg = findPath(nav.grid, [start.x, start.z], firstStop.position);
     const next = leg?.[1];

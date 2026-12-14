@@ -1,5 +1,5 @@
 import { Ray, Vector3, type PerspectiveCamera } from 'three';
-import type { Poi } from '@namma/core';
+import { LANDMARK_CATEGORIES, type Poi } from '@namma/core';
 import type { Collider } from './Collider.ts';
 
 const MAX_DISTANCE = 40;
@@ -95,7 +95,9 @@ export class PoiLabels {
       const d = it.anchor.distanceTo(camera.position);
       this.v.copy(it.anchor).project(camera);
       const onScreen = this.v.z < 1 && Math.abs(this.v.x) < 1.1 && Math.abs(this.v.y) < 1.1;
-      const show = onScreen && (overview || (!this.opts.overviewOnly && d < MAX_DISTANCE && !it.occluded));
+      // Doors, open ends and stairs only label up close, so they do not crowd the view.
+      const reach = LANDMARK_CATEGORIES.includes(it.poi.category) ? 9 : MAX_DISTANCE;
+      const show = onScreen && (overview || (!this.opts.overviewOnly && d < reach && !it.occluded));
       if (show !== it.visible) {
         it.el.style.display = show ? 'flex' : 'none';
         it.visible = show;

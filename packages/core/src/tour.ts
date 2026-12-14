@@ -1,5 +1,9 @@
 import type { Poi } from './manifest.ts';
 
+/** Doors, ways out and stairs are useful to search for, but a tour visiting each one would drag. */
+export const LANDMARK_CATEGORIES = ['Doorway', 'Open end', 'Stairs'];
+export const isTourStop = (p: Pick<Poi, 'category'>) => !LANDMARK_CATEGORIES.includes(p.category);
+
 /**
  * Visiting order for a guided tour from (x, z): always the nearest place not yet visited.
  * A place you are already standing at (within 2 m) is moved to the end, so the tour begins by walking
