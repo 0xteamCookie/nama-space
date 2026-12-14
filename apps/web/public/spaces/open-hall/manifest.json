@@ -12,17 +12,17 @@
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-12-14T18:09:55.470Z",
+  "processedAt": "2026-12-14T18:15:05.154Z",
   "pipelineVersion": "0.1.0",
   "assets": {
-    "scene": "scene.84baf02c6e.glb",
-    "plan": "plan.b28b180850.webp",
+    "scene": "scene.a7f6ed5a07.glb",
+    "plan": "plan.b06f9930d8.webp",
     "floorplan": "floorplan.8ffe70861b.png",
     "navGrid": "nav.578e113370.json"
   },
   "planBounds": {
     "minX": -10.24,
-    "maxX": 10.347,
+    "maxX": 10.33,
     "minZ": -10.149,
     "maxZ": 9.769
   },
@@ -188,24 +188,24 @@
   },
   "stats": {
     "parts": 1,
-    "triangles": 557990,
-    "vertices": 350786,
+    "triangles": 555764,
+    "vertices": 348202,
     "textures": 5,
     "inputBytes": 20089748,
-    "outputBytes": 6368584
+    "outputBytes": 6348884
   },
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 23.2
+      "ms": 24.6
     },
     {
       "stage": "Extract geometry",
-      "ms": 285.3
+      "ms": 248.6
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 70.2
+      "ms": 71.4
     },
     {
       "stage": "Align walls to axes",
@@ -213,39 +213,43 @@
     },
     {
       "stage": "Build walkability grid",
-      "ms": 530.6
+      "ms": 547.5
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 29.2
+      "ms": 24.1
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 59.5
+      "ms": 46.9
     },
     {
       "stage": "Place points of interest",
-      "ms": 10.6
-    },
-    {
-      "stage": "Render top down plan",
-      "ms": 1141.1
+      "ms": 9.9
     },
     {
       "stage": "Normalise scene",
-      "ms": 0.6
+      "ms": 0.4
+    },
+    {
+      "stage": "Remove floating junk",
+      "ms": 661.8
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 1093
     },
     {
       "stage": "Optimise for web",
-      "ms": 2606.7
+      "ms": 2647.5
     },
     {
       "stage": "Encode GLB",
-      "ms": 49.6
+      "ms": 48.1
     },
     {
       "stage": "Render floor plan",
-      "ms": 31.2
+      "ms": 29.7
     }
   ]
 }

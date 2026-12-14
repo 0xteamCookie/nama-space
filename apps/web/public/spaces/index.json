@@ -5,54 +5,54 @@
       "name": "Classroom and Corridor",
       "description": "A classroom and the corridor outside it, captured in one continuous walk through the doorway.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:09:59.753Z",
+      "processedAt": "2026-12-14T18:15:09.801Z",
       "walkableArea": 138.84,
-      "triangles": 373394
+      "triangles": 372855
     },
     {
       "id": "corridor",
       "name": "Corridor",
       "description": "A 17 m corridor captured in one LiDAR pass. It has no named places, so the pipeline places waypoints automatically.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:10:07.544Z",
+      "processedAt": "2026-12-14T18:15:19.372Z",
       "walkableArea": 26.36,
-      "triangles": 131846
+      "triangles": 131740
     },
     {
       "id": "long-hall",
       "name": "Long Hall",
       "description": "A long hall with an entrance annex. The east half drifted during capture, so walls there bend slightly; it is kept as captured.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:10:05.229Z",
+      "processedAt": "2026-12-14T18:15:15.948Z",
       "walkableArea": 232.36,
-      "triangles": 300556
+      "triangles": 300274
     },
     {
       "id": "open-hall",
       "name": "Open Hall",
       "description": "Large open hall (door marked 920) and the corridor outside it, captured in one LiDAR pass. Some edges and the far end of the corridor were only partly captured and are kept as they came out of the scan.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:09:55.470Z",
+      "processedAt": "2026-12-14T18:15:05.154Z",
       "walkableArea": 141.12,
-      "triangles": 557990
+      "triangles": 555764
     },
     {
       "id": "room-01",
       "name": "Room 01",
       "description": "Single room captured with iPhone LiDAR in one continuous pass, following the Namma Space capture SOP.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:09:49.635Z",
+      "processedAt": "2026-12-14T18:14:58.659Z",
       "walkableArea": 0.93,
-      "triangles": 126604
+      "triangles": 125861
     },
     {
       "id": "showcase-house",
       "name": "Showcase House",
       "description": "An open source 3D model of a furnished house, added to show room detection and navigation in a clean multi room interior. It is not one of our captures.",
       "location": "Open model",
-      "processedAt": "2026-12-14T18:10:37.714Z",
+      "processedAt": "2026-12-14T18:15:20.699Z",
       "walkableArea": 50.39,
-      "triangles": 12864
+      "triangles": 12159
     }
   ]
 }

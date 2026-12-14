@@ -12,11 +12,11 @@
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-12-14T18:10:07.544Z",
+  "processedAt": "2026-12-14T18:15:19.372Z",
   "pipelineVersion": "0.1.0",
   "assets": {
-    "scene": "scene.e06f4737b7.glb",
-    "plan": "plan.95e0eb50c6.webp",
+    "scene": "scene.79d8d9591a.glb",
+    "plan": "plan.6b8843ea73.webp",
     "floorplan": "floorplan.7ef1505ce4.png",
     "navGrid": "nav.8b4eac4d02.json"
   },
@@ -93,64 +93,68 @@
   },
   "stats": {
     "parts": 1,
-    "triangles": 131846,
-    "vertices": 79357,
+    "triangles": 131740,
+    "vertices": 79207,
     "textures": 2,
     "inputBytes": 4664612,
-    "outputBytes": 1538096
+    "outputBytes": 1536972
   },
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 5.9
+      "ms": 10.9
     },
     {
       "stage": "Extract geometry",
-      "ms": 66.1
+      "ms": 105.1
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 30
+      "ms": 42.2
     },
     {
       "stage": "Align walls to axes",
-      "ms": 17.5
+      "ms": 24.2
     },
     {
       "stage": "Build walkability grid",
-      "ms": 117.7
+      "ms": 148.5
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 1.7
+      "ms": 1
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 13.7
+      "ms": 14.1
     },
     {
       "stage": "Place points of interest",
-      "ms": 0.1
-    },
-    {
-      "stage": "Render top down plan",
-      "ms": 271.5
+      "ms": 0.2
     },
     {
       "stage": "Normalise scene",
-      "ms": 0.6
+      "ms": 0.8
+    },
+    {
+      "stage": "Remove floating junk",
+      "ms": 427.3
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 348.7
     },
     {
       "stage": "Optimise for web",
-      "ms": 1551.2
+      "ms": 2007.6
     },
     {
       "stage": "Encode GLB",
-      "ms": 11.3
+      "ms": 18.1
     },
     {
       "stage": "Render floor plan",
-      "ms": 18.2
+      "ms": 27
     }
   ]
 }

@@ -24,6 +24,7 @@ import { findLandmarks } from './analysis/landmarks.ts';
 import { robustBounds, transformSoup } from './analysis/triangles.ts';
 import { renderFloorplan } from './stages/floorplan.ts';
 import { renderTopDown } from './stages/topdown.ts';
+import { removeStrayGeometry } from './stages/cleanup.ts';
 import { applyNormalisation, documentStats, extractTriangles, getIO, loadParts, markUnlit, optimise } from './stages/gltf.ts';
 import { formatBytes, silentLogger, type Logger } from './log.ts';
 import { slug } from './config.ts';
@@ -176,13 +177,17 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   // Cut below ceiling fans and lights, but never lower than door height.
   const ceiling = floor.ceilingY === null ? robustBounds(soup).max[1] : floor.ceilingY - floor.floorY;
   const cutHeight = Math.max(2.1, Math.min(ceiling - 0.25, 2.4));
-  const plan = await timed('Render top down plan', () => renderTopDown(doc, { angle, translation, cutHeight, size: 1400 }), (p) =>
-    formatBytes(p.png.byteLength),
-  );
   await timed('Normalise scene', () => {
     applyNormalisation(doc, angle, translation);
     if (opts.lighting === 'baked') markUnlit(doc);
   });
+  await timed('Remove floating junk', () => removeStrayGeometry(doc, nav.grid), (c) =>
+    c.pieces ? `${c.pieces} piece(s), ${c.triangles.toLocaleString()} triangles` : 'none found',
+  );
+  // Rendered after cleanup and normalisation, so the plan shows the cleaned scan in its final frame.
+  const plan = await timed('Render top down plan', () => renderTopDown(doc, { angle: 0, translation: [0, 0, 0], cutHeight, size: 1400 }), (p) =>
+    formatBytes(p.png.byteLength),
+  );
   await timed('Optimise for web', () => optimise(doc, opts));
   const io = await getIO();
   const glb = await timed('Encode GLB', () => io.writeBinary(doc), (b) => formatBytes(b.byteLength));

@@ -12,19 +12,19 @@
     "mode": "Model",
     "capturedAt": ""
   },
-  "processedAt": "2026-12-14T18:10:37.714Z",
+  "processedAt": "2026-12-14T18:15:20.699Z",
   "pipelineVersion": "0.1.0",
   "assets": {
-    "scene": "scene.497fcf8b9e.glb",
-    "plan": "plan.026653087e.webp",
+    "scene": "scene.ef30a913b7.glb",
+    "plan": "plan.f3a6120005.webp",
     "floorplan": "floorplan.fcad1da52e.png",
     "navGrid": "nav.2e65b56562.json"
   },
   "planBounds": {
     "minX": -4.834,
-    "maxX": 4.885,
+    "maxX": 4.804,
     "minZ": -5.496,
-    "maxZ": 7.026
+    "maxZ": 5.454
   },
   "bounds": {
     "min": [
@@ -188,64 +188,68 @@
   },
   "stats": {
     "parts": 1,
-    "triangles": 12864,
-    "vertices": 25682,
+    "triangles": 12159,
+    "vertices": 24231,
     "textures": 0,
     "inputBytes": 1278784,
-    "outputBytes": 491204
+    "outputBytes": 465728
   },
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 144.7
+      "ms": 158.8
     },
     {
       "stage": "Extract geometry",
-      "ms": 9.1
-    },
-    {
-      "stage": "Detect floor and ceiling",
-      "ms": 8.3
-    },
-    {
-      "stage": "Align walls to axes",
-      "ms": 2.6
-    },
-    {
-      "stage": "Build walkability grid",
-      "ms": 170.2
-    },
-    {
-      "stage": "Detect rooms and corridors",
       "ms": 13.2
     },
     {
+      "stage": "Detect floor and ceiling",
+      "ms": 0.8
+    },
+    {
+      "stage": "Align walls to axes",
+      "ms": 3.3
+    },
+    {
+      "stage": "Build walkability grid",
+      "ms": 227
+    },
+    {
+      "stage": "Detect rooms and corridors",
+      "ms": 2.6
+    },
+    {
       "stage": "Find doors, ways out, stairs",
-      "ms": 15.8
+      "ms": 27.5
     },
     {
       "stage": "Place points of interest",
-      "ms": 20
-    },
-    {
-      "stage": "Render top down plan",
-      "ms": 246.4
+      "ms": 8.2
     },
     {
       "stage": "Normalise scene",
       "ms": 0.2
     },
     {
+      "stage": "Remove floating junk",
+      "ms": 61.5
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 373.6
+    },
+    {
       "stage": "Optimise for web",
-      "ms": 273.1
+      "ms": 359.2
     },
     {
       "stage": "Encode GLB",
-      "ms": 24.6
+      "ms": 20
     },
     {
       "stage": "Render floor plan",
-      "ms": 33.4
+      "ms": 26.1
     }
   ]
 }
