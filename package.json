@@ -16,6 +16,7 @@
     "start": "npm run start -w @namma/web",
     "pipeline": "npm run --silent cli -w @namma/pipeline --",
     "sample": "npm run pipeline -- process test/sample-data/room-01",
+    "venue": "npm run --silent cli -w @namma/pipeline -- venue",
     "samples": "npm run pipeline -- process test/sample-data/room-01 test/sample-data/open-hall test/sample-data/classroom-corridor test/sample-data/long-hall test/sample-data/corridor test/sample-data/showcase-house",
     "test": "vitest run",
     "test:watch": "vitest",
