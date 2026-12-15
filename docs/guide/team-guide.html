@@ -37,7 +37,7 @@
 <p class="sub">What we built, how it works in plain words, exactly what to do on Day 1, and how to present on Day 2. Written for someone who has never opened the code.</p>
 
 <div class="box"><b>The whole thing in three sentences</b>
-You walk through a building holding an iPhone with a LiDAR sensor, and the Polycam app turns that walk into a 3D model. Our program takes that model and works out the floor, the rooms, the doors, the stairs, and even reads room numbers off the signs. It then publishes a website where anyone can walk through the building, search for a room, follow a route to it, or point a phone camera at the floor on site and follow arrows.</div>
+You walk through a building holding an iPhone with a LiDAR sensor, and the Polycam app turns that walk into a 3D model. Our program takes that model and works out the floor, the rooms, the doors and the stairs. Then Claude, an AI model, looks around inside the model: it reads room numbers off signs, writes a sentence about each room, and finds things like exits and fire extinguishers. It then publishes a website where anyone can walk through the building, search for a room, ask a question like "where can I fill water?", follow a route to the answer, or point a phone camera at the floor on site and follow arrows.</div>
 
 <ol class="toc">
   <li>What we built</li>
@@ -55,8 +55,8 @@ You walk through a building holding an iPhone with a LiDAR sensor, and the Polyc
 <table>
   <tr><th style="width:26%">Part</th><th>What it does</th><th style="width:22%">Where</th></tr>
   <tr><td>Capture SOP</td><td>Our written procedure for scanning a building so the result is good the first time.</td><td><code>docs/SOP.md</code>, site <code>/sop</code></td></tr>
-  <tr><td>Pipeline</td><td>The program that turns phone scans into a finished space: joins rooms, finds the floor, rooms, doors and stairs, reads signs, cleans and compresses everything.</td><td><code>packages/pipeline</code></td></tr>
-  <tr><td>Website (viewer)</td><td>Walk through the building in first person, see room names, search, follow routes, guided tour.</td><td>site <code>/spaces/&lt;name&gt;</code></td></tr>
+  <tr><td>Pipeline</td><td>The program that turns phone scans into a finished space: joins rooms, finds the floor, rooms, doors and stairs, lets Claude look around, cleans and compresses everything.</td><td><code>packages/pipeline</code></td></tr>
+  <tr><td>Website (viewer)</td><td>Walk through the building in first person, see room names, search or ask questions, follow routes, guided tour.</td><td>site <code>/spaces/&lt;name&gt;</code></td></tr>
   <tr><td>AR page</td><td>On the phone: pick a room, two taps, arrows on the real floor.</td><td>site <code>/spaces/&lt;name&gt;/ar</code></td></tr>
   <tr><td>Pitch</td><td>The slide deck with speaker notes, and the presenting guide.</td><td>site <code>/pitch</code> and <code>/pitch/guide</code></td></tr>
 </table>
@@ -87,9 +87,15 @@ You walk through a building holding an iPhone with a LiDAR sensor, and the Polyc
   <li><b>Open ends:</b> where the floor carries on past the edge of what was scanned, like a corridor continuing.</li>
 </ul>
 
-<h3>Step 6. Read the signs (Claude)</h3>
-<p>The program stands virtually inside the 3D model and takes photographs: of each door from both sides, from an angle, looking up at plates above doors, and looking around each room. It sends those photos to Claude, an AI model from Anthropic, and asks it to read any room numbers or signs and say how sure it is. If Claude is confident, the room gets that name (for example "920"). If a plate is blurry it says so and we keep the shape based name. It never makes numbers up, and names we type by hand always win. You need an internet connection and the API key for this step; without them everything else still works.</p>
-<figure><img src="../../apps/web/public/pitch/signs.jpg"><figcaption>The info panel shows exactly what Claude read and the photos it was given. Here it reads the 920 plate above the door off the scan itself.</figcaption></figure>
+<h3>Step 6. Claude looks around</h3>
+<p>The program stands virtually inside the 3D model and takes photographs: four looks around each room, and shots of each door from both sides, from an angle and looking up at plates above doors. All the photos go to Claude, an AI model from Anthropic, in one request. Claude sends back three things:</p>
+<ul>
+  <li><b>Room names</b> read from signs ("920"), with the exact text and how sure it is. Only confident readings rename a room, and names we type by hand always win. A blurry plate is reported as unreadable, never guessed.</li>
+  <li><b>A one line description of each room</b>, like "Narrow tiled corridor with a railing, fire extinguisher and a notice board". It shows when you click the room.</li>
+  <li><b>Things a visitor would look for</b>: exits, fire extinguishers, boards, water, sockets. For each it points at a pixel in one photo. Because our renderer knows how far away every pixel is, we turn that pixel into an exact 3D spot, put a green label on it, and make it searchable with a route.</li>
+</ul>
+<p>You need internet and the API key for this step; without them everything else still works and rooms are named from their shape.</p>
+<figure><img src="../../apps/web/public/pitch/panel.jpg"><figcaption>Click a room: a photo rendered from the scan, Claude's description, walking distance and what is inside. Green labels are things Claude spotted.</figcaption></figure>
 
 <h3>Step 7. Clean and compress</h3>
 <p>Scans contain floating junk: bits seen through windows, specks of noise. The program removes small pieces that float outside the building. Then it shrinks everything for the web (roughly a third of the original size), draws a top down photo plan, and writes the finished space as files.</p>
@@ -103,24 +109,26 @@ You walk through a building holding an iPhone with a LiDAR sensor, and the Polyc
   <figure><img src="../../apps/web/public/pitch/rooms-overview.jpg"><figcaption><b>Overview (Tab).</b> The ceiling is cut away. Rooms are tinted and labelled. Click a room to see its name, size and what is inside.</figcaption></figure>
 </div>
 <div class="two">
-  <figure><img src="../../apps/web/public/pitch/search.jpg"><figcaption><b>Search (/).</b> Rooms and places together. Typos are fine. The number on the right is the real walking distance. Enter starts a route.</figcaption></figure>
+  <figure><img src="../../apps/web/public/pitch/ask.jpg"><figcaption><b>Ask or search (/).</b> Type a room name (typos are fine) or a question in plain words. Claude answers from this building's rooms and the things it spotted, and offers a route to the best place.</figcaption></figure>
   <figure><img src="../../apps/web/public/pitch/ar-locate.jpg" style="max-height:260px; width:auto; margin:0 auto"><figcaption><b>AR page (phone).</b> Pick a room, tap where you stand, tap what you face, start. Arrows appear on the real floor.</figcaption></figure>
 </div>
 <table>
   <tr><th style="width:28%">Control</th><th>What it does</th></tr>
   <tr><td>W A S D, mouse</td><td>Walk and look. Click once to capture the mouse; Esc releases it.</td></tr>
   <tr><td>Tab</td><td>Switch between walking and the overview.</td></tr>
-  <tr><td>/ (or the Where to? box)</td><td>Search, then Show route, Walk me there, or Fly there.</td></tr>
-  <tr><td>Click a room</td><td>Reveal its name and what is in it.</td></tr>
+  <tr><td>/ (or the bar at the top)</td><td>Ask a question or search a name. Then Route, or Walk me there.</td></tr>
+  <tr><td>Click a room or label</td><td>Opens the side panel: photo, Claude's description, distance, what is inside, route.</td></tr>
+  <tr><td>... button (top right)</td><td>Back to start, copy link, tag a place, minimap, fullscreen, settings, controls.</td></tr>
   <tr><td>AR button (top bar)</td><td>Opens the phone AR page for this space.</td></tr>
-  <tr><td>i button</td><td>Scan details, what Claude read, and your live position (for naming places by hand).</td></tr>
+  <tr><td>About this scan</td><td>In the ... menu, About this scan: scan details, everything Claude saw, and your live position.</td></tr>
 </table>
 
 <h2>4. Day 1: capture and processing, exactly what to do</h2>
 <h3>Before you go</h3>
 <ul>
   <li>Laptop charged, with the repo and <code>npm install</code> already done. Phone hotspot as backup internet.</li>
-  <li>In the terminal you will use: <code>export ANTHROPIC_API_KEY=...</code> (for sign reading) and run <code>npx vercel whoami</code> to check the deploy login.</li>
+  <li>In the terminal you will use: <code>export ANTHROPIC_API_KEY=...</code> (so Claude can look around) and run <code>npx vercel whoami</code> to check the deploy login.</li>
+  <li>On vercel.com, open the project, Settings, Environment Variables, and add <code>ANTHROPIC_API_KEY</code>. Without it the Ask feature on the live site falls back to plain search. Redeploy once after adding it.</li>
   <li>iPhone with Polycam installed and plenty of storage. The Android phone with Chrome for AR.</li>
 </ul>
 <h3>On site</h3>
@@ -156,15 +164,16 @@ You walk through a building holding an iPhone with a LiDAR sensor, and the Polyc
 <h3>The 10 minutes</h3>
 <table>
   <tr><th style="width:9%">Time</th><th style="width:27%">Slide</th><th>What to get across</th></tr>
-  <tr><td>0:00</td><td>Title</td><td>"We scanned this building this morning. Now you can search it, walk it and be guided through it."</td></tr>
+  <tr><td>0:00</td><td>Title</td><td>"We scanned this building this morning. Now you can walk it, ask it where things are, and be guided there."</td></tr>
   <tr><td>0:30</td><td>Problem</td><td>Maps stop at the door, floor plans are dead PDFs, 3D twins need specialists.</td></tr>
   <tr><td>1:15</td><td>Our answer</td><td>Capture, reconstruct, explore, navigate. Hand over to the demo.</td></tr>
-  <tr><td>1:45</td><td><b>Live demo</b></td><td>Tour, take over and collide, overview and click a room, typo search, route through a door with a wrong turn, what Claude read, AR on the phone.</td></tr>
+  <tr><td>1:45</td><td><b>Live demo</b></td><td>Tour, take over and collide, click a room (photo and Claude's description), ask "is there a fire extinguisher near me?" and follow the route, a wrong turn that reroutes, a typo search, AR on the phone.</td></tr>
   <tr><td>5:30</td><td>Today, on site</td><td>Real numbers from this morning and the one command.</td></tr>
-  <tr><td>6:15</td><td>How it understands a building</td><td>Height map, rooms split at doorways, signs read by Claude.</td></tr>
-  <tr><td>7:15</td><td>Routes</td><td>Never through a wall, never up more than a step, replanned as you walk.</td></tr>
-  <tr><td>8:00</td><td>AR</td><td>Two taps line the phone up with the map; arrows on the floor.</td></tr>
-  <tr><td>8:45</td><td>Engineering</td><td>Nothing to crash, tested, repeatable.</td></tr>
+  <tr><td>6:15</td><td>How it understands a building</td><td>Height map, rooms split at doorways, doors and stairs, junk removed.</td></tr>
+  <tr><td>6:50</td><td>Claude looks around</td><td>Reads signs, describes rooms, spots useful things and places them in 3D, answers questions. Never invents.</td></tr>
+  <tr><td>7:40</td><td>Routes</td><td>Never through a wall, never up more than a step, replanned as you walk.</td></tr>
+  <tr><td>8:15</td><td>AR</td><td>Two taps line the phone up with the map; arrows on the floor.</td></tr>
+  <tr><td>8:50</td><td>Engineering</td><td>Nothing to crash, tested, repeatable.</td></tr>
   <tr><td>9:15</td><td>Next</td><td>More floors, step free routes, AR without taps.</td></tr>
   <tr><td>9:45</td><td>Close</td><td>Repeat the promise, thank them, stop talking.</td></tr>
 </table>
@@ -179,13 +188,15 @@ No internet: phone hotspot; or run the site on the laptop (<code>npm run build</
   <tr><td>How accurate are the routes?</td><td>Planned on a 10 cm map of the real floor; never through walls or furniture, never up more than one step. Every route between places in our test spaces is found, each in milliseconds.</td></tr>
   <tr><td>How do you find rooms without labels?</td><td>The middle of a room is far from walls, the middle of a doorway is not. So doorways split rooms automatically.</td></tr>
   <tr><td>Could the AI invent room names?</td><td>It must quote the exact text it read and say how sure it is. Only confident readings are used, hand typed names always win, and a half hidden plate is reported as unreadable.</td></tr>
+  <tr><td>What does Claude actually do?</td><td>Two jobs. While processing, it looks at photos taken inside the scan and returns room names from signs, a sentence per room, and the pixel of each useful thing, which we turn into a 3D spot. While visiting, it answers a typed question from that building's rooms and places and your walking distances, and picks one place; our own route planner draws the path.</td></tr>
+  <tr><td>What if the internet or the AI is down?</td><td>Processing falls back to names from the room shapes. On the site, only Ask needs the AI; search and routes keep working.</td></tr>
   <tr><td>How do separate scans fit together?</td><td>Each is straightened, then matched from above: walls on walls score, walls inside the other room's open floor are rejected, then fine tuned to centimetres.</td></tr>
   <tr><td>How does AR know where you are?</td><td>Two taps line the phone up with the map; after that the phone's own motion tracking moves you. Recenter fixes drift.</td></tr>
   <tr><td>Why LiDAR?</td><td>True scale and clean walls even on plain surfaces. Any 3D model in glTF can be fed in, so photo based scans work too.</td></tr>
   <tr><td>Why not Gaussian splatting?</td><td>Beautiful but heavy on phones and gives no clean surface to walk on or route over. We need collision and a floor map.</td></tr>
   <tr><td>Does it scale to a campus?</td><td>Rooms are scanned and processed independently in seconds, and the site is static files, so a thousand visitors cost the same as one. Multiple floors are next.</td></tr>
-  <tr><td>Is there a database?</td><td>Not needed yet, on purpose: nothing to go down. Places visitors tag are saved in their browser; sharing them with everyone is where a database comes in.</td></tr>
-  <tr><td>What did you build yourselves?</td><td>The pipeline, viewer, routing and AR. We use Polycam to capture, three.js to draw 3D, glTF Transform and meshoptimizer to compress, and Claude to read signs.</td></tr>
+  <tr><td>Is there a database?</td><td>Not needed yet, on purpose: nothing to go down. The only server code is the Ask feature, which keeps the API key secret. Places visitors tag are saved in their browser; sharing them with everyone is where a database comes in.</td></tr>
+  <tr><td>What did you build yourselves?</td><td>The pipeline, viewer, routing and AR. We use Polycam to capture, three.js to draw 3D, glTF Transform and meshoptimizer to compress, and Claude to look around the scan and answer questions.</td></tr>
 </table>
 
 <h2>7. Words you will hear</h2>
@@ -200,7 +211,7 @@ No internet: phone hotspot; or run the site on the laptop (<code>npm run build</
   <tr><td>Stitching / registration</td><td>Working out how separately scanned rooms fit together.</td></tr>
   <tr><td>ICP</td><td>Iterative closest point: nudging one shape onto another until they line up exactly.</td></tr>
   <tr><td>WebXR</td><td>The web standard for AR in the browser. Works in Chrome on Android, not in Safari on iPhone.</td></tr>
-  <tr><td>Claude</td><td>Anthropic's AI model. We use it to read signs from photos.</td></tr>
+  <tr><td>Claude</td><td>Anthropic's AI model. We use it to read signs, describe rooms and spot useful things in photos of the scan, and to answer visitors' questions.</td></tr>
   <tr><td>Vercel</td><td>The service hosting the website.</td></tr>
   <tr><td>SOP</td><td>Standard operating procedure: our scanning instructions.</td></tr>
 </table>
@@ -210,7 +221,7 @@ No internet: phone hotspot; or run the site on the laptop (<code>npm run build</
 npm install
 
 # day of the event: process a folder of Polycam exports and publish
-export ANTHROPIC_API_KEY=...        # for reading signs
+export ANTHROPIC_API_KEY=...        # so Claude can look around
 npm run venue -- captures/lhc --name "Lecture Hall Complex" --deploy
 
 # run the site locally (offline backup)

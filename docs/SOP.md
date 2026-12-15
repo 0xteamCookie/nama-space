@@ -78,7 +78,7 @@ npm run venue -- captures/ground-floor --name "Ground Floor" --deploy
 npm run pipeline -- process captures/ground-floor
 ```
 
-Set `ANTHROPIC_API_KEY` before running to have room names read from signs. Without it, rooms are named from their shape (Corridor, Lecture hall, Hall, Room).
+Set `ANTHROPIC_API_KEY` before running so Claude can look around the scan: read signs to name rooms, describe each room and tag exits, extinguishers, boards and water. Without it, rooms are named from their shape (Corridor, Lecture hall, Hall, Room).
 
 The pipeline prints each stage as it runs. Read these lines before publishing:
 
@@ -89,7 +89,8 @@ The pipeline prints each stage as it runs. Read these lines before publishing:
 | Build walkability grid | Walkable area should be roughly the free floor you would expect. Near zero means the floor was not captured. |
 | Stitch scans automatically | Every scan after the first should report how many walls agree. A warning means that scan did not overlap the others: rescan with the shared doorway. |
 | Detect rooms and corridors | One entry per real room. Rooms that run together usually mean a doorway too wide to split; name them in `space.json`. |
-| Read signs with Claude | The names it read and how confident it was. Low confidence names are not applied. |
+| Claude looks around | The names it read, how confident it was, and how many things it spotted. Low confidence names are not applied. |
+| Place what Claude spotted | How many spotted things became places. Things off the floor plan or with no route are dropped. |
 
 ## 6. Acceptance checklist
 

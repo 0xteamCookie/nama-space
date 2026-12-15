@@ -2,7 +2,7 @@
 
 The final is two days. Day 1: you capture an assigned venue, process it and deploy. Day 2: a 10 minute live pitch and demo, then 5 minutes of questions. This guide is the plan for both.
 
-> **The one line to remember:** "We scanned this building this morning. Now you can search it, walk it and be guided through it." Everything you say supports that sentence.
+> **The one line to remember:** "We scanned this building this morning. Now you can walk it, ask it where things are, and be guided there." Everything you say supports that sentence.
 
 ## 1. How you are scored, and what wins each part
 
@@ -58,10 +58,11 @@ Open `/pitch` on the laptop, press F for fullscreen, and keep the venue open, fu
 | 1:15 | Our answer | Rakesh | Capture, reconstruct, explore, navigate. Hand over to the demo. |
 | 1:45 | **Live demo** | Shaunak drives, Gagan narrates | The heart of it: almost four minutes. Script below. |
 | 5:30 | Today, on site | Gagan | Real numbers from this morning, and the one command. |
-| 6:15 | How it understands a building | Shaunak | Height map, rooms at doorways, signs read by Claude. |
-| 7:15 | Routes | Shaunak | Obstacle aware, step limited, replanned live. |
-| 8:00 | AR | Gagan | Two taps align the phone; arrows on the floor. |
-| 8:45 | Engineering | Shaunak | Nothing to crash, tested, repeatable. |
+| 6:15 | How it understands a building | Shaunak | Height map, rooms at doorways, doors and stairs, junk removed. |
+| 6:50 | Claude looks around | Shaunak | Reads signs, describes rooms, spots exits and extinguishers, answers questions. Never invents. |
+| 7:40 | Routes | Shaunak | Obstacle aware, step limited, replanned live. |
+| 8:15 | AR | Gagan | Two taps align the phone; arrows on the floor. |
+| 8:50 | Engineering | Shaunak | Nothing to crash, tested, repeatable. |
 | 9:15 | Next | Rakesh | Multi floor, step free routes, AR without taps. |
 | 9:45 | Close | Rakesh | Repeat the promise. Thank you. Stop. |
 
@@ -69,10 +70,10 @@ Open `/pitch` on the laptop, press F for fullscreen, and keep the venue open, fu
 
 1. **Tour (20 s).** Switch to the venue tab. The guided tour is already walking. Gagan: "Nobody set this up by hand. The rooms, doors and the tour came from the scan."
 2. **Take over (20 s).** Press W. Walk into a wall. "Real collision." Climb a step if the venue has one.
-3. **Rooms (40 s).** Press Tab. Hover two rooms, click one: name, size, places inside. "Rooms split themselves at doorways."
-4. **Search (40 s).** Press /, type a room name with a deliberate typo. Point at the walking distances. Press Enter. The route appears on the floor and on the minimap.
-5. **Reroute (30 s).** Follow the route through a doorway, take a wrong turn on purpose, watch it correct.
-6. **Signs (20 s).** Open the info panel, scroll to "What Claude read". Show a sign it read.
+3. **Rooms (30 s).** Press Tab. Click a room. The side panel shows a photo rendered from the scan, Claude's one line description and what is inside. "Rooms split themselves at doorways; Claude described each one from the scan."
+4. **Ask (40 s).** Click the bar at the top and type "is there a fire extinguisher near me?" (or pick a suggestion). Read Claude's answer out loud, then press Route. "Claude spotted that extinguisher in the scan and placed it in 3D."
+5. **Reroute (30 s).** Follow the route through a doorway, take a wrong turn on purpose, watch it correct. Point at a green label on a wall: a thing Claude spotted.
+6. **Search (15 s).** Type a room name with a typo. "Plain search works without any AI or network."
 7. **AR (50 s).** Gagan holds up the Android phone: open the AR page, pick a room, tap where you stand and what you face, start. Walk a few steps so the judges see arrows on the floor.
 
 ## 5. Backup plans
@@ -93,6 +94,10 @@ Open `/pitch` on the laptop, press F for fullscreen, and keep the venue open, fu
 
 **How do you find rooms without anyone labelling them?** We measure how far each point of floor is from the nearest wall. Floor more than 55 cm from any wall is room interior; a doorway is about 90 cm wide, so its centre is closer than that and rooms do not join through it. Each room interior is then grown back over the rest of the floor.
 
+**What exactly does Claude do?** Two things. At processing time, the pipeline renders photos inside the scan (at every doorway and around every room) and sends them to Claude in one request. It returns room names read from signs, a one line description per room, and a pixel position for each useful thing it sees. We turn each pixel into a 3D point with the photo's depth buffer, snap it to the floor, check a route exists, and publish it as a place. At visit time, a question typed in the bar goes to Claude with that space's rooms, places and the visitor's walking distances; it answers in a sentence and picks one place, and our A* draws the route.
+
+**What if the network or the API is down during the demo?** Processing falls back to names from the geometry. In the viewer, everything except Ask is static files; Ask shows a message and search keeps working.
+
 **How do you stop the AI from making up room names?** It only sees photos rendered from the scan, must quote the exact text it read, and gives a confidence. Only medium or high confidence renames a room, and names we set by hand always win. When a plate is half hidden, it says so instead of guessing.
 
 **How do several scans fit together?** Each scan is levelled and squared, then reduced to a map of walls and open floor. Wall points vote for the shift that lines two scans up, and a placement is rejected if a wall would end up inside the other scan's open floor, or if the scans share no floor. The best one is refined with iterative closest point.
@@ -105,9 +110,9 @@ Open `/pitch` on the laptop, press F for fullscreen, and keep the venue open, fu
 
 **How does it scale to a whole campus?** Rooms are captured independently and stitched, processing is per room in seconds, and the site is static files on a CDN, so serving a thousand visitors costs the same as serving one. Multiple floors are next: stairs and lifts as links between floor maps.
 
-**Is there a database?** Not yet, by design: everything visitors need is static and cacheable, so nothing can go down. Tags visitors add are saved in their browser and exported into the config. Sharing tags with everyone is where a small database comes in.
+**Is there a database?** Not yet, by design: everything visitors need is static and cacheable, so nothing can go down. The only server code is the Ask endpoint, which holds the API key and limits requests per visitor. Tags visitors add are saved in their browser and exported into the config. Sharing tags with everyone is where a small database comes in.
 
-**What did you build versus use?** We built the pipeline (stitching, floor and room analysis, height map, landmarks, cleanup, plan rendering, sign reading orchestration), the viewer, routing and AR. We use Polycam for capture, three.js for rendering, glTF Transform and meshoptimizer for compression, and Claude for reading signs.
+**What did you build versus use?** We built the pipeline (stitching, floor and room analysis, height map, landmarks, cleanup, plan rendering, sign reading orchestration), the viewer, routing and AR. We use Polycam for capture, three.js for rendering, glTF Transform and meshoptimizer for compression, and Claude (claude-opus-5-5) for looking around the scan and answering questions.
 
 **What about privacy?** The SOP says to capture only with permission and without people or private screens in view. Everything stays on our own deployment.
 

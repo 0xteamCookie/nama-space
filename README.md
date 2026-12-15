@@ -93,7 +93,9 @@ Every field except `id`, `name` and `parts` is optional. POI positions are floor
 | Automatic stitching | Scans of separate rooms are joined from where their walls overlap: wall points vote for the shift, impossible overlaps are rejected, ICP refines it. No offsets to measure. |
 | Height map | Every 10 cm cell knows the height you stand at, so tiered lecture halls, stairs and ramps are walkable while table tops are not. |
 | Landmarks | Doors, open ends and stairs are found automatically and become searchable places. |
-| Sign reading | The pipeline photographs each room from inside the scan and Claude reads door plates to name rooms (set `ANTHROPIC_API_KEY`). The info panel shows what it read. |
+| Claude looks around | The pipeline renders photos inside the scan (doorways and every room) and sends them to Claude in one request. It reads door plates to name rooms, writes a one line description of each room, and points at useful things (exits, extinguishers, boards, water, sockets). Each pixel becomes a 3D point through the photo's depth buffer, then a searchable, routable place labelled on the object. Needs `ANTHROPIC_API_KEY`; without it rooms are named from their shape. |
+| Ask | The bar at the top of the viewer takes names or questions. A question ("is there a fire extinguisher near me?") goes to `/api/ask`, which gives Claude this space's rooms, places and the visitor's walking distances; it answers in a sentence and picks one place, and the viewer offers the route. If Ask is unavailable, search still works. |
+| Place panel | Clicking a room or place opens a side panel: a photo rendered from the scan, Claude's description, walking distance, what is inside, and route actions. |
 | Cleanup | Floating fragments are removed before publishing. |
 | One command venue | `npm run venue -- captures/<venue> --name "..." --deploy` unzips Polycam exports, processes, builds and deploys. |
 | AR navigation | `/spaces/<id>/ar`: two taps align the phone with the map, then arrows on the real floor (WebXR on Android), or compass mode on iPhone. |
@@ -126,16 +128,16 @@ Every field except `id`, `name` and `parts` is optional. POI positions are floor
 | Tab or O | Switch between walk and overview |
 | M, P, H | Minimap, performance stats, help |
 | R | Back to the start point |
-| / | Search rooms and places, then Show route, Walk me there, or Fly there |
-| Click a room | Reveal its name and what is in it |
+| / | Ask a question or search rooms and places |
+| Click a room or label | Open its panel: photo, description, distance, what is inside, route |
 | Click a floating label | Directions to that place |
 | Phone | Drag the left side to walk, the right side to look |
 
 ## Deploy
 
-The app is fully static after the build, so any static capable host works.
+Everything is static after the build except one route, `/api/ask`, which calls Claude.
 
-- **Vercel:** import the repository and set the root directory to `apps/web`. No environment variables are required.
+- **Vercel:** import the repository and set the root directory to `apps/web`. Add `ANTHROPIC_API_KEY` under Project Settings, Environment Variables, to turn on Ask; without it the bar falls back to search.
 - **Docker:** `docker build -t namma-space . && docker run -p 3000:3000 namma-space`
 
 Processed spaces in `apps/web/public/spaces` are committed so a deployment never needs to run the pipeline.
