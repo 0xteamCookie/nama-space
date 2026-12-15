@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { SiteHeader } from '@/components/SiteHeader';
-import { formatBytes, formatCount, formatDate } from '@/lib/format';
+import { formatBytes } from '@/lib/format';
 import { getManifest, listSpaces, spaceBaseUrl } from '@/lib/spaces';
 import styles from './page.module.css';
 
@@ -8,39 +8,44 @@ const STEPS = [
   {
     n: '01',
     title: 'Capture',
-    body: 'Walk the space once with a LiDAR phone following the SOP: perimeter first, then furniture, floor and ceiling. About 2 minutes per room.',
+    body: 'Walk each room once with a LiDAR phone following the SOP: perimeter, then furniture, floor and ceiling, pausing at every sign. About 2 minutes a room.',
   },
   {
     n: '02',
     title: 'Stitch',
-    body: 'Each room is exported as glTF and placed in a single space.json. Multi room floors are stitched by position and heading.',
+    body: 'Scans that share a doorway are fitted together automatically by matching their walls, so a whole floor becomes one space.',
   },
   {
     n: '03',
-    title: 'Understand',
-    body: 'The pipeline finds the floor and ceiling from surface height histograms and squares the walls to the axes automatically.',
+    title: 'Map',
+    body: 'Floor and ceiling are found, walls squared, and every triangle rasterised into a 10 cm height map: floor, tiers, stairs, obstacles.',
   },
   {
     n: '04',
-    title: 'Map',
-    body: 'Every triangle is rasterised into a 10 cm walkability grid: floor, obstacles, body clearance. A* on this grid gives routes that stay on the floor.',
+    title: 'Understand',
+    body: 'The floor is split at doorways into rooms and corridors. Doors, stairs and open ends are found from the geometry alone.',
   },
   {
     n: '05',
-    title: 'Optimise',
-    body: 'Geometry is welded and meshopt compressed, textures move to WebP, and assets get content hashed names for permanent caching.',
+    title: 'Claude looks around',
+    body: 'Photos rendered inside the scan go to Claude, which reads door plates, describes each room and points at exits, extinguishers and boards. Each becomes a place.',
   },
   {
     n: '06',
-    title: 'Explore and navigate',
-    body: 'A zero install viewer with WASD and mouse and real collision. Rooms are found automatically; click one to see its name, search with typos, and follow a live route on the floor.',
+    title: 'Walk and ask',
+    body: 'A zero install viewer with WASD, collision and A* routes on the floor. Search by name, or ask a question and get a route to the answer.',
   },
 ];
 
 export default async function Home() {
   const spaces = await listSpaces();
-  const featured = spaces[0] ? await getManifest(spaces[0].id) : null;
-  const manifests = await Promise.all(spaces.map((s) => getManifest(s.id)));
+  const manifests = (await Promise.all(spaces.map((s) => getManifest(s.id)))).filter((m) => m !== null);
+  // Lead with a real capture that Claude has looked around, if there is one.
+  const featured =
+    manifests.find((m) => !m.credit && m.zones.some((z) => z.description) && m.pois.some((p) => p.source === 'claude')) ?? manifests[0] ?? null;
+  const room = featured?.zones.find((z) => z.description && z.photo) ?? featured?.zones[0] ?? null;
+  const spotted = featured?.pois.filter((p) => p.source === 'claude') ?? [];
+  const base = featured ? spaceBaseUrl(featured.id) : '';
 
   return (
     <>
@@ -48,14 +53,14 @@ export default async function Home() {
       <main className={styles.main}>
         <section className={styles.hero}>
           <div className={styles.heroText}>
-            <p className="eyebrow">Indoor digital twins</p>
+            <p className="eyebrow">Indoor digital twins · Techfest 2026-27</p>
             <h1 className={`display ${styles.title}`}>
-              Scan a room on your phone. <span className={styles.accent}>Walk through it</span> in any browser.
+              Scan a building with a phone. Walk it in a browser. <span className={styles.accent}>Ask the way.</span>
             </h1>
             <p className={styles.lede}>
-              Namma Space turns a smartphone capture of a real interior into a walkable 3D twin. The floor is
-              found, the walls are squared, the model is compressed for the web, and anyone with the link can
-              explore it in first person, search for a place and be guided there around real obstacles.
+              One command turns a LiDAR capture into a walkable 3D twin. The geometry gives rooms, doors and routes; Claude
+              looks around the scan to name rooms, describe them and find exits, extinguishers and boards. Visitors walk
+              through it, or just ask where something is.
             </p>
             <div className={styles.ctas}>
               {featured ? (
@@ -64,30 +69,93 @@ export default async function Home() {
                   <Arrow />
                 </Link>
               ) : null}
-              <Link className="btn btn-ghost" href="/sop">
-                Read the capture SOP
+              <Link className="btn btn-ghost" href="#how">
+                How it works
               </Link>
             </div>
           </div>
 
           {featured ? (
-            <Link href={`/spaces/${featured.id}`} className={styles.heroCard}>
-              <div className={styles.heroPlan}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={spaceBaseUrl(featured.id) + featured.assets.plan} alt={`Top down view of ${featured.name}`} />
+            <Link href={`/spaces/${featured.id}`} className={styles.heroShot}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={base + (featured.assets.cover || featured.assets.plan)} alt={`First person view inside ${featured.name}, rendered from the scan`} />
+              {room?.description ? (
+                <div className={styles.heroNote}>
+                  <p className={styles.noteKicker}>{room.category}</p>
+                  <p className={styles.noteName}>{room.name}</p>
+                  <p className={styles.noteText}>{room.description}</p>
+                  <p className={styles.noteBy}>Described by Claude from the scan</p>
+                </div>
+              ) : null}
+              <div className={styles.heroAsk} aria-hidden="true">
+                <span>Ask or search</span> “where is the fire extinguisher?”
               </div>
-              <dl className={styles.heroStats}>
-                <Stat label="Triangles" value={formatCount(featured.stats.triangles)} />
-                <Stat label="Scan to web" value={`${formatBytes(featured.stats.inputBytes)} to ${formatBytes(featured.stats.outputBytes)}`} />
-                <Stat label="Walkable" value={`${featured.floor.walkableArea} m²`} />
-                <Stat
-                  label="Processed in"
-                  value={`${(featured.timings.reduce((a, t) => a + t.ms, 0) / 1000).toFixed(1)} s`}
-                />
-              </dl>
             </Link>
           ) : null}
         </section>
+
+        {featured ? (
+          <section id="how" className={styles.section}>
+            <div className={styles.sectionHead}>
+              <p className="eyebrow">What happens to one scan</p>
+              <h2 className={`display ${styles.h2}`}>
+                {featured.name}: {(featured.stats.inputBytes / 1e6).toFixed(1)} MB of phone scan, {(featured.timings.reduce((a, t) => a + t.ms, 0) / 1000).toFixed(0)} seconds later
+              </h2>
+            </div>
+            <div className={styles.how}>
+              <figure className={styles.howCard}>
+                <div className={styles.howImg}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className={styles.contain} src={base + featured.assets.plan} alt={`Top down view of ${featured.name}`} loading="lazy" />
+                </div>
+                <figcaption>
+                  <p className={styles.howKicker}>Geometry</p>
+                  <h3>
+                    {featured.zones.length} room{featured.zones.length === 1 ? '' : 's'}, {featured.pois.filter((p) => p.category === 'Doorway').length} door
+                    {featured.pois.filter((p) => p.category === 'Doorway').length === 1 ? '' : 's'}, {featured.floor.walkableArea} m² walkable
+                  </h3>
+                  <p>The floor is split at doorways into {featured.zones.map((z) => z.name).join(' and ')}. A* routes run on a 10 cm grid of the floor.</p>
+                </figcaption>
+              </figure>
+              <figure className={styles.howCard}>
+                <div className={styles.howImg}>
+                  {room?.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={base + room.photo} alt={`View inside ${room.name}, rendered from the scan`} loading="lazy" />
+                  ) : null}
+                </div>
+                <figcaption>
+                  <p className={`${styles.howKicker} ${styles.seen}`}>Claude looked around</p>
+                  <h3>{spotted.length ? `Spotted ${spotted.length} things and placed them in 3D` : 'Named and described every room'}</h3>
+                  {spotted.length ? (
+                    <ul className={styles.tags}>
+                      {spotted.slice(0, 6).map((p) => (
+                        <li key={p.id}>{p.name}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {featured.signReading?.rooms[0]?.evidence ? <p className={styles.quote}>“{featured.signReading.rooms[0].evidence}”</p> : null}
+                </figcaption>
+              </figure>
+              <figure className={styles.howCard}>
+                <div className={`${styles.howImg} ${styles.askDemo}`}>
+                  <p className={styles.askQ}>Is there a fire extinguisher near me?</p>
+                  <p className={styles.askA}>
+                    {spotted.find((p) => p.category === 'Fire safety')
+                      ? `Yes, in the ${featured.zones.find((z) => z.description.toLowerCase().includes('extinguisher'))?.name ?? 'corridor'}. Follow the route on the floor.`
+                      : 'Ask anything about the space and get a route to the answer.'}
+                  </p>
+                  <span className={styles.askBtn}>Route there</span>
+                </div>
+                <figcaption>
+                  <p className={styles.howKicker}>Visitors</p>
+                  <h3>Walk, search, or ask in plain words</h3>
+                  <p>Questions go to Claude with this space’s rooms, what it spotted and your walking distances. The answer comes with a route.</p>
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+        ) : null}
 
         <section id="spaces" className={styles.section}>
           <div className={styles.sectionHead}>
@@ -101,25 +169,26 @@ export default async function Home() {
             </div>
           ) : (
             <div className={styles.grid}>
-              {manifests.map((m) =>
-                m ? (
+              {manifests.map((m) => {
+                const seen = m.pois.filter((p) => p.source === 'claude').length;
+                return (
                   <Link key={m.id} href={`/spaces/${m.id}`} className={styles.card}>
-                    <div className={styles.cardPlan}>
+                    <div className={styles.cardShot}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={spaceBaseUrl(m.id) + m.assets.plan} alt="" loading="lazy" />
+                      <img src={spaceBaseUrl(m.id) + (m.assets.cover || m.assets.plan)} alt="" loading="lazy" />
+                      <span className={styles.cardBadge}>{m.credit ? 'Open model' : 'Our phone scan'}</span>
                     </div>
                     <div className={styles.cardBody}>
-                      <p className="eyebrow">{m.credit ? 'Open model, not our capture' : m.location || m.capture.device || 'Indoor space'}</p>
                       <h3 className={styles.cardTitle}>{m.name}</h3>
                       <p className={styles.cardMeta}>
-                        {formatCount(m.stats.triangles)} triangles · {m.floor.footprintArea} m² footprint
-                        {m.floor.ceilingHeight ? ` · ${m.floor.ceilingHeight} m ceiling` : ''}
+                        {m.zones.length || 1} room{m.zones.length > 1 ? 's' : ''} · {m.pois.length} places · {m.floor.walkableArea} m² walkable
                       </p>
-                      <p className={styles.cardMeta}>{m.credit ? m.credit : `Processed ${formatDate(m.processedAt)}`}</p>
+                      {seen ? <p className={styles.cardSeen}>{seen} spotted by Claude</p> : null}
+                      {m.credit ? <p className={styles.cardCredit}>{m.credit}</p> : null}
                     </div>
                   </Link>
-                ) : null,
-              )}
+                );
+              })}
             </div>
           )}
         </section>
@@ -127,7 +196,7 @@ export default async function Home() {
         <section id="pipeline" className={styles.section}>
           <div className={styles.sectionHead}>
             <p className="eyebrow">Pipeline</p>
-            <h2 className={`display ${styles.h2}`}>From a phone scan to a walkable twin in one command</h2>
+            <h2 className={`display ${styles.h2}`}>From a phone scan to a twin you can ask, in one command</h2>
           </div>
           <ol className={styles.steps}>
             {STEPS.map((s) => (
@@ -162,15 +231,6 @@ export default async function Home() {
         <span className={styles.dim}>Built for Techfest 2026-27, IIT Bombay</span>
       </footer>
     </>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="eyebrow">{label}</dt>
-      <dd>{value}</dd>
-    </div>
   );
 }
 

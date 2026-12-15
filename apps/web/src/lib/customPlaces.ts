@@ -13,7 +13,9 @@ export function loadCustomPlaces(spaceId: string): Poi[] {
   try {
     const raw = localStorage.getItem(key(spaceId));
     const list = raw ? (JSON.parse(raw) as Poi[]) : [];
-    return list.filter((p) => p && typeof p.name === 'string' && Array.isArray(p.position) && p.id.startsWith(CUSTOM_PREFIX));
+    return list
+      .filter((p) => p && typeof p.name === 'string' && Array.isArray(p.position) && p.id.startsWith(CUSTOM_PREFIX))
+      .map((p) => ({ ...p, source: 'config' as const, anchor: null }));
   } catch {
     return [];
   }
@@ -35,6 +37,8 @@ export function makeCustomPlace(name: string, category: string, position: [numbe
     category,
     description: 'Tagged by you',
     position: [Math.round(position[0] * 100) / 100, Math.round(position[1] * 100) / 100],
+    source: 'config',
+    anchor: null,
   };
 }
 

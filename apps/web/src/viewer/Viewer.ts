@@ -27,7 +27,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { findPath, NavGrid, pathLength, type Poi, type SpaceManifest, type Zone } from '@namma/core';
+import { findPath, NavGrid, pathLength, zoneToPoi, type Poi, type SpaceManifest, type Zone } from '@namma/core';
 import { Collider } from './Collider.ts';
 import { Emitter } from './emitter.ts';
 import { Input } from './Input.ts';
@@ -465,6 +465,11 @@ export class Viewer {
     this.selectedZone = id ? this.manifest.zones.findIndex((z) => z.id === id) : -1;
   }
 
+  /** Highlights a place's label (kept visible even when far away), or clears with null. */
+  highlightPlace(id: string | null): void {
+    if (this.labels && !this.navigator?.state) this.labels.selectedId = id;
+  }
+
   /**
    * Smoothly flies the camera to a floor point and stands there: the camera lifts, glides over and
    * settles at eye height, so the jump reads as movement through the space rather than a cut.
@@ -821,6 +826,4 @@ function horizontalFov(cam: PerspectiveCamera): number {
   return (2 * Math.atan(Math.tan(v / 2) * cam.aspect) * 180) / Math.PI;
 }
 
-function zoneAsPoi(z: Zone): Poi {
-  return { id: z.id, name: z.name, category: z.category, description: `${Math.round(z.area)} m²`, position: z.position };
-}
+const zoneAsPoi = (z: Zone): Poi => zoneToPoi(z);

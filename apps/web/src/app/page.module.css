@@ -34,50 +34,216 @@
   gap: 12px;
 }
 
-.heroCard {
+.heroShot {
+  position: relative;
   display: block;
-  background: var(--card);
-  border-radius: 24px;
-  box-shadow: var(--shadow);
-  padding: 20px;
+  aspect-ratio: 16 / 11;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #dfe3ea;
+  box-shadow: 0 2px 4px rgba(14, 20, 34, 0.06), 0 24px 60px rgba(14, 20, 34, 0.18);
   text-decoration: none;
-  transition: transform 0.2s;
 }
 
-.heroCard:hover {
-  transform: translateY(-2px);
+.heroShot > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s;
 }
 
-.heroPlan {
-  height: 420px;
+.heroShot:hover > img {
+  transform: scale(1.02);
+}
+
+.heroNote {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: min(300px, 70%);
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.noteKicker {
+  margin: 0;
+  font: 600 10.5px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.noteName {
+  margin: 2px 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  font-stretch: 112%;
+  color: var(--ink);
+}
+
+.noteText {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--seen);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.noteBy {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--seen);
+}
+
+.heroAsk {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  padding: 10px 14px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.heroAsk span {
+  margin-right: 6px;
+  font: 600 10.5px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.how {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 960px) {
+  .how {
+    grid-template-columns: 1fr;
+  }
+}
+
+.howCard {
+  margin: 0;
+  background: var(--card);
   border-radius: var(--radius);
-  background:
-    linear-gradient(var(--canvas) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, var(--canvas) 1px, transparent 1px) 0 0 / 24px 24px,
-    #f7f8fb;
+  box-shadow: var(--shadow);
   overflow: hidden;
 }
 
-.heroPlan img,
-.cardPlan img {
+.howImg {
+  height: 220px;
+  background: #f4f6f9;
+  border-bottom: 1px solid var(--line);
+}
+
+.howImg img {
   width: 100%;
   height: 100%;
-  padding: 16px;
+  object-fit: cover;
+}
+
+.howImg img.contain {
+  padding: 14px;
   object-fit: contain;
-  filter: drop-shadow(0 6px 14px rgba(14, 20, 34, 0.18));
 }
 
-.heroStats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin: 18px 4px 4px;
+.howCard figcaption {
+  padding: 18px 20px 20px;
 }
 
-.heroStats dd {
-  margin: 4px 0 0;
-  font-weight: 700;
-  font-size: 15px;
+.howCard h3 {
+  margin: 4px 0 8px;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.howCard p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.howKicker {
+  font: 600 11px var(--font-mono) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3) !important;
+}
+
+.seen {
+  color: var(--seen) !important;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--seen-soft);
+  font-size: 13px;
+  font-weight: 500;
+  color: #0b5c49;
+}
+
+.quote {
+  margin-top: 10px !important;
+  font-size: 13px !important;
+  font-style: italic;
+}
+
+.askDemo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 22px;
+}
+
+.askQ {
+  align-self: flex-end;
+  max-width: 85%;
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--ink);
+  font-size: 14px;
+  color: #fff;
+}
+
+.askA {
+  max-width: 90%;
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 12px 12px 12px 3px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.askBtn {
+  align-self: flex-start;
+  padding: 7px 13px;
+  border-radius: 9px;
+  background: var(--blue);
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
 }
 
 .section {
@@ -113,10 +279,43 @@
   transform: translateY(-2px);
 }
 
-.cardPlan {
-  height: 220px;
-  background: #f7f8fb;
+.cardShot {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #e4e8ee;
   border-bottom: 1px solid var(--line);
+}
+
+.cardShot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardBadge {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.94);
+  font: 600 10.5px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.cardSeen {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--seen);
+}
+
+.cardCredit {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
 }
 
 .cardBody {
@@ -219,10 +418,6 @@
   .steps {
     grid-template-columns: 1fr 1fr;
   }
-
-  .heroStats {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 @media (max-width: 560px) {
@@ -230,7 +425,7 @@
     grid-template-columns: 1fr;
   }
 
-  .heroPlan {
-    height: 260px;
+  .heroNote {
+    display: none;
   }
 }

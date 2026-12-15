@@ -140,3 +140,31 @@ export const IconPhone = () => (
     <path d="M11 18.5h2" />
   </svg>
 );
+/** A question for Claude. */
+export const IconAsk = () => (
+  <svg {...base}>
+    <path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" />
+    <path d="M10 9.2a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9v.4M12 14.2v.1" />
+  </svg>
+);
+/** Something Claude spotted in the scan. */
+export const IconEye = () => (
+  <svg {...base}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </svg>
+);
+export const IconMore = () => (
+  <svg {...base}>
+    <circle cx="5.5" cy="12" r="1.2" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+    <circle cx="18.5" cy="12" r="1.2" fill="currentColor" />
+  </svg>
+);
+export const IconRoute = () => (
+  <svg {...base}>
+    <circle cx="6" cy="18" r="2" />
+    <circle cx="18" cy="6" r="2" />
+    <path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" />
+  </svg>
+);

@@ -475,7 +475,6 @@
 
   .toolbar {
     max-width: 100%;
-    overflow-x: auto;
   }
 
   .minimap {
@@ -1274,4 +1273,40 @@
 
 .arBtn:hover {
   background: #232b3d;
+}
+
+/* Things Claude spotted: a green "seen" dot, labelled on the object itself. */
+.stage :global([data-role='poi-label'][data-source='claude']) {
+  font-size: 12px;
+  padding: 5px 10px 5px 7px;
+}
+
+.stage :global([data-role='poi-label'][data-source='claude'] [data-role='poi-dot']) {
+  background: var(--seen);
+  box-shadow: 0 0 0 3px rgba(15, 128, 101, 0.22);
+}
+
+.stage :global([data-role='poi-label'][data-landmark='true'] [data-role='poi-dot']) {
+  background: var(--ink-3);
+  box-shadow: 0 0 0 3px rgba(138, 147, 166, 0.25);
+}
+
+/* From above, minor places shrink to dots; the name shows on hover. */
+.stage :global([data-role='poi-label'][data-compact='true']) {
+  padding: 5px;
+  gap: 0;
+}
+
+.stage :global([data-role='poi-label'][data-compact='true'] span:last-child) {
+  display: none;
+}
+
+.stage :global([data-role='poi-label'][data-compact='true']:hover) {
+  padding: 5px 10px 5px 7px;
+  gap: 7px;
+  z-index: 2;
+}
+
+.stage :global([data-role='poi-label'][data-compact='true']:hover span:last-child) {
+  display: inline;
 }

@@ -42,11 +42,13 @@ export class PoiLabels {
     el.type = 'button';
     el.dataset.role = this.opts.variant === 'zone' ? 'zone-label' : 'poi-label';
     if (custom) el.dataset.custom = 'true';
+    if (poi.source === 'claude') el.dataset.source = 'claude';
+    if (LANDMARK_CATEGORIES.includes(poi.category)) el.dataset.landmark = 'true';
     el.innerHTML = this.opts.variant === 'zone' ? `<span></span><small></small>` : `<span data-role="poi-dot"></span><span></span>`;
     const spans = el.querySelectorAll('span');
     spans[spans.length - 1]!.textContent = poi.name;
     if (this.opts.variant === 'zone') el.querySelector('small')!.textContent = poi.category;
-    el.title = `${poi.name}. Click for directions.`;
+    el.title = poi.source === 'claude' ? `${poi.name}, spotted by Claude. Click for details.` : `${poi.name}. Click for details.`;
     const stop = (e: Event) => e.stopPropagation();
     el.addEventListener('touchstart', stop, { passive: true });
     el.addEventListener('mousedown', stop);
@@ -58,10 +60,14 @@ export class PoiLabels {
     el.style.display = 'none';
     this.root.appendChild(el);
     const floor = this.collider.floorAt(poi.position[0], poi.position[1], 1.2) ?? 0;
+    // Things Claude spotted are labelled on the object itself (a sign on a wall), not above the floor.
+    const anchor = poi.anchor
+      ? new Vector3(poi.anchor[0], poi.anchor[1] + 0.3, poi.anchor[2])
+      : new Vector3(poi.position[0], floor + this.opts.height, poi.position[1]);
     this.items.push({
       poi,
       el,
-      anchor: new Vector3(poi.position[0], floor + this.opts.height, poi.position[1]),
+      anchor,
       visible: false,
       occluded: false,
       x: 0,
@@ -91,13 +97,18 @@ export class PoiLabels {
       it.occluded = !!hit && hit.distance < dist - 0.3;
     }
 
-    for (const it of this.items) {
-      const d = it.anchor.distanceTo(camera.position);
+    // Nearest first, so when two labels collide the closer one stays.
+    const order = this.items.map((it) => ({ it, d: it.anchor.distanceTo(camera.position) })).sort((a, b) => a.d - b.d);
+    const placed: [number, number, number][] = [];
+    for (const { it, d } of order) {
       this.v.copy(it.anchor).project(camera);
       const onScreen = this.v.z < 1 && Math.abs(this.v.x) < 1.1 && Math.abs(this.v.y) < 1.1;
-      // Doors, open ends and stairs only label up close, so they do not crowd the view.
-      const reach = LANDMARK_CATEGORIES.includes(it.poi.category) ? 9 : MAX_DISTANCE;
-      const show = onScreen && (overview || (!this.opts.overviewOnly && d < reach && !it.occluded));
+      // Doors, open ends, stairs and small spotted things only label up close, so they do not crowd the view.
+      const reach = it.el.dataset.landmark === 'true' ? 9 : it.el.dataset.source === 'claude' ? 14 : MAX_DISTANCE;
+      const selected = this.selectedId === it.poi.id;
+      // From above, places shrink to dots (name on hover) so room names stay readable.
+      it.el.dataset.compact = String(overview && this.opts.variant === 'poi' && !selected);
+      const show = onScreen && (overview || selected || (!this.opts.overviewOnly && d < reach && !it.occluded));
       if (show !== it.visible) {
         it.el.style.display = show ? 'flex' : 'none';
         it.visible = show;
@@ -105,6 +116,15 @@ export class PoiLabels {
       if (!show) continue;
       it.x = (this.v.x * 0.5 + 0.5) * width;
       it.y = (-this.v.y * 0.5 + 0.5) * height;
+      // Skip a label that would sit on top of a nearer one (compact dots are small enough to share).
+      const halfW = it.el.dataset.compact === 'true' ? 9 : Math.min(130, 22 + it.poi.name.length * 3.6);
+      const clash = !selected && placed.some(([x, y, w]) => Math.abs(x - it.x) < w + halfW && Math.abs(y - it.y) < 26);
+      if (clash) {
+        it.el.style.display = 'none';
+        it.visible = false;
+        continue;
+      }
+      placed.push([it.x, it.y, halfW]);
       it.el.style.transform = `translate(${it.x.toFixed(1)}px, ${it.y.toFixed(1)}px) translate(-50%, -100%)`;
       it.el.style.opacity = overview ? '1' : String(Math.max(0.55, 1 - d / MAX_DISTANCE));
       it.el.dataset.selected = String(this.selectedId === it.poi.id);

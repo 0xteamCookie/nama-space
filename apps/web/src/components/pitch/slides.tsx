@@ -10,6 +10,9 @@ export interface PitchStats {
   roomNames: string[];
   places: number;
   landmarks: number;
+  spotted: number;
+  spottedNames: string[];
+  descriptions: { name: string; text: string }[];
   walkable: number;
   seconds: number;
   rawMb: number;
@@ -51,8 +54,8 @@ export const SLIDES: Slide[] = [
           <span className={styles.blue}>Find your way in it</span> this afternoon.
         </h1>
         <p className={styles.lede}>
-          A phone capture becomes a walkable, searchable 3D twin with obstacle aware routes and AR guidance on site. No 3D
-          skills and nothing to install.
+          A phone capture becomes a walkable 3D twin. Claude looks around it to name rooms and find exits, extinguishers and
+          boards, so visitors can simply ask the way. Routes stay on the floor, and AR guides you on site.
         </p>
         <ul className={styles.team}>
           {team.map((n) => (
@@ -117,7 +120,7 @@ export const SLIDES: Slide[] = [
           <li>
             <span>02</span>
             <strong>Reconstruct</strong>
-            <p>One command joins the scans, finds rooms, doors and stairs, reads signs and publishes.</p>
+            <p>One command joins the scans and finds rooms, doors and stairs. Claude reads signs and spots what visitors look for.</p>
           </li>
           <li>
             <span>03</span>
@@ -127,7 +130,7 @@ export const SLIDES: Slide[] = [
           <li>
             <span>04</span>
             <strong>Navigate</strong>
-            <p>Search any room, follow a route on the floor, or use AR on site.</p>
+            <p>Search, or ask in plain words. Follow the route on the floor, or with AR on site.</p>
           </li>
         </ol>
       </div>
@@ -142,11 +145,12 @@ export const SLIDES: Slide[] = [
       'Have the venue already open in a second tab, loaded, fullscreen. Never load anything live in front of judges.',
       '1. Let the guided tour run for ten seconds. Say: "Nobody set this up by hand. The rooms and doors were found from the scan."',
       '2. Press a key to take over, walk into a wall: "Real collision, not a model viewer."',
-      '3. Press Tab. Hover the rooms, click one: name, size, what is inside.',
-      '4. Press /, type a room name with a typo. Point at the walking distances. Press Enter.',
+      '3. Press Tab. Click a room: the panel shows a photo from the scan, Claude\'s one line description, and what is inside.',
+      '4. Click the ask bar and type "is there a fire extinguisher near me?". Read Claude\'s answer out loud, then press Route.',
       '5. Follow the route through a doorway. Take a wrong turn on purpose and let it reroute.',
-      '6. Open the info panel: "What Claude read". Show a sign it read off the scan.',
-      '7. Gagan holds up the Android phone: AR page, pick a room, two taps, arrows on the floor. If AR misbehaves, switch to compass mode and keep talking.',
+      '6. Point at a green label on a wall: "Claude spotted this in the scan and placed it in 3D from the photo\'s depth."',
+      '7. Search a room name with a typo to show plain search still works without AI.',
+      '8. Gagan holds up the Android phone: AR page, pick a room, two taps, arrows on the floor. If AR misbehaves, switch to compass mode and keep talking.',
       'Backup: if anything breaks, play the recorded demo video from the laptop without apologising.',
     ],
     body: (s) => (
@@ -157,10 +161,10 @@ export const SLIDES: Slide[] = [
           <ol className={styles.checklist}>
             <li>Guided tour, rooms found automatically</li>
             <li>Take over: walk, collide, climb steps</li>
-            <li>Overview: click a room to reveal its name</li>
-            <li>Search with a typo, walking distances</li>
+            <li>Click a room: photo, description, what is inside</li>
+            <li>Ask in plain words, get a route to the answer</li>
             <li>Route through a doorway, live rerouting</li>
-            <li>Signs read off the scan by Claude</li>
+            <li>Things Claude spotted, labelled in 3D</li>
             <li>AR on the phone, arrows on the floor</li>
           </ol>
           <p className={styles.url}>{s.siteUrl}/spaces/{s.venueId}</p>
@@ -198,8 +202,8 @@ export const SLIDES: Slide[] = [
             <dd>{s.rooms}</dd>
           </div>
           <div>
-            <dt>Places found</dt>
-            <dd>{s.places}</dd>
+            <dt>Spotted by Claude</dt>
+            <dd>{s.spotted}</dd>
           </div>
           <div>
             <dt>Walkable floor</dt>
@@ -214,7 +218,7 @@ export const SLIDES: Slide[] = [
           <code>npm run venue -- captures/{s.venueId} --deploy</code>
         </pre>
         <p className={styles.small}>
-          Unzips the exports, joins the scans automatically, cleans them, finds rooms, doors and stairs, reads signs, compresses{' '}
+          Unzips the exports, joins the scans automatically, cleans them, finds rooms, doors and stairs, lets Claude look around, compresses{' '}
           {s.rawMb.toFixed(0)} MB of scans to {s.webMb.toFixed(1)} MB and deploys. Rooms: {s.roomNames.join(', ')}.
         </p>
       </div>
@@ -229,13 +233,13 @@ export const SLIDES: Slide[] = [
       'This is where technical judges lean in. Pick the two you are most confident explaining in depth: usually the height map and room splitting.',
       'Height map: every 10 cm cell stores the height you stand at; neighbours connect only within one step. That is why tiered lecture halls and stairs work and table tops do not.',
       'Rooms: floor more than 55 cm from any wall is room interior. Doorways are narrower than that, so they split rooms automatically.',
-      'Signs: we photograph each doorway from inside the scan and ask Claude to read plates. It only renames a room when it is confident, and never invents numbers.',
+      'Then hand to the next slide for Claude.',
     ],
     body: () => (
       <div className={styles.understand}>
         <div>
           <p className={styles.eyebrow}>How it understands a building</p>
-          <h2 className={styles.h2}>Geometry first, then language.</h2>
+          <h2 className={styles.h2}>Geometry first.</h2>
           <dl className={styles.points}>
             <div>
               <dt>Height map, not a flat floor</dt>
@@ -250,8 +254,8 @@ export const SLIDES: Slide[] = [
               <dd>Found where rooms meet, where step edges climb, and where floor runs past the scan.</dd>
             </div>
             <div>
-              <dt>Signs read by Claude</dt>
-              <dd>We photograph each doorway inside the scan; Claude reads plates and names rooms only when confident.</dd>
+              <dt>Junk removed</dt>
+              <dd>Floating fragments and the ghost of the person scanning are cut before anything is published.</dd>
             </div>
           </dl>
         </div>
@@ -259,7 +263,55 @@ export const SLIDES: Slide[] = [
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/pitch/plan-classroom.webp" alt="Top down plan with rooms and the guided tour" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/pitch/signs.jpg" alt="Claude reading the 920 plate off the scan" />
+          <img src="/pitch/plan-longhall.webp" alt="Top down plan of a larger hall" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'claude',
+    title: 'Claude looks around',
+    at: '6:50',
+    speaker: 'Shaunak',
+    notes: [
+      'The point: the slow manual part of a twin, naming and tagging, is automatic. On Day 1 that is what lets us finish in time.',
+      'How: we render photos from inside the scan, at doors and in every room, and send them to Claude in one request. It returns names, descriptions and a pixel for each useful thing. The photo\'s depth buffer turns the pixel into a 3D point.',
+      'Honesty line, say it before they ask: "It only renames a room when it can read the sign, and it says when a plate is too blurry. Nothing is invented."',
+      'Ask: the visitor\'s question goes to Claude with this space\'s rooms, what it spotted and their walking distances. The answer picks a place; our A* draws the route. If the network is down, plain search still works.',
+    ],
+    body: (s) => (
+      <div className={styles.understand}>
+        <div>
+          <p className={styles.eyebrow}>Claude looks around</p>
+          <h2 className={styles.h2}>It reads the building like a visitor.</h2>
+          <dl className={styles.points}>
+            <div>
+              <dt>Reads signs, names rooms</dt>
+              <dd>Photos rendered at every doorway; a room is renamed only when its plate is legible.</dd>
+            </div>
+            <div>
+              <dt>Describes every room</dt>
+              <dd>{s.descriptions[0] ? `“${s.descriptions[0].text}”` : 'One plain sentence per room, shown when you click it.'}</dd>
+            </div>
+            <div>
+              <dt>Spots what people look for</dt>
+              <dd>
+                {s.spotted
+                  ? `${s.spotted} here today: ${s.spottedNames.slice(0, 4).join(', ')}. Each placed in 3D from the photo’s depth.`
+                  : 'Exits, extinguishers, boards, water. Each placed in 3D from the photo’s depth.'}
+              </dd>
+            </div>
+            <div>
+              <dt>Answers questions</dt>
+              <dd>Ask in plain words; Claude picks the place, our A* draws the route. Search still works offline.</dd>
+            </div>
+          </dl>
+        </div>
+        <div className={styles.pair}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/pitch/panel.jpg" alt="Room panel with a photo from the scan and Claude's description" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/pitch/ask.jpg" alt="Asking for a fire extinguisher and getting a route" />
         </div>
       </div>
     ),
@@ -267,7 +319,7 @@ export const SLIDES: Slide[] = [
   {
     id: 'routes',
     title: 'Routes you can trust',
-    at: '7:15',
+    at: '7:40',
     speaker: 'Shaunak',
     notes: [
       'Accuracy is a judging criterion; say "obstacle aware" and "never through a wall" out loud.',
@@ -294,7 +346,7 @@ export const SLIDES: Slide[] = [
   {
     id: 'ar',
     title: 'AR on site',
-    at: '8:00',
+    at: '8:15',
     speaker: 'Gagan',
     notes: [
       'Hold the phone up while you talk. Two taps align the phone with the map: where you stand, and what you face.',
@@ -325,10 +377,10 @@ export const SLIDES: Slide[] = [
   {
     id: 'engineering',
     title: 'Built to work on the day',
-    at: '8:45',
+    at: '8:50',
     speaker: 'Shaunak',
     notes: [
-      'Judges reward reliability. Mention that the whole site is static files: nothing can crash on a server during judging.',
+      'Judges reward reliability. Everything except Ask is static files: nothing can crash on a server during judging, and if Ask fails, search takes over.',
       'Mention tests and that CI rebuilds a space from the raw scan on every push.',
     ],
     body: (s) => (
@@ -338,7 +390,7 @@ export const SLIDES: Slide[] = [
         <div className={styles.cards3}>
           <div className={styles.card}>
             <strong>Nothing to crash</strong>
-            <p>The site is static files on a CDN. No server, no database to fail mid demo. A laptop copy runs offline.</p>
+            <p>The twin is static files on a CDN. Only Ask calls a server, and search takes over if it fails. A laptop copy runs offline.</p>
           </div>
           <div className={styles.card}>
             <strong>Tested</strong>
@@ -351,7 +403,7 @@ export const SLIDES: Slide[] = [
         </div>
         <div className={styles.figures}>
           <div>
-            <strong>49</strong>
+            <strong>50</strong>
             <span>automated tests</span>
           </div>
           <div>

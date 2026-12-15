@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { findPath, NavGrid, type Poi, type Point2, type SpaceManifest } from '@namma/core';
+import { findPath, NavGrid, zoneToPoi, type Poi, type Point2, type SpaceManifest } from '@namma/core';
 import { searchPlaces } from '@/lib/search';
 import { describeTurn, type RouteState } from '@/viewer/Navigator';
 import { TurnArrow, IconBack } from '@/components/viewer/icons';
@@ -33,7 +33,7 @@ export function ArNavigator({ manifest, baseUrl }: { manifest: SpaceManifest; ba
 
   const places = useMemo<Poi[]>(
     () => [
-      ...manifest.zones.map((z) => ({ id: z.id, name: z.name, category: z.category, description: '', position: z.position })),
+      ...manifest.zones.map(zoneToPoi),
       ...manifest.pois,
     ],
     [manifest],
