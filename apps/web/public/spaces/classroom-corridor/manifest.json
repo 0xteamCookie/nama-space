@@ -12,13 +12,14 @@
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-12-14T18:55:11.849Z",
+  "processedAt": "2026-12-15T04:45:58.155Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.722f22bfec.glb",
     "plan": "plan.3457ed424f.webp",
     "floorplan": "floorplan.9f7153bcf7.png",
-    "navGrid": "nav.9335cc7eaa.json"
+    "navGrid": "nav.9335cc7eaa.json",
+    "cover": "cover.8d71e78266.webp"
   },
   "planBounds": {
     "minX": -6.08,
@@ -60,7 +61,9 @@
       "position": [
         -3.28,
         -4.84
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "corridor-east-end",
@@ -70,7 +73,9 @@
       "position": [
         3.52,
         -4.84
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "classroom-entrance",
@@ -80,7 +85,9 @@
       "position": [
         1.02,
         -2.04
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "classroom-centre",
@@ -90,7 +97,9 @@
       "position": [
         0.02,
         2.96
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "front-of-classroom",
@@ -100,7 +109,9 @@
       "position": [
         0.02,
         7.96
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "door-between-corridor-and-classroom",
@@ -110,7 +121,9 @@
       "position": [
         0.12,
         -3.24
-      ]
+      ],
+      "source": "auto",
+      "anchor": null
     },
     {
       "id": "open-end-north",
@@ -120,7 +133,9 @@
       "position": [
         -3.38,
         -5.74
-      ]
+      ],
+      "source": "auto",
+      "anchor": null
     },
     {
       "id": "open-end-north-east",
@@ -130,6 +145,104 @@
       "position": [
         4.52,
         -5.14
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "fire-extinguisher",
+      "name": "Fire extinguisher",
+      "category": "Fire safety",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        2.52,
+        -6.04
+      ],
+      "source": "claude",
+      "anchor": [
+        2.549,
+        1.228,
+        -6.262
+      ]
+    },
+    {
+      "id": "notice-board",
+      "name": "Notice board",
+      "category": "Notice board",
+      "description": "Spotted by Claude in Classroom",
+      "position": [
+        1.72,
+        -2.74
+      ],
+      "source": "claude",
+      "anchor": [
+        1.681,
+        3.079,
+        -2.695
+      ]
+    },
+    {
+      "id": "light-switch-panel",
+      "name": "Light switch panel",
+      "category": "Power",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        1.42,
+        -3.74
+      ],
+      "source": "claude",
+      "anchor": [
+        1.585,
+        1.429,
+        -3.575
+      ]
+    },
+    {
+      "id": "waste-bin",
+      "name": "Waste bin",
+      "category": "Other",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        2.62,
+        -6.04
+      ],
+      "source": "claude",
+      "anchor": [
+        2.837,
+        0.511,
+        -6.166
+      ]
+    },
+    {
+      "id": "door-to-corridor",
+      "name": "Door to corridor",
+      "category": "Exit",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        0.42,
+        -6.24
+      ],
+      "source": "claude",
+      "anchor": [
+        0.465,
+        0.799,
+        -6.521
+      ]
+    },
+    {
+      "id": "side-door",
+      "name": "Side door",
+      "category": "Exit",
+      "description": "Spotted by Claude in Classroom",
+      "position": [
+        -3.08,
+        -1.04
+      ],
+      "source": "claude",
+      "anchor": [
+        -3.171,
+        1.168,
+        -1.358
       ]
     }
   ],
@@ -142,7 +255,9 @@
       "position": [
         -2.88,
         -5.04
-      ]
+      ],
+      "description": "Narrow tiled corridor with a railing, fire extinguisher, green bin and door into a large room.",
+      "photo": "view.2494b2f19b.webp"
     },
     {
       "id": "zone-classroom",
@@ -152,59 +267,69 @@
       "position": [
         0.12,
         3.26
-      ]
+      ],
+      "description": "Large empty room with tiled floor, exposed ceiling ducts and a long wall of windows.",
+      "photo": "view.ff23aa3c2c.webp"
     }
   ],
   "signReading": {
     "model": "claude-opus-5-5",
     "views": [
       {
-        "file": "view.bdcdad0de5.webp",
-        "caption": "standing in Corridor close to the doorway into Classroom, looking at the door and the wall beside it"
+        "file": "view.2494b2f19b.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking east"
       },
       {
-        "file": "view.f69b8107ac.webp",
-        "caption": "same spot in Corridor, looking up at the area above and beside the doorway into Classroom"
+        "file": "view.ff23aa3c2c.webp",
+        "caption": "standing in the middle of the room currently called \"Classroom\" (zone-classroom), looking north"
       },
       {
-        "file": "view.32adfef018.webp",
-        "caption": "standing in Corridor a few steps back from the doorway into Classroom, wider view"
+        "file": "view.dcab95fe92.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking north"
       },
       {
-        "file": "view.0ddbd50e77.webp",
-        "caption": "standing in Corridor off to the left of the doorway into Classroom, angled view of the door and the plates around it"
+        "file": "view.3079d2d843.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking south"
       },
       {
-        "file": "view.b987b91d23.webp",
-        "caption": "standing in Corridor off to the right of the doorway into Classroom, angled view of the door and the plates around it"
+        "file": "view.1d848cd62e.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking west"
       },
       {
-        "file": "view.5d52be27e5.webp",
-        "caption": "standing in Classroom close to the doorway into Corridor, looking at the door and the wall beside it"
+        "file": "view.2fd10571b8.webp",
+        "caption": "standing in the middle of the room currently called \"Classroom\" (zone-classroom), looking east"
       },
       {
-        "file": "view.98bc74cf70.webp",
-        "caption": "same spot in Classroom, looking up at the area above and beside the doorway into Corridor"
+        "file": "view.92815fca46.webp",
+        "caption": "standing in the middle of the room currently called \"Classroom\" (zone-classroom), looking south"
       },
       {
-        "file": "view.5255718981.webp",
-        "caption": "standing in Classroom a few steps back from the doorway into Corridor, wider view"
+        "file": "view.546afbbf53.webp",
+        "caption": "standing in the middle of the room currently called \"Classroom\" (zone-classroom), looking west"
       },
       {
-        "file": "view.ebe2805811.webp",
-        "caption": "standing in Classroom off to the left of the doorway into Corridor, angled view of the door and the plates around it"
+        "file": "view.0bac683f1c.webp",
+        "caption": "standing in Corridor (zone-corridor) close to the doorway into Classroom, looking at the door and the wall beside it"
       },
       {
-        "file": "view.8d17e2c1d6.webp",
-        "caption": "standing in Classroom off to the right of the doorway into Corridor, angled view of the door and the plates around it"
+        "file": "view.ac1f2bc595.webp",
+        "caption": "same spot in Corridor (zone-corridor), looking up at the area above and beside the doorway into Classroom"
       },
       {
-        "file": "view.c3fc868ccf.webp",
-        "caption": "standing in the middle of the room currently called \"Corridor\", looking north"
+        "file": "view.123e71bc51.webp",
+        "caption": "standing in Corridor (zone-corridor) off to the left of the doorway into Classroom, angled view of the door and the plates around it"
       },
       {
-        "file": "view.7a5f421078.webp",
-        "caption": "standing in the middle of the room currently called \"Corridor\", looking east"
+        "file": "view.88799897a8.webp",
+        "caption": "standing in Corridor (zone-corridor) off to the right of the doorway into Classroom, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.823f6bc174.webp",
+        "caption": "standing in Classroom (zone-classroom) close to the doorway into Corridor, looking at the door and the wall beside it"
+      },
+      {
+        "file": "view.400ddf1946.webp",
+        "caption": "same spot in Classroom (zone-classroom), looking up at the area above and beside the doorway into Corridor"
       }
     ],
     "rooms": [
@@ -212,19 +337,22 @@
         "zoneId": "zone-corridor",
         "name": "",
         "kind": "Corridor",
-        "evidence": "No legible signage for this space. Images 3 and 12 show a long, narrow passage with a railing, a fire extinguisher and a bin, which fits a corridor.",
+        "evidence": "No legible signs for the corridor itself; long narrow passage with railing, fire extinguisher and bin (Image 1).",
         "confidence": "medium",
-        "applied": false
+        "applied": false,
+        "description": "Narrow tiled corridor with a railing, fire extinguisher, green bin and door into a large room."
       },
       {
         "zoneId": "zone-classroom",
-        "name": "",
+        "name": "Room 810",
         "kind": "Room",
-        "evidence": "Image 5 shows a small plate above the door from the corridor with a three-digit number, but it renders blurred and mirrored (it could be read as '810' or '018'), so it is not reliably legible. The room is a large empty space with no desks, a window wall and ductwork (images 15-18). No legible name.",
+        "evidence": "Blurry number plate above the door, seen from the corridor, appears to read \"810\" (Image 11); not clearly legible.",
         "confidence": "low",
-        "applied": false
+        "applied": false,
+        "description": "Large empty room with tiled floor, exposed ceiling ducts and a long wall of windows."
       }
-    ]
+    ],
+    "spotted": 6
   },
   "tour": [
     "corridor-west-end",
@@ -256,35 +384,35 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 19.8
+      "ms": 11.8
     },
     {
       "stage": "Extract geometry",
-      "ms": 166.2
+      "ms": 163.7
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 25.8
+      "ms": 29.1
     },
     {
       "stage": "Align walls to axes",
-      "ms": 23.7
+      "ms": 25.4
     },
     {
       "stage": "Build walkability grid",
-      "ms": 272
+      "ms": 280.3
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 17.6
+      "ms": 19.4
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 39.5
+      "ms": 45.7
     },
     {
       "stage": "Place points of interest",
-      "ms": 2.3
+      "ms": 1.8
     },
     {
       "stage": "Normalise scene",
@@ -292,27 +420,35 @@
     },
     {
       "stage": "Remove floating junk",
-      "ms": 307.8
+      "ms": 351.8
     },
     {
-      "stage": "Read signs with Claude",
-      "ms": 13962.4
+      "stage": "Render cover view",
+      "ms": 377.6
+    },
+    {
+      "stage": "Claude looks around",
+      "ms": 18709.4
+    },
+    {
+      "stage": "Place what Claude spotted",
+      "ms": 1
     },
     {
       "stage": "Render top down plan",
-      "ms": 651.3
+      "ms": 656.1
     },
     {
       "stage": "Optimise for web",
-      "ms": 1725.9
+      "ms": 1647.6
     },
     {
       "stage": "Encode GLB",
-      "ms": 33.5
+      "ms": 29.4
     },
     {
       "stage": "Render floor plan",
-      "ms": 20.4
+      "ms": 18.1
     }
   ]
 }

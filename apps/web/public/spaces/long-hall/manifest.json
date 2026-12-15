@@ -12,13 +12,14 @@
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-12-14T18:55:28.209Z",
+  "processedAt": "2026-12-15T04:46:21.640Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.ec93e14f38.glb",
     "plan": "plan.f825e01a40.webp",
     "floorplan": "floorplan.27f6560071.png",
-    "navGrid": "nav.b482395ee0.json"
+    "navGrid": "nav.b482395ee0.json",
+    "cover": "cover.4c96cc0e3f.webp"
   },
   "planBounds": {
     "minX": -13.321,
@@ -60,7 +61,9 @@
       "position": [
         -9.521,
         -7.487
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "west-end",
@@ -70,7 +73,9 @@
       "position": [
         -8.521,
         0.013
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "centre",
@@ -80,7 +85,9 @@
       "position": [
         -1.021,
         0.013
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "north-recess",
@@ -90,7 +97,9 @@
       "position": [
         3.679,
         -3.287
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "east-end",
@@ -100,7 +109,9 @@
       "position": [
         8.479,
         2.013
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "far-corner",
@@ -110,7 +121,9 @@
       "position": [
         6.979,
         7.013
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "door-between-annex-and-long-hall",
@@ -120,7 +133,9 @@
       "position": [
         -8.221,
         -6.387
-      ]
+      ],
+      "source": "auto",
+      "anchor": null
     },
     {
       "id": "open-end-north-west",
@@ -130,7 +145,9 @@
       "position": [
         -11.321,
         -7.587
-      ]
+      ],
+      "source": "auto",
+      "anchor": null
     },
     {
       "id": "open-end-north",
@@ -140,6 +157,120 @@
       "position": [
         -5.121,
         -8.187
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "notice-board",
+      "name": "Notice board",
+      "category": "Notice board",
+      "description": "Spotted by Claude in Annex",
+      "position": [
+        -9.921,
+        -7.187
+      ],
+      "source": "claude",
+      "anchor": [
+        -9.952,
+        1.953,
+        -6.947
+      ]
+    },
+    {
+      "id": "notice-board-2",
+      "name": "Notice board",
+      "category": "Notice board",
+      "description": "Spotted by Claude in Annex",
+      "position": [
+        -9.821,
+        -9.387
+      ],
+      "source": "claude",
+      "anchor": [
+        -9.865,
+        1.913,
+        -9.572
+      ]
+    },
+    {
+      "id": "door",
+      "name": "Door",
+      "category": "Exit",
+      "description": "Spotted by Claude in Annex",
+      "position": [
+        -8.321,
+        -9.487
+      ],
+      "source": "claude",
+      "anchor": [
+        -8.3,
+        1.338,
+        -9.73
+      ]
+    },
+    {
+      "id": "double-door",
+      "name": "Double door",
+      "category": "Exit",
+      "description": "Spotted by Claude in Long hall",
+      "position": [
+        -0.521,
+        -5.487
+      ],
+      "source": "claude",
+      "anchor": [
+        -0.508,
+        1.083,
+        -5.675
+      ]
+    },
+    {
+      "id": "power-sockets",
+      "name": "Power sockets",
+      "category": "Power",
+      "description": "Spotted by Claude in Long hall",
+      "position": [
+        -3.621,
+        -5.887
+      ],
+      "source": "claude",
+      "anchor": [
+        -3.599,
+        0.665,
+        -6.118
+      ]
+    },
+    {
+      "id": "electrical-panel",
+      "name": "Electrical panel",
+      "category": "Power",
+      "description": "Spotted by Claude in Long hall",
+      "position": [
+        -9.721,
+        3.913
+      ],
+      "source": "claude",
+      "anchor": [
+        -9.902,
+        1.823,
+        3.873
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "category": "Other",
+      "description": "Spotted by Claude in Long hall",
+      "position": [
+        -4.321,
+        5.413
+      ],
+      "source": "claude",
+      "anchor": [
+        -4.562,
+        1.947,
+        5.877
       ]
     }
   ],
@@ -152,7 +283,9 @@
       "position": [
         -8.021,
         -8.187
-      ]
+      ],
+      "description": "Narrow passage with white wall panels, leading to doors including the doorway into the long hall.",
+      "photo": "view.52bd444c16.webp"
     },
     {
       "id": "zone-long-hall",
@@ -162,59 +295,69 @@
       "position": [
         -4.121,
         -0.087
-      ]
+      ],
+      "description": "Large empty open-plan room under renovation, with cables on the floor, windows and a double door.",
+      "photo": "view.2867a42a98.webp"
     }
   ],
   "signReading": {
     "model": "claude-opus-5-5",
     "views": [
       {
-        "file": "view.db1627a34c.webp",
-        "caption": "standing in Annex close to the doorway into Long hall, looking at the door and the wall beside it"
+        "file": "view.52bd444c16.webp",
+        "caption": "standing in the middle of the room currently called \"Annex\" (zone-annex), looking west"
       },
       {
-        "file": "view.0af94aa27d.webp",
-        "caption": "same spot in Annex, looking up at the area above and beside the doorway into Long hall"
+        "file": "view.2867a42a98.webp",
+        "caption": "standing in the middle of the room currently called \"Long hall\" (zone-long-hall), looking north"
       },
       {
-        "file": "view.c0df822c7a.webp",
-        "caption": "standing in Annex a few steps back from the doorway into Long hall, wider view"
+        "file": "view.31e897360c.webp",
+        "caption": "standing in the middle of the room currently called \"Annex\" (zone-annex), looking north"
       },
       {
-        "file": "view.0abad3bc59.webp",
-        "caption": "standing in Annex off to the left of the doorway into Long hall, angled view of the door and the plates around it"
+        "file": "view.608d6819b7.webp",
+        "caption": "standing in the middle of the room currently called \"Annex\" (zone-annex), looking east"
       },
       {
-        "file": "view.342b96c25d.webp",
-        "caption": "standing in Annex off to the right of the doorway into Long hall, angled view of the door and the plates around it"
+        "file": "view.d7542151b0.webp",
+        "caption": "standing in the middle of the room currently called \"Annex\" (zone-annex), looking south"
       },
       {
-        "file": "view.12ab570caa.webp",
-        "caption": "standing in Long hall close to the doorway into Annex, looking at the door and the wall beside it"
+        "file": "view.3cf7888ab8.webp",
+        "caption": "standing in the middle of the room currently called \"Long hall\" (zone-long-hall), looking east"
       },
       {
-        "file": "view.b126157bb0.webp",
-        "caption": "same spot in Long hall, looking up at the area above and beside the doorway into Annex"
+        "file": "view.03d64d54a8.webp",
+        "caption": "standing in the middle of the room currently called \"Long hall\" (zone-long-hall), looking south"
       },
       {
-        "file": "view.47a59e174f.webp",
-        "caption": "standing in Long hall a few steps back from the doorway into Annex, wider view"
+        "file": "view.9c01f766f5.webp",
+        "caption": "standing in the middle of the room currently called \"Long hall\" (zone-long-hall), looking west"
       },
       {
-        "file": "view.55589d256b.webp",
-        "caption": "standing in Long hall off to the left of the doorway into Annex, angled view of the door and the plates around it"
+        "file": "view.927926918b.webp",
+        "caption": "standing in Annex (zone-annex) close to the doorway into Long hall, looking at the door and the wall beside it"
       },
       {
-        "file": "view.2008b6297d.webp",
-        "caption": "standing in Long hall off to the right of the doorway into Annex, angled view of the door and the plates around it"
+        "file": "view.1437d4d7f6.webp",
+        "caption": "same spot in Annex (zone-annex), looking up at the area above and beside the doorway into Long hall"
       },
       {
-        "file": "view.f8f810d784.webp",
-        "caption": "standing in the middle of the room currently called \"Annex\", looking north"
+        "file": "view.d2f66f28ec.webp",
+        "caption": "standing in Annex (zone-annex) off to the left of the doorway into Long hall, angled view of the door and the plates around it"
       },
       {
-        "file": "view.358d467ba4.webp",
-        "caption": "standing in the middle of the room currently called \"Annex\", looking east"
+        "file": "view.44d7952412.webp",
+        "caption": "standing in Annex (zone-annex) off to the right of the doorway into Long hall, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.a68c2c7380.webp",
+        "caption": "standing in Long hall (zone-long-hall) close to the doorway into Annex, looking at the door and the wall beside it"
+      },
+      {
+        "file": "view.e06a8dc141.webp",
+        "caption": "same spot in Long hall (zone-long-hall), looking up at the area above and beside the doorway into Annex"
       }
     ],
     "rooms": [
@@ -222,19 +365,22 @@
         "zoneId": "zone-annex",
         "name": "",
         "kind": "Corridor",
-        "evidence": "No legible sign text in any image; the small plate beside the door (images 1, 4, 13) and the red sign above the far door (image 11) are too blurred to read. Images 12 and 14 show a long, narrow passage with notice boards on both walls and a tiled floor, so it reads as a corridor.",
+        "evidence": "No legible sign; red sign above the door in image 0 is too blurry to read. Narrow, long space with doors at each end (images 0, 3).",
         "confidence": "medium",
-        "applied": false
+        "applied": false,
+        "description": "Narrow passage with white wall panels, leading to doors including the doorway into the long hall."
       },
       {
         "zoneId": "zone-long-hall",
         "name": "",
         "kind": "Room",
-        "evidence": "No legible sign text in any image. Images 15-18 show a large open-plan space under renovation: exposed floor trunking and cables, a partly removed ceiling, windows along the south side and a double door. There are no desks or other fittings that would indicate a specific use.",
+        "evidence": "No legible signs or door plates in any image. Large open space with exposed cabling and windows (images 4-7).",
         "confidence": "medium",
-        "applied": false
+        "applied": false,
+        "description": "Large empty open-plan room under renovation, with cables on the floor, windows and a double door."
       }
-    ]
+    ],
+    "spotted": 7
   },
   "tour": [
     "entrance-annex",
@@ -268,63 +414,71 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 25.1
+      "ms": 10.4
     },
     {
       "stage": "Extract geometry",
-      "ms": 151.9
+      "ms": 120
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 39.8
+      "ms": 38.4
     },
     {
       "stage": "Align walls to axes",
-      "ms": 23.1
+      "ms": 24.6
     },
     {
       "stage": "Build walkability grid",
-      "ms": 241.1
+      "ms": 234.5
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 13.9
+      "ms": 12.8
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 70.3
+      "ms": 82.4
     },
     {
       "stage": "Place points of interest",
-      "ms": 7.9
+      "ms": 7.6
     },
     {
       "stage": "Normalise scene",
-      "ms": 0.8
+      "ms": 0.4
     },
     {
       "stage": "Remove floating junk",
-      "ms": 300
+      "ms": 256.6
     },
     {
-      "stage": "Read signs with Claude",
-      "ms": 11209.7
+      "stage": "Render cover view",
+      "ms": 393.9
+    },
+    {
+      "stage": "Claude looks around",
+      "ms": 18030.2
+    },
+    {
+      "stage": "Place what Claude spotted",
+      "ms": 2.8
     },
     {
       "stage": "Render top down plan",
-      "ms": 815.7
+      "ms": 689.4
     },
     {
       "stage": "Optimise for web",
-      "ms": 2935.6
+      "ms": 2679.2
     },
     {
       "stage": "Encode GLB",
-      "ms": 26.6
+      "ms": 25
     },
     {
       "stage": "Render floor plan",
-      "ms": 25.5
+      "ms": 14.3
     }
   ]
 }

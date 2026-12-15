@@ -12,13 +12,14 @@
     "mode": "Model",
     "capturedAt": ""
   },
-  "processedAt": "2026-12-14T18:55:41.669Z",
+  "processedAt": "2026-12-15T04:44:41.462Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.ef30a913b7.glb",
     "plan": "plan.194f151572.webp",
     "floorplan": "floorplan.fcad1da52e.png",
-    "navGrid": "nav.2e65b56562.json"
+    "navGrid": "nav.2e65b56562.json",
+    "cover": "cover.1cf91cf910.webp"
   },
   "planBounds": {
     "minX": -4.834,
@@ -60,7 +61,9 @@
       "position": [
         0.766,
         -2.796
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "dining-area",
@@ -70,7 +73,9 @@
       "position": [
         1.466,
         0.204
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "study",
@@ -80,7 +85,9 @@
       "position": [
         1.466,
         3.404
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "bathroom",
@@ -90,7 +97,9 @@
       "position": [
         -2.634,
         0.204
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "bed",
@@ -100,7 +109,9 @@
       "position": [
         -2.834,
         -2.996
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "kitchen-counter",
@@ -110,7 +121,9 @@
       "position": [
         -1.634,
         2.604
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "door-between-living-area-and-bedroom",
@@ -120,7 +133,9 @@
       "position": [
         -1.634,
         -0.196
-      ]
+      ],
+      "source": "auto",
+      "anchor": null
     },
     {
       "id": "stairs-in-living-area-up-0-7-m",
@@ -130,7 +145,9 @@
       "position": [
         0.266,
         -4.296
-      ]
+      ],
+      "source": "auto",
+      "anchor": null
     },
     {
       "id": "stairs-in-living-area-up-3-0-m",
@@ -140,6 +157,72 @@
       "position": [
         -1.334,
         4.104
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "staircase",
+      "name": "Staircase",
+      "category": "Stairs",
+      "description": "Spotted by Claude in Living area",
+      "position": [
+        0.466,
+        3.704
+      ],
+      "source": "claude",
+      "anchor": [
+        0.503,
+        1.218,
+        3.979
+      ]
+    },
+    {
+      "id": "refrigerator",
+      "name": "Refrigerator",
+      "category": "Kitchen",
+      "description": "Spotted by Claude in Living area",
+      "position": [
+        -2.634,
+        4.104
+      ],
+      "source": "claude",
+      "anchor": [
+        -2.652,
+        0.968,
+        4.366
+      ]
+    },
+    {
+      "id": "window",
+      "name": "Window",
+      "category": "Other",
+      "description": "Spotted by Claude in Bedroom",
+      "position": [
+        -4.034,
+        -3.096
+      ],
+      "source": "claude",
+      "anchor": [
+        -4.406,
+        1.315,
+        -3.079
+      ]
+    },
+    {
+      "id": "radiator",
+      "name": "Radiator",
+      "category": "Other",
+      "description": "Spotted by Claude in Bedroom",
+      "position": [
+        -4.034,
+        -3.096
+      ],
+      "source": "claude",
+      "anchor": [
+        -4.202,
+        0.462,
+        -3.11
       ]
     }
   ],
@@ -152,7 +235,9 @@
       "position": [
         0.766,
         -0.096
-      ]
+      ],
+      "description": "Open living space with a window, a doorway to a kitchen and an archway toward a staircase.",
+      "photo": "view.d130f8e229.webp"
     },
     {
       "id": "zone-bedroom",
@@ -162,10 +247,93 @@
       "position": [
         -2.734,
         -3.496
-      ]
+      ],
+      "description": "Small room with a double window over a radiator and two doorways on one wall.",
+      "photo": "view.2d17d5f801.webp"
     }
   ],
-  "signReading": null,
+  "signReading": {
+    "model": "claude-opus-5-5",
+    "views": [
+      {
+        "file": "view.d130f8e229.webp",
+        "caption": "standing in the middle of the room currently called \"Living area\" (zone-living-area), looking east"
+      },
+      {
+        "file": "view.2d17d5f801.webp",
+        "caption": "standing in the middle of the room currently called \"Bedroom\" (zone-bedroom), looking west"
+      },
+      {
+        "file": "view.82f98c34bd.webp",
+        "caption": "standing in the middle of the room currently called \"Living area\" (zone-living-area), looking north"
+      },
+      {
+        "file": "view.d72c3051ec.webp",
+        "caption": "standing in the middle of the room currently called \"Living area\" (zone-living-area), looking south"
+      },
+      {
+        "file": "view.6c451584e2.webp",
+        "caption": "standing in the middle of the room currently called \"Living area\" (zone-living-area), looking west"
+      },
+      {
+        "file": "view.89d18f8bda.webp",
+        "caption": "standing in the middle of the room currently called \"Bedroom\" (zone-bedroom), looking north"
+      },
+      {
+        "file": "view.099295513a.webp",
+        "caption": "standing in the middle of the room currently called \"Bedroom\" (zone-bedroom), looking east"
+      },
+      {
+        "file": "view.db91f8697a.webp",
+        "caption": "standing in the middle of the room currently called \"Bedroom\" (zone-bedroom), looking south"
+      },
+      {
+        "file": "view.e0b8896486.webp",
+        "caption": "standing in Living area (zone-living-area) close to the doorway into Bedroom, looking at the door and the wall beside it"
+      },
+      {
+        "file": "view.7fa5d407de.webp",
+        "caption": "same spot in Living area (zone-living-area), looking up at the area above and beside the doorway into Bedroom"
+      },
+      {
+        "file": "view.fb67eb5895.webp",
+        "caption": "standing in Living area (zone-living-area) off to the left of the doorway into Bedroom, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.687e69a36a.webp",
+        "caption": "standing in Living area (zone-living-area) off to the right of the doorway into Bedroom, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.16b1e3a505.webp",
+        "caption": "standing in Bedroom (zone-bedroom) close to the doorway into Living area, looking at the door and the wall beside it"
+      },
+      {
+        "file": "view.9230403d4c.webp",
+        "caption": "same spot in Bedroom (zone-bedroom), looking up at the area above and beside the doorway into Living area"
+      }
+    ],
+    "rooms": [
+      {
+        "zoneId": "zone-living-area",
+        "name": "",
+        "kind": "Room",
+        "evidence": "No signs, door plates or room numbers are legible in any image (0-3, 8-11). The views show plain walls, a doorway with a kitchen beyond (image 3), a window (image 1) and stairs through an archway (image 2).",
+        "confidence": "low",
+        "applied": false,
+        "description": "Open living space with a window, a doorway to a kitchen and an archway toward a staircase."
+      },
+      {
+        "zoneId": "zone-bedroom",
+        "name": "",
+        "kind": "Room",
+        "evidence": "No legible signs or plates appear in images 4-7 or 12-15. Image 7 shows a double window above a radiator, and image 6 shows two doorways. No bed is visible.",
+        "confidence": "low",
+        "applied": false,
+        "description": "Small room with a double window over a radiator and two doorways on one wall."
+      }
+    ],
+    "spotted": 4
+  },
   "tour": [
     "kitchen-counter",
     "bathroom",
@@ -198,59 +366,71 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 133.7
+      "ms": 102.4
     },
     {
       "stage": "Extract geometry",
-      "ms": 10.8
+      "ms": 8.4
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 1.1
+      "ms": 6.2
     },
     {
       "stage": "Align walls to axes",
-      "ms": 1.2
+      "ms": 2.5
     },
     {
       "stage": "Build walkability grid",
-      "ms": 165.5
+      "ms": 141.3
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 5.1
+      "ms": 13.1
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 30.6
-    },
-    {
-      "stage": "Place points of interest",
-      "ms": 8.1
-    },
-    {
-      "stage": "Normalise scene",
-      "ms": 0.3
-    },
-    {
-      "stage": "Remove floating junk",
-      "ms": 36.4
-    },
-    {
-      "stage": "Render top down plan",
-      "ms": 270.2
-    },
-    {
-      "stage": "Optimise for web",
-      "ms": 303.7
-    },
-    {
-      "stage": "Encode GLB",
       "ms": 13.8
     },
     {
+      "stage": "Place points of interest",
+      "ms": 14
+    },
+    {
+      "stage": "Normalise scene",
+      "ms": 0.2
+    },
+    {
+      "stage": "Remove floating junk",
+      "ms": 36.9
+    },
+    {
+      "stage": "Render cover view",
+      "ms": 387.1
+    },
+    {
+      "stage": "Claude looks around",
+      "ms": 13112.3
+    },
+    {
+      "stage": "Place what Claude spotted",
+      "ms": 7.3
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 265.2
+    },
+    {
+      "stage": "Optimise for web",
+      "ms": 231.6
+    },
+    {
+      "stage": "Encode GLB",
+      "ms": 19.3
+    },
+    {
       "stage": "Render floor plan",
-      "ms": 17.4
+      "ms": 22.5
     }
   ]
 }

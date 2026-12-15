@@ -5,54 +5,84 @@
       "name": "Classroom and Corridor",
       "description": "A classroom and the corridor outside it, captured in one continuous walk through the doorway.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:55:11.849Z",
+      "processedAt": "2026-12-15T04:45:58.155Z",
       "walkableArea": 138.84,
-      "triangles": 372855
+      "triangles": 372855,
+      "cover": "cover.8d71e78266.webp",
+      "rooms": 2,
+      "places": 14,
+      "aiPlaces": 6,
+      "credit": ""
     },
     {
       "id": "corridor",
       "name": "Corridor",
       "description": "A 17 m corridor captured in one LiDAR pass. It has no named places, so the pipeline places waypoints automatically.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:55:40.622Z",
+      "processedAt": "2026-12-15T04:46:35.805Z",
       "walkableArea": 26.36,
-      "triangles": 131740
+      "triangles": 131740,
+      "cover": "cover.9113b0306c.webp",
+      "rooms": 2,
+      "places": 4,
+      "aiPlaces": 4,
+      "credit": ""
     },
     {
       "id": "long-hall",
       "name": "Long Hall",
       "description": "A long hall with an entrance annex. The east half drifted during capture, so walls there bend slightly; it is kept as captured.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:55:28.209Z",
+      "processedAt": "2026-12-15T04:46:21.640Z",
       "walkableArea": 232.36,
-      "triangles": 300274
+      "triangles": 300274,
+      "cover": "cover.4c96cc0e3f.webp",
+      "rooms": 2,
+      "places": 16,
+      "aiPlaces": 7,
+      "credit": ""
     },
     {
       "id": "open-hall",
       "name": "Open Hall",
       "description": "Large open hall (door marked 920) and the corridor outside it, captured in one LiDAR pass. Some edges and the far end of the corridor were only partly captured and are kept as they came out of the scan.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:54:53.980Z",
+      "processedAt": "2026-12-15T04:45:34.817Z",
       "walkableArea": 141.12,
-      "triangles": 555764
+      "triangles": 555764,
+      "cover": "cover.deb780377c.webp",
+      "rooms": 2,
+      "places": 16,
+      "aiPlaces": 7,
+      "credit": ""
     },
     {
       "id": "room-01",
       "name": "Room 01",
       "description": "Single room captured with iPhone LiDAR in one continuous pass, following the Namma Space capture SOP.",
       "location": "College campus",
-      "processedAt": "2026-12-14T18:54:25.614Z",
+      "processedAt": "2026-12-15T04:45:01.675Z",
       "walkableArea": 0.93,
-      "triangles": 125861
+      "triangles": 125861,
+      "cover": "cover.c3983ed126.webp",
+      "rooms": 1,
+      "places": 4,
+      "aiPlaces": 4,
+      "credit": ""
     },
     {
       "id": "showcase-house",
       "name": "Showcase House",
       "description": "An open source 3D model of a furnished house, added to show room detection and navigation in a clean multi room interior. It is not one of our captures.",
       "location": "Open model",
-      "processedAt": "2026-12-14T18:55:41.669Z",
+      "processedAt": "2026-12-15T04:44:41.462Z",
       "walkableArea": 50.39,
-      "triangles": 12159
+      "triangles": 12159,
+      "cover": "cover.1cf91cf910.webp",
+      "rooms": 2,
+      "places": 13,
+      "aiPlaces": 4,
+      "credit": "\"House interior\" by Gabriele Romagnoli, CC BY 3.0, via Poly Pizza (poly.pizza/m/AQQ2g0YE2D)"
     }
   ]
 }

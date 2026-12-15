@@ -12,13 +12,14 @@
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-12-14T18:54:53.980Z",
+  "processedAt": "2026-12-15T04:45:34.817Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.a7f6ed5a07.glb",
     "plan": "plan.a90ccdbfe0.webp",
     "floorplan": "floorplan.8ffe70861b.png",
-    "navGrid": "nav.578e113370.json"
+    "navGrid": "nav.578e113370.json",
+    "cover": "cover.deb780377c.webp"
   },
   "planBounds": {
     "minX": -10.24,
@@ -60,7 +61,9 @@
       "position": [
         -1.04,
         -7.849
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "hall-centre",
@@ -70,7 +73,9 @@
       "position": [
         -1.04,
         -3.049
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "pillar-side",
@@ -80,7 +85,9 @@
       "position": [
         4.16,
         -3.049
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "back-alcove",
@@ -90,7 +97,9 @@
       "position": [
         2.96,
         1.251
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "front-left-corner",
@@ -100,7 +109,9 @@
       "position": [
         -5.34,
         1.451
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "corridor-outside-920",
@@ -110,7 +121,9 @@
       "position": [
         -5.04,
         4.951
-      ]
+      ],
+      "source": "config",
+      "anchor": null
     },
     {
       "id": "door-between-hall-920-and-corridor",
@@ -120,7 +133,9 @@
       "position": [
         -4.44,
         3.051
-      ]
+      ],
+      "source": "auto",
+      "anchor": null
     },
     {
       "id": "open-end-east",
@@ -130,7 +145,9 @@
       "position": [
         4.96,
         -2.349
-      ]
+      ],
+      "source": "auto",
+      "anchor": null
     },
     {
       "id": "stairs-in-corridor-up-0-6-m",
@@ -140,6 +157,120 @@
       "position": [
         -5.54,
         6.251
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "plastic-chairs",
+      "name": "Plastic chairs",
+      "category": "Seating",
+      "description": "Spotted by Claude in Hall 920",
+      "position": [
+        -5.44,
+        1.551
+      ],
+      "source": "claude",
+      "anchor": [
+        -5.779,
+        0.372,
+        2.076
+      ]
+    },
+    {
+      "id": "door-to-corridor",
+      "name": "Door to corridor",
+      "category": "Exit",
+      "description": "Spotted by Claude in Hall 920",
+      "position": [
+        -4.44,
+        3.051
+      ],
+      "source": "claude",
+      "anchor": [
+        -4.327,
+        1.082,
+        3.29
+      ]
+    },
+    {
+      "id": "wall-switch-plates",
+      "name": "Wall switch plates",
+      "category": "Power",
+      "description": "Spotted by Claude in Hall 920",
+      "position": [
+        -2.74,
+        2.651
+      ],
+      "source": "claude",
+      "anchor": [
+        -2.704,
+        1.439,
+        2.932
+      ]
+    },
+    {
+      "id": "ceiling-air-conditioner",
+      "name": "Ceiling air conditioner",
+      "category": "Other",
+      "description": "Spotted by Claude in Hall 920",
+      "position": [
+        -3.54,
+        -6.549
+      ],
+      "source": "claude",
+      "anchor": [
+        -3.497,
+        2.91,
+        -6.564
+      ]
+    },
+    {
+      "id": "fire-extinguisher",
+      "name": "Fire extinguisher",
+      "category": "Fire safety",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        -5.34,
+        3.351
+      ],
+      "source": "claude",
+      "anchor": [
+        -5.486,
+        1.224,
+        3.177
+      ]
+    },
+    {
+      "id": "wooden-double-door",
+      "name": "Wooden double door",
+      "category": "Exit",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        -8.14,
+        3.251
+      ],
+      "source": "claude",
+      "anchor": [
+        -8.103,
+        0.987,
+        3.039
+      ]
+    },
+    {
+      "id": "wall-sockets",
+      "name": "Wall sockets",
+      "category": "Power",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        -3.14,
+        3.351
+      ],
+      "source": "claude",
+      "anchor": [
+        -3.126,
+        1.395,
+        3.138
       ]
     }
   ],
@@ -152,7 +283,9 @@
       "position": [
         -1.34,
         -4.049
-      ]
+      ],
+      "description": "Large empty room under renovation with windows, exposed ducts, debris and a few plastic chairs.",
+      "photo": "view.ef81b3408a.webp"
     },
     {
       "id": "zone-corridor",
@@ -162,79 +295,92 @@
       "position": [
         -3.14,
         4.851
-      ]
+      ],
+      "description": "Narrow tiled corridor with a wall-mounted fire extinguisher and wooden double doors.",
+      "photo": "view.455562c7bb.webp"
     }
   ],
   "signReading": {
     "model": "claude-opus-5-5",
     "views": [
       {
-        "file": "view.bfbdee915c.webp",
-        "caption": "standing in Hall 920 close to the doorway into Corridor, looking at the door and the wall beside it"
+        "file": "view.ef81b3408a.webp",
+        "caption": "standing in the middle of the room currently called \"Hall 920\" (zone-hall-920), looking south"
       },
       {
-        "file": "view.475662a884.webp",
-        "caption": "same spot in Hall 920, looking up at the area above and beside the doorway into Corridor"
+        "file": "view.455562c7bb.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking west"
       },
       {
-        "file": "view.e7a177a7f4.webp",
-        "caption": "standing in Hall 920 a few steps back from the doorway into Corridor, wider view"
+        "file": "view.0b47961a15.webp",
+        "caption": "standing in the middle of the room currently called \"Hall 920\" (zone-hall-920), looking north"
       },
       {
-        "file": "view.277d0be4d0.webp",
-        "caption": "standing in Hall 920 off to the left of the doorway into Corridor, angled view of the door and the plates around it"
+        "file": "view.4f56f795c0.webp",
+        "caption": "standing in the middle of the room currently called \"Hall 920\" (zone-hall-920), looking east"
       },
       {
-        "file": "view.a23cbead86.webp",
-        "caption": "standing in Hall 920 off to the right of the doorway into Corridor, angled view of the door and the plates around it"
+        "file": "view.98f98159ef.webp",
+        "caption": "standing in the middle of the room currently called \"Hall 920\" (zone-hall-920), looking west"
       },
       {
-        "file": "view.d174c9f9ba.webp",
-        "caption": "standing in Corridor close to the doorway into Hall 920, looking at the door and the wall beside it"
+        "file": "view.7f3a8279ac.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking north"
       },
       {
-        "file": "view.1798655bac.webp",
-        "caption": "same spot in Corridor, looking up at the area above and beside the doorway into Hall 920"
+        "file": "view.8140618793.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking east"
       },
       {
-        "file": "view.eb825396ea.webp",
-        "caption": "standing in Corridor a few steps back from the doorway into Hall 920, wider view"
+        "file": "view.743949537e.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking south"
       },
       {
-        "file": "view.3695b020e5.webp",
-        "caption": "standing in Corridor off to the left of the doorway into Hall 920, angled view of the door and the plates around it"
+        "file": "view.44328cf2a7.webp",
+        "caption": "standing in Hall 920 (zone-hall-920) close to the doorway into Corridor, looking at the door and the wall beside it"
       },
       {
-        "file": "view.90efaa1ecc.webp",
-        "caption": "standing in Corridor off to the right of the doorway into Hall 920, angled view of the door and the plates around it"
+        "file": "view.d863577605.webp",
+        "caption": "same spot in Hall 920 (zone-hall-920), looking up at the area above and beside the doorway into Corridor"
       },
       {
-        "file": "view.f7f5c1dc4c.webp",
-        "caption": "standing in the middle of the room currently called \"Hall 920\", looking north"
+        "file": "view.c1b4951166.webp",
+        "caption": "standing in Hall 920 (zone-hall-920) off to the left of the doorway into Corridor, angled view of the door and the plates around it"
       },
       {
-        "file": "view.b79fab6875.webp",
-        "caption": "standing in the middle of the room currently called \"Hall 920\", looking east"
+        "file": "view.f7874bf062.webp",
+        "caption": "standing in Hall 920 (zone-hall-920) off to the right of the doorway into Corridor, angled view of the door and the plates around it"
+      },
+      {
+        "file": "view.fef8029bfc.webp",
+        "caption": "standing in Corridor (zone-corridor) close to the doorway into Hall 920, looking at the door and the wall beside it"
+      },
+      {
+        "file": "view.5708c162aa.webp",
+        "caption": "same spot in Corridor (zone-corridor), looking up at the area above and beside the doorway into Hall 920"
       }
     ],
     "rooms": [
       {
         "zoneId": "zone-hall-920",
-        "name": "920",
+        "name": "Room 920",
         "kind": "Room",
-        "evidence": "Image 10 (Corridor side) shows an oval plate above the doorway into this room reading \"92\" with the last digit hidden by a scan artifact. Image 9 shows the same plate at an angle, but it is not clearly legible. Partial reading is consistent with the existing name 920. Inside (images 11-14) is a large open space under renovation, with no desks or seating.",
+        "evidence": "Door plate above the doorway, seen from the corridor in image 15, reads \"92\" with the last digit hidden by a scan artifact; image 14 shows a similar, blurry plate.",
         "confidence": "medium",
-        "applied": false
+        "applied": false,
+        "description": "Large empty room under renovation with windows, exposed ducts, debris and a few plastic chairs."
       },
       {
         "zoneId": "zone-corridor",
         "name": "",
         "kind": "Corridor",
-        "evidence": "No legible sign for this space. It is long and narrow, with a fire extinguisher, doors along one wall and cable trays overhead (images 8, 18).",
-        "confidence": "medium",
-        "applied": false
+        "evidence": "No legible sign for the corridor itself; long, narrow tiled passage in image 7.",
+        "confidence": "low",
+        "applied": false,
+        "description": "Narrow tiled corridor with a wall-mounted fire extinguisher and wooden double doors."
       }
-    ]
+    ],
+    "spotted": 7
   },
   "tour": [
     "front-left-corner",
@@ -268,35 +414,35 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 55.2
+      "ms": 24.9
     },
     {
       "stage": "Extract geometry",
-      "ms": 220.9
+      "ms": 241.9
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 49.6
+      "ms": 55.3
     },
     {
       "stage": "Align walls to axes",
-      "ms": 41.2
+      "ms": 42.5
     },
     {
       "stage": "Build walkability grid",
-      "ms": 419.3
+      "ms": 425
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 22.1
+      "ms": 24.9
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 43.3
+      "ms": 40
     },
     {
       "stage": "Place points of interest",
-      "ms": 7.7
+      "ms": 6.2
     },
     {
       "stage": "Normalise scene",
@@ -304,27 +450,35 @@
     },
     {
       "stage": "Remove floating junk",
-      "ms": 574
+      "ms": 555.1
     },
     {
-      "stage": "Read signs with Claude",
-      "ms": 22714.2
+      "stage": "Render cover view",
+      "ms": 434.3
+    },
+    {
+      "stage": "Claude looks around",
+      "ms": 26555.6
+    },
+    {
+      "stage": "Place what Claude spotted",
+      "ms": 7.4
     },
     {
       "stage": "Render top down plan",
-      "ms": 925
+      "ms": 864.7
     },
     {
       "stage": "Optimise for web",
-      "ms": 2346.5
+      "ms": 2365.8
     },
     {
       "stage": "Encode GLB",
-      "ms": 46.4
+      "ms": 44.2
     },
     {
       "stage": "Render floor plan",
-      "ms": 31.1
+      "ms": 35.3
     }
   ]
 }

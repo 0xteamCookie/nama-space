@@ -12,13 +12,14 @@
     "mode": "Space",
     "capturedAt": "2026-10-31"
   },
-  "processedAt": "2026-12-14T18:55:40.622Z",
+  "processedAt": "2026-12-15T04:46:35.805Z",
   "pipelineVersion": "0.1.0",
   "assets": {
     "scene": "scene.79d8d9591a.glb",
     "plan": "plan.bf4a7a45b6.webp",
     "floorplan": "floorplan.7ef1505ce4.png",
-    "navGrid": "nav.8b4eac4d02.json"
+    "navGrid": "nav.8b4eac4d02.json",
+    "cover": "cover.9113b0306c.webp"
   },
   "planBounds": {
     "minX": -1.854,
@@ -51,7 +52,72 @@
     ],
     "yaw": 0.0454
   },
-  "pois": [],
+  "pois": [
+    {
+      "id": "window",
+      "name": "Window",
+      "category": "Other",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        -0.254,
+        -8.262
+      ],
+      "source": "claude",
+      "anchor": [
+        -0.3,
+        1.484,
+        -8.579
+      ]
+    },
+    {
+      "id": "room-903-door",
+      "name": "Room 903 door",
+      "category": "Other",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        1.146,
+        -2.662
+      ],
+      "source": "claude",
+      "anchor": [
+        1.352,
+        1.366,
+        -2.68
+      ]
+    },
+    {
+      "id": "waste-bin",
+      "name": "Waste bin",
+      "category": "Other",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        0.946,
+        -0.962
+      ],
+      "source": "claude",
+      "anchor": [
+        1.162,
+        0.258,
+        -0.74
+      ]
+    },
+    {
+      "id": "shoe-rack-area",
+      "name": "Shoe rack area",
+      "category": "Other",
+      "description": "Spotted by Claude in Corridor",
+      "position": [
+        -0.754,
+        -0.062
+      ],
+      "source": "claude",
+      "anchor": [
+        -0.837,
+        0.071,
+        -0.042
+      ]
+    }
+  ],
   "zones": [
     {
       "id": "zone-corridor",
@@ -61,73 +127,80 @@
       "position": [
         0.046,
         -2.662
-      ]
+      ],
+      "description": "Long tiled hallway lined with numbered room doors, small bins and a barred window at the north end.",
+      "photo": "view.8185e27496.webp"
     },
     {
       "id": "zone-room",
-      "name": "Room",
+      "name": "916",
       "category": "Room",
       "area": 4.5,
       "position": [
         -0.854,
         6.938
-      ]
+      ],
+      "description": "Small room or doorway area by door 916, poorly captured in the scan.",
+      "photo": "view.1678f9b1e4.webp"
     }
   ],
   "signReading": {
     "model": "claude-opus-5-5",
     "views": [
       {
-        "file": "view.f2d7a4ef30.webp",
-        "caption": "standing in the middle of the room currently called \"Corridor\", looking north"
+        "file": "view.8185e27496.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking north"
       },
       {
-        "file": "view.a32dd0ea88.webp",
-        "caption": "standing in the middle of the room currently called \"Corridor\", looking east"
+        "file": "view.1678f9b1e4.webp",
+        "caption": "standing in the middle of the room currently called \"Room\" (zone-room), looking east"
       },
       {
-        "file": "view.cbd2cd2231.webp",
-        "caption": "standing in the middle of the room currently called \"Corridor\", looking south"
+        "file": "view.fed64a9398.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking east"
       },
       {
-        "file": "view.4e266f9d87.webp",
-        "caption": "standing in the middle of the room currently called \"Corridor\", looking west"
+        "file": "view.56c77f5b09.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking south"
       },
       {
-        "file": "view.7f0c97ddf6.webp",
-        "caption": "standing in the middle of the room currently called \"Room\", looking north"
+        "file": "view.d97c8ee793.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking west"
       },
       {
-        "file": "view.ac5cc8a180.webp",
-        "caption": "standing in the middle of the room currently called \"Room\", looking east"
+        "file": "view.8d4893a8de.webp",
+        "caption": "standing in the middle of the room currently called \"Room\" (zone-room), looking north"
       },
       {
-        "file": "view.414760bcc1.webp",
-        "caption": "standing in the middle of the room currently called \"Room\", looking south"
+        "file": "view.edb300e4fa.webp",
+        "caption": "standing in the middle of the room currently called \"Room\" (zone-room), looking south"
       },
       {
-        "file": "view.3d0c634da6.webp",
-        "caption": "standing in the middle of the room currently called \"Room\", looking west"
+        "file": "view.99c8791e9d.webp",
+        "caption": "standing in the middle of the room currently called \"Room\" (zone-room), looking west"
       }
     ],
     "rooms": [
       {
         "zoneId": "zone-corridor",
-        "name": "",
+        "name": "Corridor",
         "kind": "Corridor",
-        "evidence": "Long, narrow hallway lined on both sides with wooden doors, a window at the north end, and shoes along the wall (Images 1, 3). Door plates name the rooms behind those doors, not the corridor itself: \"903\" is clearly legible beside the east door in Image 2. Other plates in Images 1, 3 and 4 are too blurry to read reliably. No sign names the corridor.",
+        "evidence": "Long narrow hallway lined with numbered doors; door plate \"903\" legible in image 1, other plates (e.g. image 3) not fully legible.",
         "confidence": "medium",
-        "applied": false
+        "applied": false,
+        "description": "Long tiled hallway lined with numbered room doors, small bins and a barred window at the north end."
       },
       {
         "zoneId": "zone-room",
-        "name": "",
-        "kind": "Corridor",
-        "evidence": "The zone is small (5 m2) and mostly unscanned (Images 7, 8 are nearly empty). Image 5 looks north along a continuing hallway with doors on the right. Image 6 shows a door with a plate reading \"916\" mounted on the wall beside it. This means the viewpoint is on the corridor side of door 916, so the zone appears to be an extension or alcove of the corridor rather than room 916 itself.",
-        "confidence": "low",
-        "applied": false
+        "name": "916",
+        "kind": "Room",
+        "evidence": "Door plate reading \"916\" beside the door in image 5.",
+        "confidence": "medium",
+        "applied": true,
+        "description": "Small room or doorway area by door 916, poorly captured in the scan."
       }
-    ]
+    ],
+    "spotted": 4
   },
   "tour": [
     "zone-corridor",
@@ -157,35 +230,35 @@
   "timings": [
     {
       "stage": "Load and stitch scans",
-      "ms": 9.7
+      "ms": 4.6
     },
     {
       "stage": "Extract geometry",
-      "ms": 71.3
+      "ms": 67.3
     },
     {
       "stage": "Detect floor and ceiling",
-      "ms": 36.1
+      "ms": 26.6
     },
     {
       "stage": "Align walls to axes",
-      "ms": 20.5
+      "ms": 17.5
     },
     {
       "stage": "Build walkability grid",
-      "ms": 114.6
+      "ms": 97.5
     },
     {
       "stage": "Detect rooms and corridors",
-      "ms": 2
+      "ms": 2.7
     },
     {
       "stage": "Find doors, ways out, stairs",
-      "ms": 10.2
+      "ms": 12.6
     },
     {
       "stage": "Place points of interest",
-      "ms": 0.1
+      "ms": 0
     },
     {
       "stage": "Normalise scene",
@@ -193,27 +266,35 @@
     },
     {
       "stage": "Remove floating junk",
-      "ms": 166.9
+      "ms": 134
     },
     {
-      "stage": "Read signs with Claude",
-      "ms": 9944.3
+      "stage": "Render cover view",
+      "ms": 332.4
+    },
+    {
+      "stage": "Claude looks around",
+      "ms": 11542.1
+    },
+    {
+      "stage": "Place what Claude spotted",
+      "ms": 1.3
     },
     {
       "stage": "Render top down plan",
-      "ms": 279.7
+      "ms": 236.5
     },
     {
       "stage": "Optimise for web",
-      "ms": 1511.4
+      "ms": 1337
     },
     {
       "stage": "Encode GLB",
-      "ms": 13.5
+      "ms": 12.5
     },
     {
       "stage": "Render floor plan",
-      "ms": 28.8
+      "ms": 6.3
     }
   ]
 }
