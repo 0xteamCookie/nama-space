@@ -16,7 +16,7 @@ export const DEFAULT_ZONE_OPTIONS: ZoneOptions = { coreClearance: 0.55, minArea:
 export interface ZoneResult {
   /** Zone index + 1 per grid cell, 0 where there is no floor. */
   labels: Uint8Array;
-  zones: Omit<Zone, 'name' | 'id'>[];
+  zones: Omit<Zone, 'name' | 'id' | 'description' | 'photo'>[];
 }
 
 const floorCell = (c: number) => c === Cell.Walkable || c === Cell.Clearance;
@@ -226,7 +226,7 @@ export function detectZones(grid: NavGrid, opts: ZoneOptions = DEFAULT_ZONE_OPTI
  */
 export function nameZones(
   grid: NavGrid,
-  zones: Omit<Zone, 'name' | 'id'>[],
+  zones: Omit<Zone, 'name' | 'id' | 'description' | 'photo'>[],
   named: { name: string; category?: string; at: [number, number] }[],
 ): Zone[] {
   const names = new Map<number, { name: string; category?: string }>();
@@ -255,7 +255,7 @@ export function nameZones(
     let id = `zone-${slug(name)}`;
     for (let j = 2; used.has(id); j++) id = `zone-${slug(name)}-${j}`;
     used.add(id);
-    result[k] = { id, name, category, area: z.area, position: z.position };
+    result[k] = { id, name, category, area: z.area, position: z.position, description: '', photo: '' };
   }
   return result;
 }

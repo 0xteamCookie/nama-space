@@ -19,7 +19,7 @@
   "options": {
     "lighting": "lit",
     "maxTextureSize": 2048,
-    "readSigns": false
+    "readSigns": true
   },
   "zones": [
     {

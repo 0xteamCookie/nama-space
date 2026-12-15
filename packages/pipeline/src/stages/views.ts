@@ -17,6 +17,17 @@ const NEAR = 0.05;
  * walls, so signs can be read without a GPU on the processing machine.
  */
 export async function renderView(surfaces: Surface[], cam: ViewCamera): Promise<Buffer> {
+  return (await renderViewWithDepth(surfaces, cam)).jpg;
+}
+
+export interface RenderedView {
+  jpg: Buffer;
+  /** The world point seen at pixel (x, y) of the image, or null where the view shows background. */
+  pick: (x: number, y: number) => [number, number, number] | null;
+}
+
+/** Same as renderView, but keeps the depth buffer so pixels Claude points at can be placed in the room. */
+export async function renderViewWithDepth(surfaces: Surface[], cam: ViewCamera): Promise<RenderedView> {
   const { width: W, height: H } = cam;
   const [ex, ey, ez] = cam.eye;
   let fx = cam.target[0] - ex, fy = cam.target[1] - ey, fz = cam.target[2] - ez;
@@ -53,6 +64,18 @@ export async function renderView(surfaces: Surface[], cam: ViewCamera): Promise<
         pz[k] = zc;
       }
       if (behind) continue;
+      // Untextured models carry no baked light, so shade each face by its orientation: walls facing
+      // different ways read as different tones, floors a little brighter. Scans keep their own light.
+      let shade = 0.85;
+      if (!s.tex) {
+        const o = t * 9;
+        const ax = pos[o + 3]! - pos[o]!, ay = pos[o + 4]! - pos[o + 1]!, az = pos[o + 5]! - pos[o + 2]!;
+        const bx = pos[o + 6]! - pos[o]!, by = pos[o + 7]! - pos[o + 1]!, bz = pos[o + 8]! - pos[o + 2]!;
+        let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        shade = 0.6 + 0.28 * Math.abs(nx * 0.55 + nz * 0.83) + 0.14 * Math.abs(ny);
+      }
       const area = (px[1]! - px[0]!) * (py[2]! - py[0]!) - (px[2]! - px[0]!) * (py[1]! - py[0]!);
       if (Math.abs(area) < 1e-6) continue;
       const bx0 = Math.max(0, Math.floor(Math.min(px[0]!, px[1]!, px[2]!)));
@@ -74,10 +97,29 @@ export async function renderView(surfaces: Surface[], cam: ViewCamera): Promise<
           invDepth[k] = id;
           // Perspective correct weights.
           const c0 = (w0 * iz0) / id, c1 = (w1 * iz1) / id, c2 = (w2 * iz2) / id;
-          sampleColour(s, t, c0, c1, c2, 0.85, rgb, k * 3);
+          sampleColour(s, t, c0, c1, c2, shade, rgb, k * 3);
         }
       }
     }
   }
-  return sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 88 }).toBuffer();
+  const jpg = await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 88 }).toBuffer();
+  const pick = (x: number, y: number): [number, number, number] | null => {
+    // Search a small neighbourhood: a point aimed at a thin object can land just off it.
+    const cx = Math.round(x), cy = Math.round(y);
+    let best = 0;
+    for (let r = 0; r <= 6 && best === 0; r += 2) {
+      for (let yy = cy - r; yy <= cy + r; yy++) {
+        for (let xx = cx - r; xx <= cx + r; xx++) {
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+          best = Math.max(best, invDepth[yy * W + xx]!);
+        }
+      }
+    }
+    if (best === 0) return null;
+    const zc = 1 / best;
+    const xc = ((x - W / 2) / focal) * zc;
+    const yc = ((H / 2 - y) / focal) * zc;
+    return [ex + fx * zc + rx * xc + ux * yc, ey + fy * zc + uy * yc, ez + fz * zc + rz * xc + uz * yc];
+  };
+  return { jpg, pick };
 }

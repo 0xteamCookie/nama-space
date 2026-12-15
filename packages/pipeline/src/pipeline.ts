@@ -26,6 +26,8 @@ import { renderFloorplan } from './stages/floorplan.ts';
 import { renderTopDown } from './stages/topdown.ts';
 import { removeStrayGeometry } from './stages/cleanup.ts';
 import { canReadSigns, readSigns, SIGN_MODEL, type SignResult } from './stages/signs.ts';
+import { collectSurfaces } from './stages/surfaces.ts';
+import { renderView, renderViewWithDepth } from './stages/views.ts';
 import { applyNormalisation, documentStats, extractTriangles, getIO, loadParts, markUnlit, optimise } from './stages/gltf.ts';
 import { formatBytes, silentLogger, type Logger } from './log.ts';
 import { slug } from './config.ts';
@@ -106,7 +108,8 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   }, (list) => list.map((z) => `${z.name} ${Math.round(z.area)} m2`).join(', '));
 
   // No named places in the config: place waypoints automatically so search and the tour still work.
-  let poiInputs: { name: string; category: string; description: string; position: [number, number] }[] = config.pois;
+  type PoiInput = { name: string; category: string; description: string; position: [number, number]; source?: 'config' | 'auto' | 'claude' };
+  let poiInputs: PoiInput[] = config.pois.map((p) => ({ ...p, source: 'config' as const }));
   let autoStart: [number, number] | null = null;
   // With several rooms the rooms themselves are the tour; waypoints help single open spaces.
   if (poiInputs.length === 0 && opts.autoWaypoints && zones.length < 2) {
@@ -114,7 +117,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
       a ? a.points.map((p) => p.name).join(', ') : 'not enough open floor',
     );
     if (auto && auto.points.length >= 2) {
-      poiInputs = auto.points;
+      poiInputs = auto.points.map((p) => ({ ...p, source: 'auto' as const }));
       autoStart = auto.start;
     }
   }
@@ -128,7 +131,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
     // Only landmarks you can actually walk to from the main floor.
     const reachable = landmarks.filter((l) => findPath(nav.grid, [nav.spawn.x, nav.spawn.z], l.position));
     doors = reachable.filter((l) => l.between).map((l) => ({ position: l.position, between: l.between! }));
-    poiInputs = [...poiInputs, ...reachable.filter((l) => !poiInputs.some((p) => near(p.position, l.position)))];
+    poiInputs = [...poiInputs, ...reachable.filter((l) => !poiInputs.some((p) => near(p.position, l.position))).map((l) => ({ ...l, source: 'auto' as const }))];
   }
 
   // Start point: the configured spot (snapped onto open floor) or the most open spot found by the grid.
@@ -154,12 +157,12 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
       const cell = nearestPassable(nav.grid, p.position[0], p.position[1]);
       if (!cell) {
         logger.warn(`POI "${p.name}" is not near any floor; kept where it was placed`);
-        return { id, ...p };
+        return { id, ...p, source: p.source ?? 'config', anchor: null };
       }
       const [x, z] = nav.grid.cellToWorld(cell[0], cell[1]);
       if (Math.hypot(x - p.position[0], z - p.position[1]) > 1.5) logger.warn(`POI "${p.name}" moved more than 1.5 m to reach open floor`);
       if (!findPath(nav.grid, [start.x, start.z], [x, z])) logger.warn(`POI "${p.name}" cannot be reached from the start point`);
-      return { id, ...p, position: [round(x), round(z)] as [number, number] };
+      return { id, ...p, source: p.source ?? 'config', anchor: null, position: [round(x), round(z)] as [number, number] };
     });
   }, (list) => `${list.length} place(s)`);
 
@@ -187,22 +190,56 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   await timed('Remove floating junk', () => removeStrayGeometry(doc, nav.grid), (c) =>
     c.pieces ? `${c.pieces} piece(s), ${c.triangles.toLocaleString()} triangles` : 'none found',
   );
-  // Read room names off signs and door plates with Claude, from photos taken inside the cleaned scan.
+  const surfaces = await collectSurfaces(doc);
+  // A first person view from the start point, for the space's card and link previews.
+  const cover = await timed('Render cover view', async () => {
+    const h = nav.grid.heightAt(...nav.grid.worldToCell(start.x, start.z)) + opts.eyeHeight;
+    // Try eight headings from the start and keep the most open one, so the card shows the room, not a wall.
+    let bestYaw = start.yaw;
+    let bestDepth = -1;
+    for (let k = 0; k < 8; k++) {
+      const yaw = start.yaw + (k * Math.PI) / 4;
+      const probe = await renderViewWithDepth(surfaces, { eye: [start.x, h, start.z], target: [start.x - Math.sin(yaw) * 4, h - 0.35, start.z - Math.cos(yaw) * 4], fovDeg: 78, width: 96, height: 60 });
+      let sum = 0;
+      for (let y = 10; y < 50; y += 4) for (let x = 6; x < 90; x += 6) {
+        const pt = probe.pick(x, y);
+        sum += pt ? Math.min(12, Math.hypot(pt[0] - start.x, pt[2] - start.z)) : 2;
+      }
+      if (sum > bestDepth + 1e-6) {
+        bestDepth = sum;
+        bestYaw = yaw;
+      }
+    }
+    const fx = -Math.sin(bestYaw), fz = -Math.cos(bestYaw);
+    const jpg = await renderView(surfaces, { eye: [start.x, h, start.z], target: [start.x + fx * 4, h - 0.35, start.z + fz * 4], fovDeg: 78, width: 1280, height: 800 });
+    return (await import('sharp')).default(jpg).webp({ quality: 80 }).toBuffer();
+  }, (b) => formatBytes(b.byteLength));
+
+  // Claude looks around the cleaned scan: reads signs to name rooms, describes each room, and spots
+  // useful things (exits, fire extinguishers, boards, water) which become places you can search for.
   let signs: SignResult | null = null;
   const applied = new Set<string>();
+  let spotted = 0;
   if (opts.readSigns && zones.length) {
     if (!canReadSigns()) {
-      logger.info('No ANTHROPIC_API_KEY set, so room names come from geometry. Set it to read signs.');
+      logger.info('No ANTHROPIC_API_KEY set, so room names come from geometry. Set it to let Claude look around.');
     } else {
       signs = await timed(
-        'Read signs with Claude',
-        () => readSigns(doc, nav.grid, zones, doors).catch((err: Error) => {
-          logger.warn(`Sign reading skipped: ${err.message}. Room names come from geometry.`);
+        'Claude looks around',
+        () => readSigns(surfaces, nav.grid, zones, doors).catch((err: Error) => {
+          logger.warn(`Claude skipped: ${err.message}. Room names come from geometry.`);
           return null;
         }),
-        (r) => (r ? r.rooms.map((x) => `${x.name || x.kind} (${x.confidence})`).join(', ') : 'skipped'),
+        (r) => (r ? `${r.rooms.map((x) => `${x.name || x.kind} (${x.confidence})`).join(', ')}; spotted ${r.features.length}` : 'skipped'),
       );
-      if (signs) renameFromSigns(signs, zones, pois, config, nav.grid, applied);
+      if (signs) {
+        renameFromSigns(signs, zones, pois, config, nav.grid, applied);
+        for (const reading of signs.rooms) {
+          const zone = zones.find((zn) => zn.id === reading.zoneId);
+          if (zone && reading.description) zone.description = reading.description;
+        }
+        spotted = await timed('Place what Claude spotted', () => placeSpotted(signs!, pois, zones, nav.grid, [start.x, start.z]), (n) => `${n} place(s)`);
+      }
     }
   }
 
@@ -219,7 +256,12 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
   const outDir = path.resolve(outRoot, config.id);
   const navJson = JSON.stringify(nav.grid.toFile());
   const viewFiles = (signs?.views ?? []).map((v) => ({ file: hashed('view', '.webp', v.image), caption: v.caption, image: v.image }));
+  for (const [zoneId, index] of Object.entries(signs?.photos ?? {})) {
+    const zone = zones.find((zn) => zn.id === zoneId);
+    if (zone && viewFiles[index]) zone.photo = viewFiles[index].file;
+  }
   const assets = {
+    cover: hashed('cover', '.webp', cover),
     scene: hashed('scene', '.glb', glb),
     plan: hashed('plan', '.webp', plan.png),
     floorplan: hashed('floorplan', '.png', floorplan),
@@ -252,6 +294,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
           model: SIGN_MODEL,
           views: viewFiles.map(({ file, caption }) => ({ file, caption })),
           rooms: signs.rooms.map((x) => ({ ...x, applied: applied.has(x.zoneId) })),
+          spotted,
         }
       : null,
     tour,
@@ -267,6 +310,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
       fs.writeFile(path.join(outDir, assets.scene), glb),
       fs.writeFile(path.join(outDir, assets.floorplan), floorplan),
       fs.writeFile(path.join(outDir, assets.plan), plan.png),
+      fs.writeFile(path.join(outDir, assets.cover), cover),
       ...viewFiles.map((v) => fs.writeFile(path.join(outDir, v.file), v.image)),
       fs.writeFile(path.join(outDir, assets.navGrid), navJson),
       fs.writeFile(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n'),
@@ -345,6 +389,44 @@ async function autoStitch(inputDir: string, input: SpaceConfig['parts'], logger:
     notes.push(`${l.part.file} ${Math.round(p.agreement * 100)}% walls agree`);
   }
   return { parts: out, summary: notes.join(', ') };
+}
+
+/**
+ * Turns what Claude spotted into places: each goes on the nearest open floor in its room, as long as a
+ * route reaches it from the start and nothing with the same name is already within 1.5 m.
+ */
+function placeSpotted(
+  signs: SignResult,
+  pois: SpaceManifest['pois'],
+  zones: SpaceManifest['zones'],
+  grid: import('@namma/core').NavGrid,
+  from: [number, number],
+): number {
+  const ids = new Set(pois.map((p) => p.id));
+  let added = 0;
+  for (const f of signs.features) {
+    const zone = zones.find((zn) => zn.id === f.zoneId);
+    const cell = nearestPassable(grid, f.point[0], f.point[2]);
+    if (!zone || !cell) continue;
+    const [x, z] = grid.cellToWorld(cell[0], cell[1]);
+    if (Math.hypot(x - f.point[0], z - f.point[2]) > 2.5) continue;
+    if (pois.some((p) => p.name.toLowerCase() === f.label.toLowerCase() && Math.hypot(p.position[0] - x, p.position[1] - z) < 1.5)) continue;
+    if (!findPath(grid, from, [x, z])) continue;
+    let id = slug(f.label) || 'place';
+    for (let k = 2; ids.has(id); k++) id = `${slug(f.label)}-${k}`;
+    ids.add(id);
+    pois.push({
+      id,
+      name: f.label,
+      category: f.category,
+      description: `Spotted by Claude in ${zone.name}`,
+      position: [round(x), round(z)],
+      source: 'claude',
+      anchor: [round(f.point[0]), round(f.point[1]), round(f.point[2])],
+    });
+    added++;
+  }
+  return added;
 }
 
 const GENERIC = /^(Room|Corridor|Hall|Lecture hall)( \d+)?$/;
