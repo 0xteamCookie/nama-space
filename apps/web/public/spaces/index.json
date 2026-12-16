@@ -1,6 +1,20 @@
 {
   "spaces": [
     {
+      "id": "auditorium",
+      "name": "Auditorium",
+      "description": "Captured on site for the Techfest final.",
+      "location": "IIT Bombay",
+      "processedAt": "2026-12-16T18:01:36.235Z",
+      "walkableArea": 74.01,
+      "triangles": 470774,
+      "cover": "cover.7b6d4ef4d8.webp",
+      "rooms": 3,
+      "places": 14,
+      "aiPlaces": 10,
+      "credit": ""
+    },
+    {
       "id": "classroom-corridor",
       "name": "Classroom and Corridor",
       "description": "A classroom and the corridor outside it, captured in one continuous walk through the doorway.",
