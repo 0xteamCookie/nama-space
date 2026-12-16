@@ -147,6 +147,9 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
     }
   }
 
+  const excluded = (name: string) => config.excludePlaces.some((x) => name.toLowerCase().includes(x.toLowerCase()));
+  poiInputs = poiInputs.filter((p) => p.source === 'config' || !excluded(p.name));
+
   // Places of interest: snap each onto reachable floor and check a route exists from the start point.
   const pois = await timed('Place points of interest', () => {
     const used = new Set<string>();
@@ -238,7 +241,7 @@ export async function runPipeline({ inputDir, outRoot, config, logger = silentLo
           const zone = zones.find((zn) => zn.id === reading.zoneId);
           if (zone && reading.description) zone.description = reading.description;
         }
-        spotted = await timed('Place what Claude spotted', () => placeSpotted(signs!, pois, zones, nav.grid, [start.x, start.z]), (n) => `${n} place(s)`);
+        spotted = await timed('Place what Claude spotted', () => placeSpotted(signs!, pois, zones, nav.grid, [start.x, start.z], config.excludePlaces), (n) => `${n} place(s)`);
       }
     }
   }
@@ -401,6 +404,7 @@ function placeSpotted(
   zones: SpaceManifest['zones'],
   grid: import('@namma/core').NavGrid,
   from: [number, number],
+  excluded: string[],
 ): number {
   const ids = new Set(pois.map((p) => p.id));
   let added = 0;
@@ -410,6 +414,7 @@ function placeSpotted(
     if (!zone || !cell) continue;
     const [x, z] = grid.cellToWorld(cell[0], cell[1]);
     if (Math.hypot(x - f.point[0], z - f.point[2]) > 2.5) continue;
+    if (excluded.some((x) => f.label.toLowerCase().includes(x.toLowerCase()))) continue;
     if (pois.some((p) => p.name.toLowerCase() === f.label.toLowerCase() && Math.hypot(p.position[0] - x, p.position[1] - z) < 1.5)) continue;
     if (!findPath(grid, from, [x, z])) continue;
     let id = slug(f.label) || 'place';

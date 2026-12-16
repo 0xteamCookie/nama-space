@@ -54,8 +54,16 @@ export function findLandmarks(grid: NavGrid, zones: Zone[]): Landmark[] {
     }
     for (const [key, list] of edges) {
       const [a, b] = key.split('-').map(Number) as [number, number];
-      const clusters = cluster(list, w, 2).filter((c) => c.length >= 4);
-      clusters.sort((p, q) => q.length - p.length);
+      const found = cluster(list, w, 2).filter((c) => c.length >= 4);
+      found.sort((p, q) => q.length - p.length);
+      // Gaps between seat rows or furniture along one boundary are one way through, not several doors:
+      // keep the largest gap and drop any smaller one within 2.5 m of a kept one.
+      const kept: { c: number[]; at: [number, number] }[] = [];
+      for (const c of found) {
+        const at = centroid(c, cellPos);
+        if (!kept.some((k) => Math.hypot(k.at[0] - at[0], k.at[1] - at[1]) < 2.5)) kept.push({ c, at });
+      }
+      const clusters = kept.map((k) => k.c);
       clusters.forEach((c, k) => {
         const [x, z] = centroid(c, cellPos);
         const za = zones[a - 1]!;

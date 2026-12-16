@@ -92,6 +92,11 @@ export const SpaceConfigSchema = z.object({
       }),
     )
     .default([]),
+  /**
+   * Automatic places to leave out: any found place (door, stairs, open end, or something Claude spotted)
+   * whose name contains one of these strings, ignoring case. For fixing a venue quickly on the day.
+   */
+  excludePlaces: z.array(z.string().min(1)).default([]),
   options: PipelineOptionsSchema.default(PipelineOptionsSchema.parse({})),
 });
 
