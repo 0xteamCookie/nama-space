@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Deck } from '@/components/pitch/Deck';
 import { getManifest, listSpaces } from '@/lib/spaces';
 import { LANDMARK_CATEGORIES } from '@namma/core';
-import { VENUE_CAPTURE, VENUE_SPACE_ID } from './venue';
+import { VENUE_ALSO, VENUE_CAPTURE, VENUE_SPACE_ID } from './venue';
 
 export const metadata: Metadata = { title: 'Pitch' };
 
@@ -19,7 +19,8 @@ export default async function PitchPage() {
     roomNames: m?.zones.map((z) => z.name) ?? [],
     places: m?.pois.length ?? 0,
     spotted: m?.pois.filter((p) => p.source === 'claude').length ?? 0,
-    spottedNames: m?.pois.filter((p) => p.source === 'claude').map((p) => p.name) ?? [],
+    spottedNames: [...new Set(m?.pois.filter((p) => p.source === 'claude').map((p) => p.name) ?? [])],
+    also: VENUE_ALSO,
     descriptions: m?.zones.filter((z) => z.description).map((z) => ({ name: z.name, text: z.description })) ?? [],
     landmarks: m?.pois.filter((p) => LANDMARK_CATEGORIES.includes(p.category)).length ?? 0,
     walkable: m?.floor.walkableArea ?? 0,

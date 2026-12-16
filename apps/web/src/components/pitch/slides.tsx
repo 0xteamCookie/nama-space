@@ -12,6 +12,7 @@ export interface PitchStats {
   landmarks: number;
   spotted: number;
   spottedNames: string[];
+  also: string;
   descriptions: { name: string; text: string }[];
   walkable: number;
   seconds: number;
@@ -146,7 +147,7 @@ export const SLIDES: Slide[] = [
       '1. Let the guided tour run for ten seconds. Say: "Nobody set this up by hand. The rooms and doors were found from the scan."',
       '2. Press a key to take over, walk into a wall: "Real collision, not a model viewer."',
       '3. Press Tab. Click a room: the panel shows a photo from the scan, Claude\'s one line description, and what is inside.',
-      '4. Click the ask bar and type "is there a fire extinguisher near me?". Read Claude\'s answer out loud, then press Route.',
+      '4. Click the ask bar and type "where is the nearest fire exit?". Read Claude\'s answer out loud, then press Route and follow it up the aisle.',
       '5. Follow the route through a doorway. Take a wrong turn on purpose and let it reroute.',
       '6. Point at a green label on a wall: "Claude spotted this in the scan and placed it in 3D from the photo\'s depth."',
       '7. Search a room name with a typo to show plain search still works without AI.',
@@ -170,7 +171,7 @@ export const SLIDES: Slide[] = [
           <p className={styles.url}>{s.siteUrl}/spaces/{s.venueId}</p>
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.shot} src="/pitch/walk-house.jpg" alt="Walking a route in the viewer" />
+        <img className={styles.shot} src="/pitch/walk-auditorium.jpg" alt="Guided tour in the auditorium captured today" />
       </div>
     ),
   },
@@ -221,6 +222,7 @@ export const SLIDES: Slide[] = [
           Unzips the exports, joins the scans automatically, cleans them, finds rooms, doors and stairs, lets Claude look around, compresses{' '}
           {s.rawMb.toFixed(0)} MB of scans to {s.webMb.toFixed(1)} MB and deploys. Rooms: {s.roomNames.join(', ')}.
         </p>
+        {s.also ? <p className={styles.small}>{s.also}</p> : null}
       </div>
     ),
   },
@@ -309,9 +311,9 @@ export const SLIDES: Slide[] = [
         </div>
         <div className={styles.pair}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/pitch/panel.jpg" alt="Room panel with a photo from the scan and Claude's description" />
+          <img src="/pitch/panel-auditorium.jpg" alt="Auditorium room panel with a photo from the scan and Claude's description" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/pitch/ask.jpg" alt="Asking for a fire extinguisher and getting a route" />
+          <img src="/pitch/ask-auditorium.jpg" alt="Asking for the nearest fire exit and getting a route" />
         </div>
       </div>
     ),
