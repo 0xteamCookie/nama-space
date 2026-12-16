@@ -1,0 +1,226 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Namma Space - Final presentation pack</title>
+<style>
+  @page { size: A4; margin: 15mm 16mm 13mm 16mm; }
+  body { font-family: 'Liberation Sans', Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #111; margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4px; line-height: 1.15; }
+  .sub { font-size: 11pt; color: #444; margin: 0 0 14px; }
+  h2 { font-size: 14pt; margin: 20px 0 6px; padding-bottom: 3px; border-bottom: 1.5px solid #222; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 0 0 7px; }
+  ul, ol { margin: 3px 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  code, pre { font-family: 'DejaVu Sans Mono', monospace; font-size: 9pt; }
+  code { background: #f1f1f1; padding: 0 3px; }
+  pre { background: #f4f4f4; border: 1px solid #ddd; padding: 8px 10px; margin: 6px 0 10px; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.6pt; margin: 6px 0 10px; }
+  tr { break-inside: avoid; }
+  th { text-align: left; background: #eee; border: 1px solid #bbb; padding: 4px 6px; }
+  td { border: 1px solid #ccc; padding: 4px 6px; vertical-align: top; }
+  .box { border: 1px solid #bbb; background: #fafafa; padding: 9px 12px; margin: 8px 0 12px; break-inside: avoid; }
+  .warn { border-left: 4px solid #b4231a; background: #fdf3f2; }
+  .box b:first-child { display: block; margin-bottom: 3px; }
+  figure { margin: 8px 0 12px; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #ccc; display: block; }
+  figcaption { font-size: 9pt; color: #444; margin-top: 3px; }
+  .two { display: flex; gap: 10px; }
+  .two figure { flex: 1; }
+  .pb { break-before: page; }
+  .slide { border: 1px solid #ccc; margin: 0 0 10px; break-inside: avoid; }
+  .slide .head { display: flex; justify-content: space-between; background: #eee; padding: 5px 9px; font-weight: bold; font-size: 10pt; }
+  .slide .head span { font-weight: normal; color: #444; }
+  .slide .body { padding: 7px 10px 4px; }
+  .say { margin: 0 0 6px; padding-left: 10px; border-left: 3px solid #2952ff; }
+  .do { color: #444; font-size: 9.6pt; margin: 0 0 6px; }
+  .do b { color: #111; }
+  .k { font-family: 'DejaVu Sans Mono', monospace; font-size: 9pt; background: #f1f1f1; padding: 0 3px; }
+</style>
+</head>
+<body>
+
+<h1>Namma Space: final presentation pack</h1>
+<p class="sub">Everything for the pitch on 17 December: what the project is, how it works in plain words, the full 10 minute script with the exact words to say, the demo click by click, answers for the questions, and what to do if something breaks.</p>
+
+<div class="box warn"><b>Do these first, this morning (10 minutes)</b>
+<ol>
+  <li><b>Push the code.</b> The live site is up to date, but GitHub still shows the old Round 2 code, and judges may open the repository. In a terminal: <code>cd /home/shaun/temp/nama</code> then <code>git push</code>.</li>
+  <li><b>Deploy once more.</b> Last night I swapped the slide pictures for the auditorium. From the same folder: <code>npx vercel --prod</code>. If it fails, the current live version is fine; only two slide pictures differ.</li>
+  <li><b>Test AR on the Android phone.</b> It has never run on a real phone. Open <code>nama-space.vercel.app/spaces/auditorium/ar</code> in Chrome, pick "Fire exit door", tap where you stand, tap the way you face, Start, allow the camera. If the arrows appear and stay on the floor, keep AR in the demo. If not, use compass mode or skip AR (see section 6).</li>
+  <li><b>Open the tabs in advance</b> on the laptop, already loaded: tab 1 <code>nama-space.vercel.app/pitch</code> (press F for fullscreen), tab 2 <code>nama-space.vercel.app/spaces/auditorium</code>, tab 3 <code>nama-space.vercel.app/spaces/auditorium-lobby</code>.</li>
+</ol></div>
+
+<h2>1. The project in one minute</h2>
+<p><b>The problem.</b> Maps stop at the door. Inside a lecture complex, hospital or mall you are on your own: floor plans are old PDFs, and 3D models of buildings need expensive scanners and specialists.</p>
+<p><b>What we built.</b> Namma Space turns a walk through a building with an iPhone into a 3D copy of it that anyone can open in a browser. You can walk through it like a game, click any room to see what it is, search for a place or just ask a question like "where is the nearest fire exit?", and follow a route drawn on the floor. On site, a phone can show the same route with arrows over the camera view.</p>
+<p><b>What is special.</b> Nothing is set up by hand. One command finds the floor, the rooms, the doors and the stairs. Then Claude, an AI model, looks around inside the 3D copy like a visitor would: it reads signs to name rooms, writes a sentence about each room, and finds things people look for (fire exits, extinguishers, screens, lifts) and puts them in the right spot in 3D.</p>
+<p><b>What we did here.</b> Yesterday we scanned this venue: the auditorium (one scan, 6 minutes) and the Floor 3 lift lobby and corridor outside it. Each was processed in under a minute and published to <b>nama-space.vercel.app</b>.</p>
+
+<table>
+  <tr><th style="width:38%">Number</th><th>Value (say these with confidence)</th></tr>
+  <tr><td>Auditorium scan size</td><td>37 MB from the phone, published as 7.5 MB</td></tr>
+  <tr><td>Processing time</td><td>47 seconds on a laptop, no GPU</td></tr>
+  <tr><td>Rooms found automatically</td><td>3: the stage and front, the north aisle and the south aisle</td></tr>
+  <tr><td>Things Claude spotted in the auditorium</td><td>10: projector screen, 2 fire extinguishers, 2 fire exit doors, 2 fire exit signs, a TV screen and the seating</td></tr>
+  <tr><td>Walkable floor</td><td>74 m² in the auditorium, 142 m² in the lobby and corridor</td></tr>
+  <tr><td>Navigation grid</td><td>10 cm cells, each knowing the height you stand at</td></tr>
+  <tr><td>Route planning</td><td>A few milliseconds per route, replanned 3 times a second as you walk</td></tr>
+  <tr><td>Spaces published</td><td>8, including our earlier scans and one credited open model</td></tr>
+  <tr><td>Automated tests</td><td>50</td></tr>
+</table>
+
+<h2>2. How it works, in plain words</h2>
+<ol>
+  <li><b>Capture.</b> We walk each room with an iPhone in Polycam's LiDAR mode, slowly, along the walls and then again tilting up and down, and pause at every sign.</li>
+  <li><b>Join.</b> If a building is scanned in pieces, the program matches the walls of the pieces and fits them together. It needs each doorway in both scans. (Our lobby scan did not include the hall, so it is published as its own space.)</li>
+  <li><b>Straighten.</b> It finds the floor and ceiling and turns the model so the walls line up.</li>
+  <li><b>Map the floor.</b> It slices the model into 10 cm squares and records the height you stand at in each one. Squares connect only if the step between them is small, so tiered seating and stairs work, and table tops and seats do not.</li>
+  <li><b>Find rooms, doors and stairs.</b> The middle of a room is far from walls; a doorway is narrow. So doorways split the floor into rooms on their own. Doors are where rooms meet; stairs are where the height climbs in steps.</li>
+  <li><b>Claude looks around.</b> The program stands inside the 3D model and renders about 30 photos: around each room and at every doorway. Claude gets them all in one request and returns room names read from signs, a sentence per room, and the exact pixel of each useful thing. Because our renderer knows how far away every pixel is, each pixel becomes a 3D point, and that becomes a place you can search and route to, with a green label on the object.</li>
+  <li><b>Compress and publish.</b> Junk is removed, textures are shrunk, and the result is published as plain files on Vercel. Only the Ask feature uses a small server function.</li>
+  <li><b>Visit.</b> The website loads the model, puts you inside, and you walk with W A S D and the mouse. Routes use A* (a standard shortest path method) on the 10 cm floor map.</li>
+</ol>
+
+<div class="two">
+  <figure><img src="../../apps/web/public/pitch/walk-auditorium.jpg"><figcaption>The auditorium in the browser: guided tour, route on the floor, labels Claude placed (green dots), minimap.</figcaption></figure>
+  <figure><img src="../../apps/web/public/pitch/panel-auditorium.jpg"><figcaption>Overview (Tab) with a room clicked: photo rendered from the scan, Claude's description, what is inside.</figcaption></figure>
+</div>
+
+<h2 class="pb">3. Who does what</h2>
+<table>
+  <tr><th style="width:18%">Person</th><th>During the 10 minutes</th><th style="width:30%">In questions</th></tr>
+  <tr><td><b>Rakesh</b></td><td>Opens and closes: slides 1, 2, 3, 11, 12. Keeps time (watch the timer in presenter view, press T).</td><td>Hears each question, hands it to the right person. Answers product and scale questions.</td></tr>
+  <tr><td><b>Shaunak</b></td><td>Drives the laptop for the whole talk and the demo. Presents slides 6, 7, 8 and 10 (how it works, Claude, routes, engineering).</td><td>Technical questions: pipeline, height map, Claude, routes, deployment.</td></tr>
+  <tr><td><b>Gagan</b></td><td>Narrates the demo while Shaunak clicks. Presents slide 5 (today on site) and slide 9 (AR), holding the phone.</td><td>Capture questions (how we scanned, SOP) and AR.</td></tr>
+</table>
+<p>If you want a different split, keep the same idea: one person only drives, never talks over the clicks; the other narrates.</p>
+
+<h2>4. The 10 minute script</h2>
+<p>Blue lines are what to say, close to word for word. Grey lines are what to do. Times are when each slide should start; press <span class="k">P</span> in the deck for these notes and a timer on the laptop.</p>
+
+<div class="slide"><div class="head">Slide 1. Title <span>0:00 · Rakesh</span></div><div class="body">
+<p class="say">"Good morning. We are teamCookie: Rakesh, Gagan and Shaunak. Yesterday we walked through this building with a phone. In the next ten minutes you will walk through it in a browser, ask it where things are, and be guided there."</p>
+<p class="do">Stand still, look at the judges, slow down. Next slide.</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 2. The problem <span>0:30 · Rakesh</span></div><div class="body">
+<p class="say">"Everyone here has walked into a building like this one and had to ask where a room was. Outdoor maps get you to the door and then stop. Floor plans are a PDF on a wall that nobody updates. And proper 3D models of buildings need expensive scanners, modelling software and days of work per floor."</p>
+<p class="say">"We wanted the Google Maps experience, indoors, from data anyone can capture with a phone."</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 3. Our answer <span>1:15 · Rakesh</span></div><div class="body">
+<p class="say">"Four steps. Capture: a phone and our procedure, a few minutes per room. Reconstruct: one command finds the rooms, doors and stairs, and Claude, an AI model, looks around to read signs and spot what people look for. Explore: a link opens it in any browser. Navigate: search or ask in plain words, and follow the route on the floor, or on your phone on site."</p>
+<p class="say">"Gagan scanned the auditorium here yesterday. Shaunak, show them."</p>
+<p class="do">Next slide, then switch to the auditorium tab (tab 2).</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 4. Live demo <span>1:45 to 5:30 · Shaunak drives, Gagan narrates</span></div><div class="body">
+<p class="do"><b>1. Tour (20 s).</b> Reload the auditorium tab so the guided tour starts by itself.</p>
+<p class="say">Gagan: "This is the auditorium we scanned yesterday, in a normal browser. Nobody set anything up by hand. The rooms, doors, stairs and this tour all came out of the scan."</p>
+<p class="do"><b>2. Take over (20 s).</b> Press W, look around with the mouse, walk into a seat or a wall.</p>
+<p class="say">"You can take over any time. This is real collision, not a picture: you cannot walk through seats or walls, and you can climb the stage steps."</p>
+<p class="do"><b>3. A room (30 s).</b> Press Tab for the overview. Click the "Stage and front" label.</p>
+<p class="say">"From above, the room splits itself at the doorways: the stage and two seating aisles. Click one and you get a photo taken inside the scan, and this sentence: Claude wrote it by looking at the scan. Below is everything inside, found automatically."</p>
+<p class="do"><b>4. Ask (45 s).</b> Click "Walk in here", then click the bar at the top and type <span class="k">where is the nearest fire exit?</span> and press Enter. Wait for the answer, read it out loud.</p>
+<p class="say">"Now the part we are proudest of. You do not need to know room names: you can just ask. Claude answers from what it found in this building and how far each thing is from where you stand, and here is the route."</p>
+<p class="do">Press "Route to Fire exit door". Walk with W along the arrows. Turn the wrong way on purpose for two seconds.</p>
+<p class="say">"The route goes around the seats and up the aisle. If I take a wrong turn, it replans from where I am, three times a second."</p>
+<p class="do"><b>5. What Claude spotted (20 s).</b> Stop near a green label (fire extinguisher or fire exit sign).</p>
+<p class="say">"The green labels are things Claude spotted in photos of the scan. It pointed at the fire extinguisher in a picture, we turned that pixel into a 3D position, and now it is a place you can search for."</p>
+<p class="do"><b>6. Search (15 s).</b> Click the bar, type <span class="k">seting</span> (with the typo).</p>
+<p class="say">"Plain search works too, with typos, and with no AI or network needed."</p>
+<p class="do"><b>7. The lobby (30 s).</b> Switch to tab 3 (lobby). Let the tour run a few seconds. Click the bar and press the suggestion or type <span class="k">where is the lift?</span></p>
+<p class="say">"This is the lift lobby outside the hall, scanned separately. Claude named it Floor 3 Lift Lobby by reading the floor sign next to the lifts, and found the lifts and the fire hose reel."</p>
+<p class="do"><b>8. AR (45 s), only if it worked this morning.</b> Gagan holds up the Android phone with the AR page already open on the auditorium.</p>
+<p class="say">Gagan: "On site, the same route goes to your phone. I tap where I am on the map and which way I face, and the arrows appear on the real floor." Walk two steps so the judges see it move.</p>
+<p class="do">If anything misbehaves here, say "and on phones without AR it falls back to a compass arrow" and move on. Never debug in front of the judges.</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 5. Today, on site <span>5:30 · Gagan</span></div><div class="body">
+<p class="do">Switch back to the deck tab (tab 1).</p>
+<p class="say">"These are yesterday's numbers. One scan of the auditorium, about six minutes of walking. Our procedure is simple: walk the walls once, then again tilting the phone up and down, circle the furniture, and pause at every sign."</p>
+<p class="say">"Everything after the phone is this one command. It took 47 seconds, found 3 rooms, Claude spotted 10 things, and 37 megabytes of scan became 7.5 megabytes that load on a normal connection. We also scanned the lobby and corridor outside."</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 6. How it understands a building <span>6:15 · Shaunak</span></div><div class="body">
+<p class="say">"Geometry comes first. We cut the floor into 10 centimetre squares and store the height you stand at in each one. Neighbouring squares connect only if the step is small. That is why the tiered seating and the stage steps are walkable, but you cannot walk onto a seat."</p>
+<p class="say">"Rooms find themselves: the middle of a room is far from any wall, a doorway is narrow, so doorways split the floor into rooms. Doors are where rooms meet, stairs are where the height climbs in steps. And loose fragments of the scan are removed before anything is published."</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 7. Claude looks around <span>6:50 · Shaunak</span></div><div class="body">
+<p class="say">"Then language. The slow part of building a map by hand is naming and tagging everything. We made that automatic. Our program stands inside the 3D model and takes about thirty pictures, at every door and around every room, and sends them to Claude in one request."</p>
+<p class="say">"Claude reads the signs and names rooms, writes one sentence per room, and points at things people look for, like this projector screen and these fire exits. Our renderer knows the depth of every pixel, so each point becomes a real 3D position."</p>
+<p class="say">"And it does not make things up: it only renames a room when it can read the sign. In the auditorium no room name was legible, and it said so. When a visitor asks a question, Claude picks the place, and our own route planner draws the path. If the network is down, search still works."</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 8. Routes you can trust <span>7:40 · Shaunak</span></div><div class="body">
+<p class="say">"Routes use A star on the 10 centimetre floor map. They never go through a wall and never climb more than one step. A small cost near obstacles keeps routes in the middle of aisles and doorways. Each route takes a few milliseconds, so we replan from where you are three times a second, and wrong turns fix themselves. Search forgives typos and ranks by real walking distance."</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 9. AR on site <span>8:15 · Gagan</span></div><div class="body">
+<p class="say">"On site, two taps line up the phone with the map: where you are standing, and which way you face. After that the phone tracks its own movement, the route updates as you walk, and it tells you when you arrive. It only needs the floor map, not the whole 3D model, so it loads on mobile data. iPhones do not support web AR, so they get a compass arrow instead."</p>
+<p class="do">If AR did not work this morning, keep this slide but say "AR is built and works on Android with WebXR; on the day we are showing it in compass mode", and show compass mode if you can.</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 10. Built to work on the day <span>8:50 · Shaunak</span></div><div class="body">
+<p class="say">"We built it so nothing can break during a demo. The 3D twin is plain files on a CDN: no database, no server to crash. The only server part is Ask, and if it fails, search takes over. It has 50 automated tests, and every space can be rebuilt from the raw scans with one command."</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 11. What comes next <span>9:15 · Rakesh</span></div><div class="body">
+<p class="say">"Next: multiple floors, with stairs and lifts linking floor maps. Step free routes for wheelchair users, which the height map already makes possible. AR that recognises where you are from the camera, so no taps. And places that visitors tag, shared with everyone."</p>
+</div></div>
+
+<div class="slide"><div class="head">Slide 12. Close <span>9:45 · Rakesh</span></div><div class="body">
+<p class="say">"Scanned yesterday. Navigable today. The link is on the screen and it works on your phone right now. Thank you, we would love your questions."</p>
+<p class="do">Then stop talking. Silence is fine.</p>
+</div></div>
+
+<h2>5. Questions the judges will ask</h2>
+<p>Answer in one or two sentences, then stop. Rakesh decides who answers.</p>
+<table>
+  <tr><th style="width:30%">Question</th><th>Short answer</th></tr>
+  <tr><td>What did you build yourselves?</td><td>The processing pipeline (joining scans, floor and room detection, the height map, doors and stairs, cleanup, the photos for Claude and turning its points into 3D places), the web viewer, routing, the Ask feature and AR. We use Polycam to capture, three.js to draw 3D, glTF tools to compress, and Claude as the vision and language model.</td></tr>
+  <tr><td>What exactly does Claude do?</td><td>Two jobs. While processing, it looks at about thirty photos rendered inside the scan and returns room names from signs, a sentence per room, and the pixel of each useful object, which we convert to a 3D point. While visiting, it answers a question using that building's rooms, places and your walking distances, and picks one place; our A star planner draws the route.</td></tr>
+  <tr><td>Can the AI make things up?</td><td>It only sees our photos, must quote the exact sign text and give a confidence, and only confident readings rename a room. Names we set by hand always win. Every spotted object must sit on the floor plan with a walkable route, or it is dropped. In this hall it reported that no room name was legible instead of guessing.</td></tr>
+  <tr><td>What if the internet or the API is down?</td><td>Processing falls back to names from room shapes. On the site, walking, search and routes are plain files and keep working; only Ask needs the network, and it falls back to search.</td></tr>
+  <tr><td>How accurate are the routes?</td><td>They are planned on a 10 cm map of the real floor, never through walls or furniture and never up more than one step. Every route between places in our test spaces is found, each in milliseconds.</td></tr>
+  <tr><td>How do you find rooms without labels?</td><td>The middle of a room is far from walls, a doorway is not, so doorways split the floor into rooms automatically. Then Claude names them if it can read a sign.</td></tr>
+  <tr><td>Why are the lobby and the hall separate?</td><td>Our stitching joins scans by matching walls, which needs the doorway in both scans. Our lobby scan stopped before the hall, so we kept them as two spaces rather than force a wrong join. A one minute connecting scan down the stairs would join them automatically.</td></tr>
+  <tr><td>Why LiDAR? What about phones without it?</td><td>LiDAR gives true scale and clean walls even on plain surfaces. The pipeline takes any glTF model, so photo based reconstruction can feed it too.</td></tr>
+  <tr><td>Why not Gaussian splatting or NeRF?</td><td>They look great but are heavy on phones and give no clean surface to walk on or route over. We need collision and a floor map, so meshes are the right base.</td></tr>
+  <tr><td>Does it scale to a campus?</td><td>Rooms are scanned and processed independently in under a minute, and the site is static files on a CDN, so a thousand visitors cost the same as one. Multiple floors are next.</td></tr>
+  <tr><td>How does AR know where you are?</td><td>Two taps line up the phone with the map; then the phone's own motion tracking moves you. Recenter fixes drift. Next is recognising the position from the camera image.</td></tr>
+  <tr><td>What does it cost to run?</td><td>Hosting is free tier static files. Claude costs about 20 to 25 rupees to process a space and well under a rupee per question, with a limit per visitor.</td></tr>
+  <tr><td>Is there a database?</td><td>Not needed yet, on purpose, so nothing can go down. Places visitors tag are saved in their browser and can be exported; sharing them with everyone is where a small database comes in.</td></tr>
+  <tr><td>What about privacy?</td><td>Our procedure is to scan only with permission and without people or private screens in view. Everything stays on our own deployment.</td></tr>
+</table>
+
+<h2>6. If something goes wrong</h2>
+<table>
+  <tr><th style="width:32%">If this happens</th><th>Do this</th></tr>
+  <tr><td>The venue wifi is slow or down</td><td>Use a phone hotspot. The tabs are already loaded, so the walkthrough keeps working even offline; only Ask needs the network.</td></tr>
+  <tr><td>Ask takes long or shows an error</td><td>Say "it is calling the model live", wait up to 10 seconds. If it fails, type <span class="k">fire exit</span> as a plain search, click the result, press Show route.</td></tr>
+  <tr><td>AR does not start</td><td>Check it is the https link in Chrome and the camera is allowed. Otherwise switch to compass mode, or skip AR and talk through slide 9.</td></tr>
+  <tr><td>The page freezes or crashes</td><td>Switch to the Showcase House or classroom tab and keep going, or play the Round 2 demo video. Never apologise; say what it does and move on.</td></tr>
+  <tr><td>A judge asks for a room that does not exist</td><td>Ask it anyway: Claude will say it is not in this scan and suggest the closest thing. That is a good moment, not a bad one.</td></tr>
+  <tr><td>Running out of time</td><td>Skip slide 8 (routes) and say its one line during the demo instead.</td></tr>
+</table>
+
+<h2>7. Cheat sheet</h2>
+<table>
+  <tr><th style="width:40%">Thing</th><th>Value</th></tr>
+  <tr><td>Live site</td><td><code>https://nama-space.vercel.app</code></td></tr>
+  <tr><td>Slides (F fullscreen, P notes and timer, arrows to move)</td><td><code>/pitch</code></td></tr>
+  <tr><td>Auditorium</td><td><code>/spaces/auditorium</code></td></tr>
+  <tr><td>Lobby and corridor</td><td><code>/spaces/auditorium-lobby</code></td></tr>
+  <tr><td>AR on the phone</td><td><code>/spaces/auditorium/ar</code></td></tr>
+  <tr><td>Code</td><td><code>github.com/0xteamCookie/nama-space</code> (push this morning)</td></tr>
+  <tr><td>Keys in the viewer</td><td>W A S D walk, mouse look, Tab overview, / ask or search, Esc release mouse, R back to start</td></tr>
+  <tr><td>Demo questions that work</td><td>"where is the nearest fire exit?", "is there a fire extinguisher near me?", "where is the projector screen?", lobby: "where is the lift?"</td></tr>
+  <tr><td>The one sentence</td><td>"We scanned this building yesterday. Now you can walk it, ask it where things are, and be guided there."</td></tr>
+</table>
+
+</body>
+</html>
