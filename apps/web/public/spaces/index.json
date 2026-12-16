@@ -15,6 +15,20 @@
       "credit": ""
     },
     {
+      "id": "auditorium-lobby",
+      "name": "Auditorium Lobby and Corridor",
+      "description": "The lobby outside the auditorium, its two staircases down to the stage, and the corridor beyond. Captured on site for the Techfest final.",
+      "location": "IIT Bombay",
+      "processedAt": "2026-12-16T18:16:23.472Z",
+      "walkableArea": 142.11,
+      "triangles": 231165,
+      "cover": "cover.9a6fd69132.webp",
+      "rooms": 1,
+      "places": 14,
+      "aiPlaces": 4,
+      "credit": ""
+    },
+    {
       "id": "classroom-corridor",
       "name": "Classroom and Corridor",
       "description": "A classroom and the corridor outside it, captured in one continuous walk through the doorway.",

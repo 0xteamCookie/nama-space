@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "id": "auditorium-lobby",
+  "name": "Auditorium Lobby and Corridor",
+  "description": "The lobby outside the auditorium, its two staircases down to the stage, and the corridor beyond. Captured on site for the Techfest final.",
+  "location": "IIT Bombay",
+  "credit": "",
+  "lighting": "baked",
+  "capture": {
+    "device": "iPhone (LiDAR)",
+    "app": "Polycam",
+    "mode": "Space",
+    "capturedAt": "2026-12-16"
+  },
+  "processedAt": "2026-12-16T18:16:23.472Z",
+  "pipelineVersion": "0.1.0",
+  "assets": {
+    "scene": "scene.a853289cfa.glb",
+    "plan": "plan.157e6cd998.webp",
+    "floorplan": "floorplan.005d854d41.png",
+    "navGrid": "nav.51bbd852a5.json",
+    "cover": "cover.9a6fd69132.webp"
+  },
+  "planBounds": {
+    "minX": -10.681,
+    "maxX": 10.444,
+    "minZ": -14.292,
+    "maxZ": 14.286
+  },
+  "bounds": {
+    "min": [
+      -10.531,
+      -0.224,
+      -14.142
+    ],
+    "max": [
+      10.294,
+      3.945,
+      14.136
+    ]
+  },
+  "floor": {
+    "ceilingHeight": 3.854,
+    "walkableArea": 142.11,
+    "footprintArea": 189.53
+  },
+  "spawn": {
+    "position": [
+      1.419,
+      0,
+      13.808
+    ],
+    "yaw": 0.0274
+  },
+  "pois": [
+    {
+      "id": "south-end",
+      "name": "South end",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        1.419,
+        13.808
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "north-east-corner",
+      "name": "North-east corner",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        10.019,
+        -11.792
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "west-side",
+      "name": "West side",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        -9.281,
+        -0.892
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "middle",
+      "name": "Middle",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        0.919,
+        -0.892
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "north-side",
+      "name": "North side",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        -2.681,
+        -13.492
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "north-west-corner",
+      "name": "North-west corner",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        -9.281,
+        -8.792
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "middle-2",
+      "name": "Middle 2",
+      "category": "Waypoint",
+      "description": "Placed automatically by the pipeline.",
+      "position": [
+        -2.081,
+        -2.492
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "stairs-in-corridor-up-0-8-m",
+      "name": "Stairs in Floor 3 Lift Lobby, up 0.8 m",
+      "category": "Stairs",
+      "description": "About 4 steps.",
+      "position": [
+        -5.381,
+        -11.392
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "stairs-in-corridor-up-1-0-m",
+      "name": "Stairs in Floor 3 Lift Lobby, up 1.0 m",
+      "category": "Stairs",
+      "description": "About 6 steps.",
+      "position": [
+        -7.681,
+        -3.992
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "stairs-in-corridor-up-1-0-m-2",
+      "name": "Stairs in Floor 3 Lift Lobby, up 1.0 m",
+      "category": "Stairs",
+      "description": "About 6 steps.",
+      "position": [
+        -0.281,
+        -3.992
+      ],
+      "source": "auto",
+      "anchor": null
+    },
+    {
+      "id": "lift",
+      "name": "Lift",
+      "category": "Lift",
+      "description": "Spotted by Claude in Floor 3 Lift Lobby",
+      "position": [
+        -1.981,
+        -13.892
+      ],
+      "source": "claude",
+      "anchor": [
+        -1.992,
+        1.027,
+        -14.129
+      ]
+    },
+    {
+      "id": "stairs",
+      "name": "Stairs",
+      "category": "Stairs",
+      "description": "Spotted by Claude in Floor 3 Lift Lobby",
+      "position": [
+        -0.881,
+        -3.092
+      ],
+      "source": "claude",
+      "anchor": [
+        -0.868,
+        0.461,
+        -3.121
+      ]
+    },
+    {
+      "id": "fire-extinguisher",
+      "name": "Fire extinguisher",
+      "category": "Fire safety",
+      "description": "Spotted by Claude in Floor 3 Lift Lobby",
+      "position": [
+        2.319,
+        -4.792
+      ],
+      "source": "claude",
+      "anchor": [
+        2.526,
+        1.187,
+        -4.792
+      ]
+    },
+    {
+      "id": "fire-hose-reel-cabinet",
+      "name": "Fire hose reel cabinet",
+      "category": "Fire safety",
+      "description": "Spotted by Claude in Floor 3 Lift Lobby",
+      "position": [
+        -5.381,
+        -11.492
+      ],
+      "source": "claude",
+      "anchor": [
+        -5.8,
+        1.424,
+        -11.887
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "zone-corridor",
+      "name": "Floor 3 Lift Lobby",
+      "category": "Lobby",
+      "area": 159.3,
+      "position": [
+        -1.281,
+        -9.292
+      ],
+      "description": "Open lift lobby with two lifts, a curved blue reception counter, stairs and corridors leading off.",
+      "photo": "view.59eecd0707.webp"
+    }
+  ],
+  "signReading": {
+    "model": "claude-opus-5-5",
+    "views": [
+      {
+        "file": "view.59eecd0707.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking north"
+      },
+      {
+        "file": "view.36cbfef78a.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking east"
+      },
+      {
+        "file": "view.a570f2e491.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking south"
+      },
+      {
+        "file": "view.38bfa6846b.webp",
+        "caption": "standing in the middle of the room currently called \"Corridor\" (zone-corridor), looking west"
+      }
+    ],
+    "rooms": [
+      {
+        "zoneId": "zone-corridor",
+        "name": "Floor 3 Lift Lobby",
+        "kind": "Lobby",
+        "evidence": "Image 0: green sign reading \"3\" (floor number) beside the two lifts; red sign \"STAIRCASE\" on the left pillar. Image 3: \"FIRE HOSE REEL\" sign.",
+        "confidence": "medium",
+        "applied": true,
+        "description": "Open lift lobby with two lifts, a curved blue reception counter, stairs and corridors leading off."
+      }
+    ],
+    "spotted": 4
+  },
+  "tour": [
+    "middle",
+    "middle-2",
+    "west-side",
+    "north-west-corner",
+    "north-side",
+    "north-east-corner",
+    "south-end"
+  ],
+  "alignment": {
+    "rotationDeg": 0.25,
+    "translation": [
+      0.3526,
+      1.4719,
+      0.1158
+    ]
+  },
+  "agent": {
+    "eyeHeight": 1.6,
+    "radius": 0.2,
+    "stepHeight": 0.25
+  },
+  "stats": {
+    "parts": 1,
+    "triangles": 231165,
+    "vertices": 131797,
+    "textures": 5,
+    "inputBytes": 12324328,
+    "outputBytes": 2243512
+  },
+  "timings": [
+    {
+      "stage": "Load and stitch scans",
+      "ms": 19.9
+    },
+    {
+      "stage": "Extract geometry",
+      "ms": 63.4
+    },
+    {
+      "stage": "Detect floor and ceiling",
+      "ms": 23.2
+    },
+    {
+      "stage": "Align walls to axes",
+      "ms": 19.1
+    },
+    {
+      "stage": "Build walkability grid",
+      "ms": 209.1
+    },
+    {
+      "stage": "Detect rooms and corridors",
+      "ms": 30.6
+    },
+    {
+      "stage": "Place waypoints automatically",
+      "ms": 18.2
+    },
+    {
+      "stage": "Find doors, ways out, stairs",
+      "ms": 23.1
+    },
+    {
+      "stage": "Place points of interest",
+      "ms": 23.9
+    },
+    {
+      "stage": "Normalise scene",
+      "ms": 0.5
+    },
+    {
+      "stage": "Remove floating junk",
+      "ms": 203.8
+    },
+    {
+      "stage": "Render cover view",
+      "ms": 399.6
+    },
+    {
+      "stage": "Claude looks around",
+      "ms": 5881.4
+    },
+    {
+      "stage": "Place what Claude spotted",
+      "ms": 13
+    },
+    {
+      "stage": "Render top down plan",
+      "ms": 608.8
+    },
+    {
+      "stage": "Optimise for web",
+      "ms": 972.8
+    },
+    {
+      "stage": "Encode GLB",
+      "ms": 33.1
+    },
+    {
+      "stage": "Render floor plan",
+      "ms": 21.8
+    }
+  ]
+}
