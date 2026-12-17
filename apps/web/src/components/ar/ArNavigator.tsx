@@ -244,7 +244,7 @@ function CompassMode({ grid, dest, start, heading, onEnd, note }: { grid: NavGri
       <video ref={videoRef} autoPlay playsInline muted />
       <div className={styles.compassArrow} style={{ transform: `translate(-50%, -50%) rotate(${turnDeg}deg)` }}>
         <svg viewBox="0 0 100 100" width="160" height="160" aria-hidden="true">
-          <path d="M50 8 L82 70 L50 56 L18 70 Z" fill="#2952ff" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
+          <path d="M50 8 L82 70 L50 56 L18 70 Z" fill="#1f8a5b" stroke="#fff" strokeWidth="4" strokeLinejoin="round" />
         </svg>
       </div>
       <div className={styles.hud}>

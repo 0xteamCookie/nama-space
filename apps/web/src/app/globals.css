@@ -1,21 +1,23 @@
 :root {
-  --canvas: #eef1f6;
-  --card: #ffffff;
-  --ink: #0e1422;
-  --ink-2: #4a5468;
-  --ink-3: #8a93a6;
-  --line: #dde2ec;
-  --line-2: #c9d0dd;
-  --blue: #2952ff;
-  --blue-ink: #1b3bd6;
-  --blue-soft: #e6ebff;
-  --orange: #ff6a1a;
-  --seen: #0f8065;
-  --seen-soft: #e3f3ee;
-  --dark: #15171c;
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(14, 20, 34, 0.04), 0 8px 24px rgba(14, 20, 34, 0.06);
+  /* Warm paper and charcoal, one green accent for anything that moves you, amber for what Claude saw. */
+  --canvas: #f1eee7;
+  --card: #fffdf9;
+  --panel: #fffdf9;
+  --ink: #17181b;
+  --ink-2: #4b4c50;
+  --ink-3: #8a8983;
+  --line: #e2ded4;
+  --line-2: #cdc7bb;
+  --blue: #1f8a5b;
+  --blue-ink: #176e48;
+  --blue-soft: #e2f0e8;
+  --orange: #e8742c;
+  --seen: #b06d12;
+  --seen-soft: #f6ead6;
+  --dark: #131416;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(23, 24, 27, 0.05), 0 10px 28px rgba(23, 24, 27, 0.07);
   --font-sans: var(--font-archivo), system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, 'SF Mono', Menlo, monospace;
 }
@@ -57,9 +59,9 @@ button {
 }
 
 .display {
-  font-stretch: 125%;
+  font-stretch: 112%;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   line-height: 1.02;
 }
 
@@ -78,7 +80,7 @@ button {
   gap: 8px;
   height: 44px;
   padding: 0 20px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid transparent;
   font-weight: 600;
   font-size: 15px;

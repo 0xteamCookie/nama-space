@@ -1,4 +1,19 @@
 .root {
+  /* Inside the viewer the scan is the colour; controls sit on dark glass with brighter accents. */
+  --panel: rgba(21, 22, 25, 0.86);
+  --card: rgba(21, 22, 25, 0.86);
+  --ink: #f1efe9;
+  --ink-2: #bdbab2;
+  --ink-3: #8b8982;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-2: rgba(255, 255, 255, 0.2);
+  --canvas: rgba(255, 255, 255, 0.07);
+  --blue: #2fb873;
+  --blue-ink: #27a064;
+  --blue-soft: rgba(47, 184, 115, 0.16);
+  --seen: #e9a23b;
+  --seen-soft: rgba(233, 162, 59, 0.16);
+  color: var(--ink);
   position: fixed;
   inset: 0;
   background: var(--dark);
@@ -71,7 +86,10 @@
   align-items: center;
   gap: 6px;
   padding: 6px;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   border-radius: 14px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
 }
@@ -147,7 +165,7 @@
 }
 
 .segment .segOn {
-  background: #fff;
+  background: rgba(255, 255, 255, 0.14);
   color: var(--ink);
   box-shadow: 0 1px 3px rgba(14, 20, 34, 0.12);
 }
@@ -168,7 +186,10 @@
 .startCard {
   width: min(400px, 100%);
   padding: 26px 28px;
-  background: #fff;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   border-radius: 20px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
   text-align: left;
@@ -234,7 +255,10 @@
   border: 1px solid var(--line);
   border-bottom-width: 2px;
   border-radius: 6px;
-  background: #fff;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--ink);
@@ -271,7 +295,10 @@
 
 .toast {
   bottom: 70px;
-  background: #fff;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   color: var(--ink);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
 }
@@ -283,7 +310,10 @@
   width: 220px;
   height: 220px;
   padding: 6px;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   border-radius: 16px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
 }
@@ -293,7 +323,7 @@
   width: 100%;
   height: 100%;
   border-radius: 11px;
-  background: #f1f3f7;
+  background: var(--canvas);
   cursor: crosshair;
 }
 
@@ -316,7 +346,7 @@
   padding: 8px 12px;
   border-radius: 10px;
   background: rgba(14, 20, 34, 0.72);
-  color: #e8ebf2;
+  color: #d9d6ce;
   font-family: var(--font-mono);
   font-size: 12px;
 }
@@ -330,7 +360,10 @@
   width: min(360px, calc(100% - 32px));
   overflow-y: auto;
   padding: 22px 22px 24px;
-  background: #fff;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   border-radius: 18px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
   user-select: text;
@@ -413,7 +446,7 @@
   margin-top: 10px;
   object-fit: contain;
   border-radius: 10px;
-  background: #f7f8fb;
+  background: var(--canvas);
 }
 
 .plan {
@@ -421,7 +454,7 @@
   width: 100%;
   margin-top: 10px;
   border-radius: 10px;
-  background: #f7f8fb;
+  background: var(--canvas);
   image-rendering: pixelated;
 }
 
@@ -517,7 +550,10 @@
   padding: 6px 12px 6px 8px;
   border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   font: 600 13px var(--font-sans);
   color: var(--ink);
@@ -573,7 +609,10 @@
   padding: 8px 12px 8px 8px;
   border: 0;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
   color: var(--ink);
   cursor: pointer;
@@ -663,7 +702,10 @@
   width: min(620px, calc(100% - 520px));
   min-width: 460px;
   padding: 12px 12px 12px 18px;
-  background: #fff;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   border-radius: 18px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
@@ -716,7 +758,10 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #fff;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   border-radius: 16px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
   overflow: hidden;
@@ -832,7 +877,10 @@
   gap: 14px;
   width: min(560px, calc(100% - 32px));
   padding: 10px 10px 10px 10px;
-  background: #fff;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   border-radius: 18px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
@@ -963,7 +1011,7 @@
   font: 500 10px var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #b8c3dd;
+  color: #9a988f;
 }
 
 .stage :global([data-role='poi-label'][data-custom='true'] [data-role='poi-dot']) {
@@ -988,12 +1036,12 @@
 }
 
 .kindPlace {
-  background: #fff1e8;
+  background: rgba(232, 116, 44, 0.16);
   color: var(--orange);
 }
 
 .kindYours {
-  background: #eef0f4;
+  background: var(--canvas);
   color: var(--ink);
 }
 
@@ -1071,7 +1119,10 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   font: 500 14px var(--font-sans);
-  background: #fff;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
 }
 
 .tagField input:focus,
@@ -1095,7 +1146,10 @@
   position: absolute;
   z-index: 3;
   padding: 16px 16px 14px;
-  background: #fff;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   border-radius: 16px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
 }
@@ -1152,7 +1206,7 @@
 .zoneTip small {
   font-size: 11px;
   font-weight: 500;
-  color: #b8c3dd;
+  color: #9a988f;
 }
 
 .zoneFlash {
@@ -1177,7 +1231,7 @@
   font: 500 10px var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #b8c3dd;
+  color: #9a988f;
 }
 
 .minimapHere {
@@ -1186,7 +1240,10 @@
   bottom: 12px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  outline: 1px solid rgba(255, 255, 255, 0.09);
+  outline-offset: -1px;
   font-size: 11.5px;
   font-weight: 700;
   color: var(--ink);
@@ -1227,17 +1284,17 @@
 }
 
 .conf_high {
-  background: #e3f3ea;
-  color: #1d6b43;
+  background: rgba(47, 184, 115, 0.16);
+  color: #62d29b;
 }
 
 .conf_medium {
-  background: #fff1d6;
-  color: #8a5a00;
+  background: rgba(233, 162, 59, 0.16);
+  color: #f0b660;
 }
 
 .conf_low {
-  background: #eef0f4;
+  background: var(--canvas);
   color: var(--ink-3);
 }
 
@@ -1253,7 +1310,7 @@
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 6px;
-  background: #f7f8fb;
+  background: var(--canvas);
 }
 
 .arBtn {
@@ -1264,15 +1321,15 @@
   padding: 0 12px;
   margin-right: 4px;
   border-radius: 10px;
-  background: var(--ink);
-  color: #fff;
+  background: #f1efe9;
+  color: #131416;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
 
 .arBtn:hover {
-  background: #232b3d;
+  background: #ffffff;
 }
 
 /* Things Claude spotted: a green "seen" dot, labelled on the object itself. */
@@ -1309,4 +1366,13 @@
 
 .stage :global([data-role='poi-label'][data-compact='true']:hover span:last-child) {
   display: inline;
+}
+
+/* Bright green buttons on dark glass read better with dark text. */
+.root :global(.btn-primary) {
+  color: #07160e;
+}
+
+.root :global(.btn-primary:hover) {
+  background: #3fcb84;
 }

@@ -46,6 +46,14 @@ export default async function Home() {
   const room = featured?.zones.find((z) => z.description && z.photo) ?? featured?.zones[0] ?? null;
   const spotted = featured?.pois.filter((p) => p.source === 'claude') ?? [];
   const base = featured ? spaceBaseUrl(featured.id) : '';
+  // The example answer names the room the spotted extinguisher is actually in (its nearest room centre).
+  const fire = spotted.find((p) => p.category === 'Fire safety') ?? null;
+  const fireRoom = fire
+    ? featured?.zones.reduce<{ name: string; d: number } | null>((best, z) => {
+        const d = Math.hypot(z.position[0] - fire.position[0], z.position[1] - fire.position[1]);
+        return !best || d < best.d ? { name: z.name, d } : best;
+      }, null)?.name
+    : null;
 
   return (
     <>
@@ -141,8 +149,8 @@ export default async function Home() {
                 <div className={`${styles.howImg} ${styles.askDemo}`}>
                   <p className={styles.askQ}>Is there a fire extinguisher near me?</p>
                   <p className={styles.askA}>
-                    {spotted.find((p) => p.category === 'Fire safety')
-                      ? `Yes, in the ${featured.zones.find((z) => z.description.toLowerCase().includes('extinguisher'))?.name ?? 'corridor'}. Follow the route on the floor.`
+                    {fire
+                      ? `Yes, there is one in ${fireRoom ?? 'this space'}. Follow the route on the floor.`
                       : 'Ask anything about the space and get a route to the answer.'}
                   </p>
                   <span className={styles.askBtn}>Route there</span>

@@ -38,8 +38,8 @@ export class RouteRibbon {
     private standHeight: (x: number, z: number) => number | null = () => null,
   ) {
     this.texture = chevronTexture();
-    const solidMat = new MeshBasicMaterial({ map: this.texture, color: '#2952ff', transparent: true, depthWrite: false, side: DoubleSide });
-    const ghostMat = new MeshBasicMaterial({ map: this.texture, color: '#2952ff', transparent: true, opacity: 0.3, depthTest: false, depthWrite: false, side: DoubleSide });
+    const solidMat = new MeshBasicMaterial({ map: this.texture, color: '#2fb873', transparent: true, depthWrite: false, side: DoubleSide });
+    const ghostMat = new MeshBasicMaterial({ map: this.texture, color: '#2fb873', transparent: true, opacity: 0.3, depthTest: false, depthWrite: false, side: DoubleSide });
     this.solid = new Mesh(new BufferGeometry(), solidMat);
     this.ghost = new Mesh(this.solid.geometry, ghostMat);
     this.solid.renderOrder = 6;

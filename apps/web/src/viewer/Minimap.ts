@@ -16,7 +16,7 @@ export interface MapBounds {
   maxZ: number;
 }
 
-const ACCENT = '#2952ff';
+const ACCENT = '#2fb873';
 
 /**
  * A north up minimap made from a real orthographic render of the scan with the ceiling cut away,
@@ -177,8 +177,8 @@ export class Minimap {
     const reach = Math.max(28, Math.min(w, h) * 0.22);
 
     const grad = ctx.createRadialGradient(px, py, 0, px, py, reach);
-    grad.addColorStop(0, 'rgba(41, 82, 255, 0.45)');
-    grad.addColorStop(1, 'rgba(41, 82, 255, 0)');
+    grad.addColorStop(0, 'rgba(47, 184, 115, 0.45)');
+    grad.addColorStop(1, 'rgba(47, 184, 115, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(px, py);

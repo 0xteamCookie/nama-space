@@ -114,6 +114,8 @@ export class Viewer {
   private pointerNdc: Vector2 | null = null;
   private raycaster = new Raycaster();
   private routeEmitTimer = 0;
+  /** Autopilot progress watch: best remaining distance so far and how long since it last improved. */
+  private stuck = { best: Infinity, timer: 0 };
   private time = 0;
   private resizeObserver: ResizeObserver;
   private disposed = false;
@@ -625,7 +627,27 @@ export class Viewer {
     if (nav?.state && !this.tween.active) {
       const from: [number, number] = [walk.position.x, walk.position.z];
       const goal = nav.state.poi;
-      const result = nav.update(dt, from, walk.yaw);
+      let result = nav.update(dt, from, walk.yaw);
+      // Stuck guard: scans have furniture edges (seat arms, table legs) the 10 cm floor map lets through
+      // but the body collides with. If the autopilot stops closing in, hop a step along the route, and
+      // close to the goal simply count it as reached, so a tour or "Walk me there" never stalls.
+      if (nav.state && result !== 'arrived' && nav.state.autopilot && this.mode === 'walk') {
+        const left = nav.state.distance;
+        if (left < this.stuck.best - 0.15) this.stuck = { best: left, timer: 0 };
+        else this.stuck.timer += dt;
+        if (this.stuck.timer > 1.1) {
+          if (left < 2.5) {
+            nav.stop();
+            result = 'arrived';
+          } else {
+            const hop = nav.lookAhead(from, 0.9);
+            if (hop) walk.teleport(hop[0], hop[1], walk.yaw);
+          }
+          this.stuck = { best: left, timer: 0 };
+        }
+      } else {
+        this.stuck = { best: Infinity, timer: 0 };
+      }
       if (result === 'arrived') {
         const poi = goal;
         this.ribbon?.set(null);
@@ -790,7 +812,7 @@ function lookQuat(from: Vector3, to: Vector3): Quaternion {
 
 function makeMarker(): Group {
   const g = new Group();
-  const mat = new MeshBasicMaterial({ color: '#2952ff', depthTest: false, transparent: true, opacity: 0.95 });
+  const mat = new MeshBasicMaterial({ color: '#2fb873', depthTest: false, transparent: true, opacity: 0.95 });
   const ring = new Mesh(new RingGeometry(0.18, 0.26, 40), mat);
   ring.rotation.x = -Math.PI / 2;
   const arrow = new Mesh(new ConeGeometry(0.12, 0.3, 3), new MeshBasicMaterial({ color: '#ff6a1a', depthTest: false }));

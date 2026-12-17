@@ -3,7 +3,7 @@ import type { NavGrid } from '@namma/core';
 
 /** Muted tints, one per zone, cycled. */
 const PALETTE: [number, number, number][] = [
-  [41, 82, 255],
+  [47, 184, 115],
   [255, 106, 26],
   [0, 150, 110],
   [150, 70, 180],
